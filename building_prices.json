@@ -114,7 +114,7 @@
 "currency": "elixir",
 "cost": 1200000,
 "source": "upgrade_delta",
-"at": "2026-11-22 05:45:49"
+"at": "2026-11-28 16:26:40"
 },
 "Gold Storage|13": {
 "currency": "elixir",
@@ -134,17 +134,8 @@
 "Mortar|8": {
 "currency": "gold",
 "cost": 1600000,
-"source": "panel_probe_red",
-"at": "2026-11-21T17:01:27-05:00",
-"digits": "1600000",
-"up_btn": [
-1003,
-828
-],
-"n_cards": 2,
-"title_level": 8,
-"tap_dx": 0,
-"tap_dy": 45
+"source": "upgrade_delta",
+"at": "2026-11-28 16:32:45"
 },
 "Elixir Collector|15": {
 "currency": "gold",

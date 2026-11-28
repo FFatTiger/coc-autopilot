@@ -457,14 +457,26 @@ class MemAuto:
         cd = float(self.opt("mem_cooldown_h", 24) or 24) * 3600
         out = []
         prio = self.cur_prio()
+        n_building = 0
         for t in tg:
             if t["currency"] not in prio:
                 continue
             key = "%s|%d|%.1f,%.1f" % (t["name"], t["level"], t["x"], t["y"])
             inst = self._inst_of_key(key)
             last = up.get(inst)
-            if last and now - last.get("ts", 0) < last.get("cd", cd):
-                continue
+            if last:
+                # 还在施工的（拿确认页记下的时长算，没到点）绝对不能再点。
+                # 内存里施工中的建筑读的是「升完后的等级」，所以它会以新等级的候选身份
+                # 重新出现；再点一次只会开一个没价格的面板白白放弃（no_price）。
+                # 曾经 Dark Elixir Drill(7→8) 就是这么被重复点了——冷却 24h 早过了，
+                # 但工程要 3 天，光靠冷却拦不住。
+                el = now - (last.get("started_ts") or last.get("ts") or 0)
+                dur = last.get("duration_s") or 0
+                if dur and el < dur:
+                    n_building += 1
+                    continue
+                if now - last.get("ts", 0) < last.get("cd", cd):
+                    continue
             if inst in bad_tap:
                 continue                     # 这个实例的点位就是点不中，别再浪费点击
             sx, sy = t["screen"]
@@ -480,12 +492,14 @@ class MemAuto:
         out.sort(key=lambda x: (not x["_safe"], prio.get(x["currency"], 9),
                                 x["cost"] is None, x["cost"] or 0))
         self.n_cand_all = len(out)          # 截断前的真实候选数（日志里要如实反映）
+        if n_building:
+            self.log(f"  [targets] 跳过 {n_building} 个还在施工的实例（内存读到的是升完等级）")
         bs = self.builders_state()
         self.bstate = bs
         # 每轮最多试「候选数」和「空闲工人数」里小的那个；
         # 一个工人都没空就一个面板都不用开（不开面板 = 不浪费点击 = 不发热）
         cap = min(len(out), bs["idle"])
-        max_targets = int(self.opt("max_targets", 5) or 0)
+        max_targets = int(self.opt("max_targets", 6) or 0)
         if max_targets:
             cap = min(cap, max_targets)
         self.n_plan = max(0, cap)
@@ -494,7 +508,11 @@ class MemAuto:
             self.bstate["why_skip"] = "no_idle_builder"
             return []
         self.bstate["why_skip"] = None
-        return out[:cap]
+        # 多给几个备选：计划里总会有候选失败（点位点到隔壁建筑、价格读不出来），
+        # 失败一个就少一个工人干活。执行侧按「成交数 >= n_plan」停，备选只是补位。
+        spare = int(self.opt("mem_spare_targets", 3) or 0)
+        take = min(len(out), cap + spare) if cap else 0
+        return out[:take]
 
     # ---------------- 升级 ----------------
     def _shot_panel(self, name):
@@ -551,7 +569,7 @@ class MemAuto:
         idle_cap = self.n_plan or 0
         caps = self.caps()
         kinds = self.kinds()
-        max_targets = int(self.opt("max_targets", 5) or 0)
+        max_targets = int(self.opt("max_targets", 6) or 0)
         for t in tg:
             if max_targets and tried >= max_targets:
                 break
