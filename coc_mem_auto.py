@@ -868,7 +868,8 @@ class MemAuto:
         rec["brightness"] = round(self.brightness(img) or 0, 1) if img is not None else None
         if not dry:
             blk = mem.clear_blocker(img, tries=6, note="round_start")
-            img = blk.get("img") or img
+            if blk.get("img") is not None:      # 注意别写成 `or`：帧是 numpy 数组，真值判定会炸
+                img = blk["img"]
             rec["blocker"] = dict(ok=blk.get("ok"), steps=blk.get("steps"),
                                   tries=blk.get("tries"), sec=blk.get("sec"),
                                   shot=blk.get("shot"),

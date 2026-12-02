@@ -74,7 +74,7 @@ TYPE_BY_FAMILY = (
     ("_popup", T_RESEARCH),
     ("_after_", T_PANEL),          # 升级/研究后紧接着那一帧，面板还开着
     ("_panel_", T_PANEL),
-    ("_lappanel_", T_PANEL),
+    ("_lappanel", T_PANEL),
     ("_before.jpg", T_CLEAN),      # 一轮开头的画面（绝大多数是干净村庄，例外写在下表）
     ("_after.jpg", T_CLEAN),
 )
@@ -164,7 +164,9 @@ def guess_type(rel):
                 return typ
         elif tag in base:
             return typ
-    return T_CLEAN if base in ("before.jpg", "after.jpg") else T_PANEL
+    if base in ("before.jpg", "after.jpg"):
+        return T_CLEAN
+    return None          # 没登记的新帧：不参与「误报/漏判」判定，只列出来让人补表
 
 
 def frames(only=None):
@@ -199,13 +201,15 @@ def main():
             continue
         plan = mem.blocker_plan(im)
         typ = guess_type(rel)
-        want = EXPECT_STEP.get(typ)
+        want = EXPECT_STEP.get(typ) if typ else None
         rec = dict(frame=rel, type=typ, step=plan["step"], want=want,
                    kind=plan.get("kind"), grass=plan["ev"]["grass"],
                    bright=plan["ev"]["bright"], why=plan["why"],
                    tap=[plan.get("x"), plan.get("y")])
         rows.append(rec)
-        if typ == T_CLEAN and plan["step"] != "clean":
+        if typ is None:
+            pass
+        elif typ == T_CLEAN and plan["step"] != "clean":
             fp.append(rec)
         elif typ != T_CLEAN and plan["step"] == "clean":
             miss.append(rec)
@@ -213,7 +217,7 @@ def main():
             wrong_step.append(rec)
 
     by_type = collections.OrderedDict()
-    for t in list(EXPECT_STEP) + ["unreadable"]:
+    for t in list(EXPECT_STEP) + [None, "unreadable"]:
         sel = [r for r in rows if r["type"] == t]
         if not sel:
             continue
@@ -231,7 +235,8 @@ def main():
         if ok is False:
             bad += 1
         desc = "、".join("%s×%d" % (k, v) for k, v in steps.most_common())
-        print("%-34s %5d  %-26s %-12s %s" % (t, n, desc, want or "-",
+        print("%-34s %5d  %-26s %-12s %s" % (t or "未登记（新帧，补进 OVERRIDES）", n, desc,
+                                             want or "-",
                                              "✓" if ok else ("✗" if ok is False else "-")))
     print()
     print("被判为「被挡」%d / %d 帧；干净村庄误报 %d；挡屏漏判 %d；级数不符 %d" % (

@@ -728,8 +728,10 @@ def cold_start(wait=None, launch=True, fail_path=None):
             try:
                 # 进村阶段不许 BACK：游戏可能还在加载，BACK 会把它退到桌面。
                 # 清不干净就把画面交回循环继续判（下一轮也许就是村庄了）
+                # 进村阶段只许点关闭键：主按钮那一级留给下面的 popup 分支（要认文案），
+                # 免得在加载画面上把进度条之类当成「确定」
                 blk0 = clear_blocker(img, tries=2, note="cold_promo",
-                                     allow=("close_x", "primary_btn"))
+                                     allow=("close_x",), evidence=False)
                 after = blk0.get("img")
                 if blk0.get("steps"):
                     out["steps"].extend("cold:" + s_ for s_ in blk0["steps"])
@@ -2263,7 +2265,7 @@ def blocker_plan(im, ev=None):
 
 
 def clear_blocker(im=None, tries=6, note="", shot_dir=None, login_veto=True,
-                  allow=None):
+                  allow=None, evidence=True):
     """通用清挡屏：阶梯走最多 tries 级，回到干净村庄 → dict(ok, steps, ...)。
 
     返回 dict(ok, steps, tries, sec, img, alert, clean)
@@ -2276,6 +2278,8 @@ def clear_blocker(im=None, tries=6, note="", shot_dir=None, login_veto=True,
 
     allow：只允许走这几级（比如冷启动进村阶段只许 close_x / primary_btn，
     不许 BACK——那时游戏可能还在加载，BACK 会把它退到桌面）。
+    evidence：清不干净时要不要留图 + 告警。冷启动阶段那是常态（加载画面本来就不是村庄），
+    调用方自己会存 fail.jpg，所以那边传 False，别每轮往 logs 里堆废图。
     """
     t0 = time.time()
     steps, taps = [], []
@@ -2336,7 +2340,7 @@ def clear_blocker(im=None, tries=6, note="", shot_dir=None, login_veto=True,
     ev = frame_clean(im)
     out = dict(ok=bool(ev["clean"]), steps=steps, tries=i, taps=taps, img=im, clean=ev,
                sec=round(time.time() - t0, 1), alert=None)
-    if not out["ok"]:
+    if not out["ok"] and evidence:
         out["alert"] = "blocker_unresolved"
         try:
             os.makedirs(shot_dir, exist_ok=True)
@@ -2347,6 +2351,8 @@ def clear_blocker(im=None, tries=6, note="", shot_dir=None, login_veto=True,
         except Exception as e:
             out["shot_err"] = "%s: %s" % (type(e).__name__, e)
         log(f"  ⚠ {int(tries)} 级阶梯走完画面还是没干净（{ev['why']}），留下证据 {out.get('shot')}")
+    elif not out["ok"]:
+        log(f"  （阶梯没清干净就收手：{ev['why']}，note={note}，不留证据）")
     else:
         log(f"  挡屏已清（{('/'.join(steps) or '本来就干净')}，{out['sec']}s） {note}")
     return out
@@ -2434,16 +2440,23 @@ def collect(img=None, dry=False, cal=None, T=None):
             # （实测「专属礼包」在采集途中反复冒出来，一轮 12 个点全打空；
             #   上一个点没点到气泡而是点到建筑上时，面板底部的「升级」按钮就在采集点附近，
             #   不关掉的话下一手可能直接点在升级上，绕过所有上限校验）。
-            # 判据/动作统一交给 clear_blocker 的阶梯，这里只判「干不干净」，干净就不点。
+            # 判据和动作都来自阶梯（blocker_plan）：这里只多一件事——「点空地」这一级
+            # 不做复判（点一下面板就没了，复判要再抓一帧，17 个采集点上白花 40 秒）。
             try:
                 _im = grab()
-                if _im is not None and not frame_clean(_im)["clean"]:
-                    _blk = clear_blocker(_im, tries=2, note="collect")
-                    if _blk.get("alert") == "login_page":
-                        log("  ⛔ 采集途中掉到登录页，停手")
-                        break
-                    if os.environ.get("COC_DEBUG") and _blk.get("steps"):
-                        cv2.imwrite("/tmp/collect_blocker_%d.jpg" % int(time.time()), _im)
+                if _im is not None:
+                    _plan = blocker_plan(_im)
+                    if not _plan["clean"]:
+                        if _plan["step"] == "login_veto":
+                            log("  ⛔ 采集途中掉到 QQ/微信 登录页，停手")
+                            break
+                        if _plan["step"] == "tap_ground":
+                            shell().tap(_plan["x"], _plan["y"], wait=0.35)
+                        else:
+                            _blk = clear_blocker(_im, tries=2, note="collect")
+                            if _blk.get("alert") == "login_page":
+                                log("  ⛔ 采集途中掉到 QQ/微信 登录页，停手")
+                                break
             except Exception:
                 pass
             shell().tap(x, y, wait=0.40)
