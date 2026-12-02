@@ -295,6 +295,12 @@ class RootShell:
         if wait:
             time.sleep(wait)
 
+    def key(self, code=4, wait=0.5):
+        """按一个 Android 键（默认 4 = BACK）。"""
+        self.run(f"input keyevent {int(code)}")
+        if wait:
+            time.sleep(wait)
+
 
 _shell = None
 
@@ -1920,6 +1926,41 @@ def collect_points(T=None, cal=None):
     return out, dis
 
 
+def safe_dismiss(img, dis, radius=140, win=56):
+    """把 dismiss 落点挪到附近真正的草地上；找不到干净空地就返回 None（宁可不点）。
+
+    为什么要这一步：dismiss 是标定视角里的一个固定点。游戏往那一带加了个按钮
+    （实测 12-01 加了「部落对战联赛·报名」），这一点就点开了联赛公告页，公告页把
+    后面所有升级点击全吞了（no_price / 没认到确认页），连续四轮 0 笔升级、三个工人干闲着。
+    判据只看颜色和纹理（绿草地 + 无边缘），不认具体是哪个按钮，所以以后换成别的按钮也拦得住。
+    """
+    if img is None or not dis:
+        return dis
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    h, w = img.shape[:2]
+    hh = win // 2
+    # 只在上半屏找：建筑面板是底部弹出的，点在上半屏才一定是「点空地」
+    # （原先只在旧点 ±140px 内找，那里现在被 HUD 占满了，一个候选都出不来）
+    best, best_score = None, -1.0
+    for y in range(120 + hh, min(h - hh - 1, 640), 16):
+        for x in range(40 + hh, min(w - hh - 1, 1780), 16):
+            q = hsv[y - hh:y + hh, x - hh:x + hh]
+            green = ((q[:, :, 0] >= 35) & (q[:, :, 0] <= 85)
+                     & (q[:, :, 1] > 90) & (q[:, :, 2] > 70))
+            gm = float(green.mean())
+            if gm < 0.95:
+                continue
+            g = gray[y - hh:y + hh, x - hh:x + hh]
+            sd = float(g.std())
+            if sd > 18:                  # 草地上有小草皮，但不能有明显的边/图标
+                continue
+            score = gm - sd / 200.0
+            if score > best_score:
+                best, best_score = (x, y), score
+    return best
+
+
 def find_bubbles(img=None):
     """内存后端里「要收的地方」= 标定表里的 17 个采集点，不是看图找气泡。
 
@@ -1991,7 +2032,9 @@ def collect(img=None, dry=False, cal=None, T=None):
     star = read_star(img)
     T = T or calibrate(img)
     pts, dis = collect_points(T, cal)
-    log(f"采集点 {len([p for p in pts if len(p) == 3])}/{len(pts)} 可见 | dismiss {dis}")
+    dis = safe_dismiss(img, dis)
+    log(f"采集点 {len([p for p in pts if len(p) == 3])}/{len(pts)} 可见 | "
+        f"dismiss {dis or '找不到干净空地（这一轮不点它）'}")
     items, ok = [], 0
     if dry:
         log("dry：只算点位不点击")
@@ -2027,13 +2070,17 @@ def collect(img=None, dry=False, cal=None, T=None):
                     # 上一个点没有气泡时点到建筑上了，面板还开着。面板底部的「升级」按钮
                     # 就在采集点附近，不关掉的话下一手可能直接点在升级上（绕过所有上限校验）
                     log("  （上一个点开出了面板，先取消选中）")
-                    shell().tap(*dis, wait=0.35)
+                    if dis:
+                        shell().tap(*dis, wait=0.35)
+                    else:
+                        shell().key(4, wait=0.5)      # 没有干净空地：用 BACK 关面板
             except Exception:
                 pass
             shell().tap(x, y, wait=0.40)
             nxt = read_all() or cur
             d = nxt[k] - cur[k]
-            shell().tap(*dis, wait=0.22)      # 没气泡时点到建筑 → 点的这一下把面板关掉
+            if dis:
+                shell().tap(*dis, wait=0.22)  # 没气泡时点到建筑 → 点的这一下把面板关掉
             if d > 0:
                 ok += 1
             items.append({"type": k, "x": x, "y": y, "delta": d})

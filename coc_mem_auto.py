@@ -40,6 +40,32 @@ LOGD = os.path.join(HERE, "logs")                   # 证据图（面板 / 确�
 LOGIN_STALE = os.path.join(HERE, "coc_login_stale.json")   # 掉登录页后留的标记（登录只能用户本人做）
 
 
+def _is_village(im):
+    """画面是不是干净的村庄（左上那片草地是绿的）。判据在用研究模块那份，这里只包一层。"""
+    try:
+        import coc_mem_research as _r
+        return bool(_r.is_village(im))
+    except Exception:
+        return False
+
+
+def _center_light(im):
+    """屏幕正中浅色面板占多大比例。
+
+    用来区分两种「画面变暗」：全屏公告页（联赛报名 / 活动介绍）中央一大块米白面板，
+    比例 >0.8；断线框只是个小方框，周围还是被压暗的村庄。
+    """
+    if im is None:
+        return 0.0
+    h, w = im.shape[:2]
+    q = im[int(h * 0.24):int(h * 0.74), int(w * 0.30):int(w * 0.70)]
+    if q.size == 0:
+        return 0.0
+    hsv = cv2.cvtColor(q, cv2.COLOR_BGR2HSV)
+    light = (hsv[:, :, 2] > 170) & (hsv[:, :, 1] < 70)
+    return float(light.mean())
+
+
 def _login_stale():
     """上次掉登录页还留着的标记。
 
@@ -201,17 +227,34 @@ class MemAuto:
 
     # ---------------- 弹窗 ----------------
     def handle_modal(self, tries=18):
-        """画面偏暗 = 模态框。断线框点「重新载入游戏」，之后等亮度恢复。"""
+        """画面偏暗 = 模态框。断线框点「重新载入游戏」，之后等亮度恢复。
+
+        要区分两种「偏暗」：断线框（点「重新载入游戏」就重连）和全屏公告页（联赛报名、
+        活动介绍这类，面板占半个屏，点哪都没用）。后者实测点一下「重新载入游戏」白等 45 秒，
+        整轮升级就这么没了（4 轮 0 笔、3 个工人干闲着），BACK 一下就直接回村。
+        """
         self.log(f"  画面偏暗，点「重新载入游戏」@{tuple(mem.RELOAD_BTN)}")
         mem.shell().tap(*mem.RELOAD_BTN, wait=1.2)
+        ok, sec, im = self._wait_bright(12.0)
+        if ok:
+            return ok, sec, im
+        if im is not None and not _is_village(im) and _center_light(im) > 0.60:
+            self.log("  还是偏暗：看着像全屏公告页，按 BACK 关掉")
+            mem.shell().key(4, wait=1.2)
+            ok2, sec2, im2 = self._wait_bright(10.0)
+            return ok2, sec + sec2, im2
+        return False, sec, im
+
+    def _wait_bright(self, limit, th=90):
         t0 = time.time()
-        while time.time() - t0 < 45:
+        im = None
+        while time.time() - t0 < limit:
             time.sleep(2.5)
             im = mem.grab()
             m = self.brightness(im)
-            if m and m > 90:
+            if m and m > th:
                 return True, time.time() - t0, im
-        return False, time.time() - t0, mem.grab()
+        return False, time.time() - t0, im if im is not None else mem.grab()
 
     # ---------------- 在建（工人 / 实验室共用的记录视图） ----------------
     def _upgrade_view(self, k, v, now_lv, tnow, max_h):
@@ -563,6 +606,11 @@ class MemAuto:
         """
         rec = None
         tried = 0
+
+        def _clear(w=0.6):
+            """点一下空地关面板（落点找不到就跳过，绝不点 HUD）"""
+            if dis:
+                mem.shell().tap(*dis, wait=w)
         n_ok = 0
         oks = []
         attempts = []
@@ -586,16 +634,16 @@ class MemAuto:
                 continue
             x, y = t["_screen"]
             price_cfg = t.get("cost")
-            mem.shell().tap(*dis, wait=0.45)               # 先关掉可能开着的面板
+            _clear(0.45)                                  # 先关掉可能开着的面板（落点不安全就不点）
             mem.shell().tap(x, y, wait=0.95)
             p = self._shot_panel("panel_%s" % t["_type"])
             im = cv2.imread(p) if p else None
             mean = self.brightness(im)
             if mean is not None and mean < DIM_TH:
+                # 开了个公告/断线框：先设法关掉，再换下一个目标试，别因为这一下放弃整轮
                 self.handle_modal()
                 self._note_fail(t, "modal")
-                return dict(target=t["name"], ok=False, why="modal",
-                            attempts=attempts), res
+                continue
             pan = panel.read(im) if im is not None else {"open": False}
             why = None
             # 面板一开、标题等级对上，就把读到的价格写进价格表（source=panel_prod）。
@@ -624,7 +672,7 @@ class MemAuto:
             elif pan["price"] > (res.get(cur) or 0):
                 why = "insufficient(%d>%d %s)" % (pan["price"], res.get(cur) or 0, cur)
             if why:
-                mem.shell().tap(*dis, wait=0.6)
+                _clear(0.6)
                 self._note_fail(t, why)
                 self.log(f"  [upgrade] {t['name']} 放弃：{why}")
                 rec = dict(target=t["name"], ok=False, why=why, panel=pan)
@@ -648,7 +696,7 @@ class MemAuto:
             drec = panel.read_duration(im2) if (cf.get("open") and im2 is not None) else {}
             if not cf.get("open") or not cf.get("btn"):
                 mem.shell().tap(*cf.get("close", (1926, 76)), wait=0.8)
-                mem.shell().tap(*dis, wait=0.6)
+                _clear(0.6)
                 self._note_fail(t, "no_confirm_page")
                 self.log(f"  [upgrade] {t['name']} 放弃：没认到确认页（可能工人不足/资源不足）")
                 attempts.append(dict(target=t["name"], ok=False, why="no_confirm_page"))
@@ -671,7 +719,7 @@ class MemAuto:
                        from_level=t["_level"], target_level=t["_level"] + 1,
                        duration_s=drec.get("seconds"), duration_text=drec.get("text"))
             if not paid:
-                mem.shell().tap(*dis, wait=0.6)
+                _clear(0.6)
                 self._note_fail(t, "no_charge")
                 self.log(f"  [upgrade] {t['name']} 没扣钱（面板 {price}）")
                 rec["attempts"] = attempts
@@ -709,7 +757,7 @@ class MemAuto:
             else:
                 rec["price_skipped"] = "table=%d panel=%d（不覆盖价格表）" % (price_cfg, price)
                 self.log(f"  [upgrade] 面板价 {price} 与表里 {price_cfg} 不一致，不写价格表")
-            mem.shell().tap(*dis, wait=0.3)
+            _clear(0.3)
             self.log(f"  [upgrade] ✓ {t['name']} 扣 {paid}（面板 {price} {cur}，"
                      f"匹配 {rec['match']}）")
             rec["attempts"] = attempts
@@ -929,6 +977,9 @@ class MemAuto:
         if not T or T.get("via") in (None, "identity"):
             alerts.append("calib_identity")
         pts, dis = mem.collect_points(T)
+        # 落点不能压在 HUD 按钮上：游戏在旧 dismiss 那一带加了「部落对战联赛·报名」，
+        # 每笔升级前那下「先关面板」就点开了联赛公告页，升级全被吞（连 4 轮 0 笔）。
+        dis = mem.safe_dismiss(img, dis)
 
         # 5) 收资源（dry 只列点位不点）
         if collect:
