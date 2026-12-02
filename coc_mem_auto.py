@@ -593,6 +593,37 @@ class MemAuto:
                 lst.append(k)
                 self.log(f"  [upgrade] {t['name']} 点位连续 2 次点不中，实例加入 mem_bad_tap")
 
+    def idle_after_upgrade(self, n_ok, builders, alerts=None):
+        """升级做完后还剩几个空闲工人。
+
+        idle_after 是验收「有闲置工人却不升级」的那个数，不能自己减出来：
+        idle - n_ok 与 n_ok 永远对得上，等于没有验。所以升完复读一遍建筑池；
+        两个数不一致就记 alert（说明有笔「成交」其实没占住工人）。
+
+        复读用 builders_state(prune=False)：只读不清理状态，就算读岔了也不会把
+        刚开的施工记录当成已完成删掉（下一次点击会重新点同一栋）。
+        """
+        builders = builders or {}
+        idle0 = int(builders.get("idle") or 0)
+        arith = max(0, idle0 - n_ok)
+        idle_after, src, busy_after = arith, "arith", None
+        if n_ok:
+            try:
+                bs2 = self.builders_state(prune=False)
+                busy_after = int(bs2.get("busy") or 0)
+                idle_after, src = int(bs2.get("idle") or 0), "reread"
+                self.log(f"  [builders] 升级后复读建筑池：忙 {busy_after}/{bs2.get('total')}，"
+                         f"空闲 {idle_after}（本轮成交 {n_ok} 笔，算术值 {arith}）")
+                if idle_after != arith:
+                    if alerts is not None:
+                        alerts.append("idle_after_mismatch")
+                    self.log(f"  [builders] ⚠ 复读空闲 {idle_after} ≠ 算术值 {arith}，"
+                             f"以复读为准（有一笔「成交」没真占住工人）")
+            except Exception as e:
+                self.log(f"  [builders] 升级后复读失败，退回算术值 {arith}：{e}")
+        return dict(idle_after=idle_after, idle_after_arith=arith,
+                    idle_after_src=src, busy_after=busy_after)
+
     def upgrade_targets(self, tg, dis, res, dry=False):
         """点建筑 → 面板 → 点「升级」→ 确认页 → 点「确认」，每步都验，任一步不符就退出。
 
@@ -1030,8 +1061,7 @@ class MemAuto:
         n_ok = int((up or {}).get("n_ok") or (1 if (up or {}).get("ok") else 0))
         rec["n_ok"] = n_ok
         if rec.get("builders"):
-            rec["builders"]["idle_after"] = max(
-                0, int(rec["builders"].get("idle") or 0) - n_ok)
+            rec["builders"].update(self.idle_after_upgrade(n_ok, rec["builders"], alerts))
 
         # 6.5) 实验室研究（只有 1 个槽位，和工人的逻辑不同：不看工人数，看实验室忙不忙）
         rs = None
