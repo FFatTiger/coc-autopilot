@@ -362,6 +362,15 @@ exit 0
 - 关掉它的 ✕ 之后，游戏**会自己打开左侧部落信息面板**，右下角再弹一个弓箭手女王的提示气泡，所以关完弹窗必须再收一次尾，否则进不了干净村庄（步骤里分别是 `panel_dismissed` / `bubble_dismissed`）。
 - 上限：一轮冷启动最多关 3 个弹窗、最多点 5 下，超了就报 `popup_loop` / `panel_stuck` 交回失败，不陷死循环。
 - 每一步都记进 `meta.json` 的 `cold_start.steps`（`launch` → `popup_closed(white-x)` → `panel_dismissed` → `village`）；进村失败时把最后一帧存成 `history/<id>/fail.jpg`，`cold_start.fail_screen` 里记最后识别到的画面类型、点过的坐标和亮度——以前失败轮只有 `meta.json`，一张图都没有，事后只能靠猜。
+- **进村之后**（以及采集、升级、研究每一步之前）用的不是这张表，而是一条通用阶梯
+  `coc_backend_mem.clear_blocker()`：第 0 级先判「画面干净」（采集区草地占比 + 面板 + 关闭键 + 亮度），
+  干净就**一个点击都不发**；不干净才按「关闭键 → 中下带饱和主按钮 → 整屏页 BACK → 点空地 → 兜底 BACK」
+  逐级试，每级之后重新抓帧复判，到次数上限仍不干净就留图 `logs/blocker_<时间戳>.jpg` 并写
+  `alert=blocker_unresolved`。判据全部是形状/颜色/结构，**没有「认出某个活动的文案」这种分支**，
+  所以新活动弹层只要能被其中一级关掉就自动过去。断线框（「重新载入游戏」）和 QQ/微信 登录页
+  是阶梯之外的两条明确注记：前者按文案认、点按钮；后者一下都不点，写 `alert=login_page` 停手。
+  历史帧里出现过的挡屏类型、各自由哪一级关掉、代表帧路径见 `docs/popups.md`；
+  离线回归跑 `python tools/blocker_replay.py`（479 帧：干净村庄 0 误报、被挡帧级数全对）。
 - 进村判据本身也补了一道：`classify` 要求「右上角有一个 ≥5 位数字」，而 OCR 会把 `3 270 907` 拆成 `3270` + `907`（实测 11-23 21:00 那轮就拆了，干净村庄被判成 `unknown`、白等 120s）。内存后端的 `village_probe` 会把右上资源区那几段数字按位置拼起来再数位数，其余判据和 `classify` 一致（公共原语 `classify` 本身没动，OCR 后端行为不变）。
 
 `am` / `wm` / `monkey` 这几个命令不能走常驻 root shell：su 域里调它们会报

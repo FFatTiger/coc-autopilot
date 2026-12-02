@@ -495,10 +495,14 @@ class Research:
 
     # ---------------- 关面板 ----------------
     def ensure_village(self, max_try=3):
-        """把画面弄回干净村庄：弹窗按 X、建筑面板取消选中、别的整屏页面按 BACK。
+        """把画面弄回干净村庄：唤醒/拉前台，然后交给通用挡屏阶梯（mem.clear_blocker）。
 
-        「战斗/联机模式」这类整屏 UI 只有 BACK 能退，而 BACK 在村庄会弹「确定退出游戏」，
-        所以顺序必须是「先认画面类型，再决定按什么」，不能无脑 BACK。
+        为什么不再自己写一套：这里原来按「有弹窗 → 点红 ✕」「面板开着 → 再点同一栋」
+        「不是村庄 → BACK」三条分支各干各的，和 coc_mem_auto / 采集循环里那几套一样，
+        新弹窗一来就漏一处。现在挡屏只有一条阶梯：
+          关闭键 → 主按钮 → 全屏页 BACK → 点空地 → 兜底 BACK
+        而且阶梯第 0 级是「画面干净就不点」，所以干净村庄不会被它白按一下
+        （在村庄按 BACK 会弹「确定退出游戏」，那正是老实现踩过的坑）。
         """
         for _ in range(max_try):
             # 先保证「屏幕亮 + 游戏在前台」：手机 10 分钟没操作会自动熄屏（实测这一条
@@ -522,26 +526,17 @@ class Research:
             im = self.grab(tries=2)
             if im is None:
                 return False
-            if is_popup(im):
-                self.close_popup(im)
-                continue
-            pan = panel.read(im)
-            if pan.get("open") and pan.get("cards"):
-                # 关建筑面板只用「再点一次同一栋」这个 toggle：
-                # coc_patrol2.clear_panels 兜底会按 BACK，而在村庄按 BACK 会弹「确定退出游戏」，
-                # 它再去 OCR 找「取消」时点到过别的地方（实测点开了「战斗」→ 联机模式页）。
-                pos = getattr(self, "last_building_tap", None) or (self._lab_tap() or (None,))
-                if pos[0] is not None:
-                    self.s.tap(pos[0], pos[1], wait=0.9)
-                continue
-            if not is_village(im):
-                self.log("  画面不是村庄（整屏 UI/黑屏），按 BACK 退出")
-                if os.environ.get("COC_DEBUG"):
-                    self.log("   debug: awake=%s focus=%s" % (mem.awake(), mem.focus()[:80]))
-                self.s.run("input keyevent 4")
-                time.sleep(1.1)
-                continue
-            return True
+            blk = mem.clear_blocker(im, tries=3, note="research_ensure_village")
+            if blk.get("alert") == "login_page":
+                self.log("  ⛔ 掉到 QQ/微信 登录页，本轮研究放弃（登录只能用户本人做）")
+                self.login_page = True
+                return False
+            if blk.get("ok"):
+                return True
+            if os.environ.get("COC_DEBUG"):
+                self.log("   debug: awake=%s focus=%s why=%s" % (
+                    mem.awake(), mem.focus()[:80], (blk.get("clean") or {}).get("why")))
+            continue
         return False
 
     def close_all(self):
@@ -549,18 +544,17 @@ class Research:
         self.ensure_village()
 
     def close_popup(self, im=None):
-        """关掉当前弹窗：直接点画面上认出来的那个红 X → bool"""
+        """关掉当前弹窗/确认页 → bool
+
+        只走阶梯的第一级（关闭键）：研究流程里这一步的目的是「不花钱地退出来」，
+        所以 allow 卡死成 close_x —— 绝不落到主按钮那一级（确认页上的绿按钮就是
+        「确认」，点了就真扣资源）。
+        """
         im = im if im is not None else self.grab(tries=1)
         if im is None:
             return False
-        pos = popup_x(im)
-        if pos:
-            self.s.tap(*pos, wait=0.9)
-            return True
-        if panel.confirm_page(im).get("open"):
-            self.s.tap(*X_CLOSE_CONFIRM, wait=0.9)
-            return True
-        return False
+        blk = mem.clear_blocker(im, tries=1, allow=("close_x",), note="research_close_popup")
+        return bool(blk.get("steps"))
 
     def close_confirm(self):
         """关掉当前确认页 / 弹窗。X 的位置分两种，认错会点到村庄里的金币栏（会开商城）。"""

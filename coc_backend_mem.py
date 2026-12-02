@@ -721,27 +721,24 @@ def cold_start(wait=None, launch=True, fail_path=None):
                 out["steps"].append("popup_closed(welcome)")
                 continue
 
-        # 兜底：认不出形状、又不是村庄，就用「压暗 + 推广文案」那条老路试一次
+        # 兜底：认不出形状、又不是村庄，就让阶梯试一次（只许点关闭键/主按钮）
         # （全屏活动页背景很亮时 modal_shade 不成立，只有这条能认出来）
         if kind in ("ad", "popup", "unknown", "panel") and not promo_tried and len(clicks) < MAX_CLICKS:
             promo_tried = True
             try:
-                dim = float(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).mean()) if img is not None else 255.0
+                # 进村阶段不许 BACK：游戏可能还在加载，BACK 会把它退到桌面。
+                # 清不干净就把画面交回循环继续判（下一轮也许就是村庄了）
+                blk0 = clear_blocker(img, tries=2, note="cold_promo",
+                                     allow=("close_x", "primary_btn"))
+                after = blk0.get("img")
+                if blk0.get("steps"):
+                    out["steps"].extend("cold:" + s_ for s_ in blk0["steps"])
             except Exception:
-                dim = 255.0
-            if dim >= 95:
-                # dismiss_promo 只在「压暗 + 推广文案」同时成立时才点；画面不暗就不会点，
-                # 那就别把这一步记进 steps（否则日志里会多一条没发生过的动作）
-                pass
-            else:
-                try:
-                    after = dismiss_promo(img)
-                except Exception:
-                    after = None
-                if after is not None and _frame_diff(img, after) > 3.0:
-                    out["steps"].append("popup_closed(promo)")
-                    log("  关掉全屏弹层（压暗 + 推广文案），画面已变")
-                    continue
+                after = None
+            if after is not None and _frame_diff(img, after) > 3.0:
+                out["steps"].append("popup_closed(promo)")
+                log("  关掉全屏弹层（阶梯：关闭键/主按钮），画面已变")
+                continue
 
         if kind == "village":
             time.sleep(0.8)                  # 进村那一两秒数字还在滚动，稳一下
@@ -1926,25 +1923,22 @@ def collect_points(T=None, cal=None):
     return out, dis
 
 
-def safe_dismiss(img, dis, radius=140, win=56):
-    """把 dismiss 落点挪到附近真正的草地上；找不到干净空地就返回 None（宁可不点）。
+def grassy_point(img, win=56, box=(40, 120, 1780, 640)):
+    """画面里一块「干净的草地」（能当点空地用的点）→ (x, y) 或 None。
 
-    为什么要这一步：dismiss 是标定视角里的一个固定点。游戏往那一带加了个按钮
-    （实测 12-01 加了「部落对战联赛·报名」），这一点就点开了联赛公告页，公告页把
-    后面所有升级点击全吞了（no_price / 没认到确认页），连续四轮 0 笔升级、三个工人干闲着。
-    判据只看颜色和纹理（绿草地 + 无边缘），不认具体是哪个按钮，所以以后换成别的按钮也拦得住。
+    判据只看颜色和纹理（绿草地 + 无边缘），不认具体是哪个按钮，所以 HUD 以后
+    往哪一带加按钮都拦得住。
     """
-    if img is None or not dis:
-        return dis
+    if img is None:
+        return None
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     h, w = img.shape[:2]
     hh = win // 2
-    # 只在上半屏找：建筑面板是底部弹出的，点在上半屏才一定是「点空地」
-    # （原先只在旧点 ±140px 内找，那里现在被 HUD 占满了，一个候选都出不来）
+    bx0, by0, bx1, by1 = box
     best, best_score = None, -1.0
-    for y in range(120 + hh, min(h - hh - 1, 640), 16):
-        for x in range(40 + hh, min(w - hh - 1, 1780), 16):
+    for y in range(by0 + hh, min(h - hh - 1, by1 - hh), 16):
+        for x in range(bx0 + hh, min(w - hh - 1, bx1 - hh), 16):
             q = hsv[y - hh:y + hh, x - hh:x + hh]
             green = ((q[:, :, 0] >= 35) & (q[:, :, 0] <= 85)
                      & (q[:, :, 1] > 90) & (q[:, :, 2] > 70))
@@ -1959,6 +1953,403 @@ def safe_dismiss(img, dis, radius=140, win=56):
             if score > best_score:
                 best, best_score = (x, y), score
     return best
+
+
+def safe_dismiss(img, dis, radius=140, win=56):
+    """把 dismiss 落点挪到附近真正的草地上；找不到干净空地就返回 None（宁可不点）。
+
+    为什么要这一步：dismiss 是标定视角里的一个固定点。游戏往那一带加了个按钮
+    （实测 12-01 加了「部落对战联赛·报名」），这一点就点开了联赛公告页，公告页把
+    后面所有升级点击全吞了（no_price / 没认到确认页），连续四轮 0 笔升级、三个工人干闲着。
+    判据只看颜色和纹理（绿草地 + 无边缘），不认具体是哪个按钮，所以以后换成别的按钮也拦得住。
+    """
+    if img is None:
+        return dis
+    pt = grassy_point(img, win=win)
+    return pt if pt is not None else (None if dis else dis)
+
+
+# ---------------------------------------------------------------- 挡屏阶梯
+# 「挡屏」= 画面上除了村庄还盖着别的东西：弹层、公告页、对话框、遮罩、建筑面板。
+# 处理方式不按弹窗类型分支（「出现一种活动兼容一次」那种做法永远追不上活动节奏），
+# 而是一条固定阶梯：每级都是「形状判据 + 一个动作」，走完一级就重新抓帧复判，
+# 干净了就收手。新弹窗只要能被其中任何一级关掉，就自动过去了。
+DIM_TH = 70.0          # 画面平均亮度低于这个 = 压暗/遮罩（夜景村庄靠草地占比豁免）
+GRASS_OK = 0.25        # 采集区草地占比 >= 这个 = 村庄露在画面上
+GRASS_DIM_OK = 0.30    # 压暗的帧里还有这么多草 = 只是夜景，不是遮罩
+BLOCK_LOG = os.path.join(HERE, "logs")
+
+
+def play_green(im, box=PLAY_AREA):
+    """采集区里「草地绿」的占比——挡屏判据的底座：村庄在不在画面上。
+
+    为什么不直接复用 coc_mem_research.is_village：它只看左上角一块（0~24% 宽），
+    镜头推到地图角落时那块是石头/悬崖，实测 100+ 张干净村庄帧被判成非村庄
+    （草地占比 0.217，卡在它 0.22 的门槛下面）。草地是满屏铺的，取采集区
+    （点真的落在这一带）比取一角稳。
+    """
+    if im is None:
+        return 0.0
+    h, w = im.shape[:2]
+    x0, y0, x1, y1 = box
+    q = im[max(0, y0):min(h, y1), max(0, x0):min(w, x1)]
+    if q.size == 0:
+        return 0.0
+    hsv = cv2.cvtColor(q, cv2.COLOR_BGR2HSV)
+    return float(((hsv[:, :, 0] >= 35) & (hsv[:, :, 0] <= 85)
+                  & (hsv[:, :, 1] > 60) & (hsv[:, :, 2] > 60)).mean())
+
+
+def close_key(im):
+    """阶梯①：形状认得出的关闭键（红 ✕ / 白 ✕ / 卡片标题栏上的红 ✕）→ dict 或 None
+
+    判据本体都在 coc_patrol2（两个后端共用一份），这里补一遍「屏幕最右上角」：
+    整屏页面/侧边列表面板的 ✕ 就贴在角上（实测「建筑和英雄」面板的 ✕ 在 (2183,41)，
+    老 region 卡在 x<=1960 认不出来）。只取 0.93W 往后、0~12%H 那一小块——
+    再往下就是世界里的红色建筑了（实测 (1898,308) 一块红橙建筑 + 白色窗户，
+    放宽到 0.34H 就有 16 张干净村庄误报）。
+    """
+    if im is None:
+        return None
+    h, w = im.shape[:2]
+    corner = (int(w * 0.93), 0, w, int(h * 0.12))
+    for c in (_ocr.popup_x_red(im, region=corner, min_area=900),
+              _ocr.popup_x_red(im),
+              _ocr.popup_x_light(im)):
+        if c:
+            return dict(kind=c.get("kind"), x=int(c["x"]), y=int(c["y"]),
+                        box=c.get("box"))
+    cd = _ocr.centered_dialog(im)
+    if cd and cd.get("how") == "red-x":
+        return dict(kind="card-x", x=int(cd["x"]), y=int(cd["y"]), box=cd.get("box"))
+    return None
+
+
+def primary_button(im, allow_gold=True):
+    """阶梯②：屏幕中下部那块大块饱和主按钮（绿「确定/领取/开始」/ 金「确认」）→ dict 或 None
+
+    用于「恭喜获得 宝箱×3」「首领，欢迎回来！」「正在升级中」这类没有 ✕ 或者 ✕ 认不出的
+    卡片：它们唯一的出口就是卡片底部那颗亮色胶囊按钮。判据全是几何 + 颜色 + 纹理：
+      ① 水平胶囊：宽 180~900、高 44~130、宽高比 1.8~7.0、填充率 >= 0.62（实心圆角）
+      ② 落在中下带（x 12%~88%、y 35%~88%）——避开底栏两侧的「战斗」「建造」大金块（y>0.9H）
+      ③ 绿：H 35~90 / S>=110 / V>=130；金：H 11~32 / S>=150 / V>=150
+      ④ 必须压在一张浅色卡片上（四周浅色围边 >= 0.18）：草地也是饱和绿、也能连成一大片，
+         实测两块草地（353×106、307×130）会直接命中①②③，加这一条就全拦住了；
+         金色要求更严（>=0.30）：礼包/商城的价格按钮（¥30、¥88）压在花哨的活动图上，
+         认成主按钮就会点进支付页——付费是要用户点头的事，绝不自动点。
+      ⑤ 按钮内部要「平」：边缘点（Sobel>60）占比 <= 0.14，真按钮实测 0.08~0.10、草地 0.19
+    """
+    if im is None or im.shape[0] < 300:
+        return None
+    h, w = im.shape[:2]
+    x0, x1 = int(w * 0.12), int(w * 0.88)
+    y0, y1 = int(h * 0.35), int(h * 0.88)
+    sub = im[y0:y1, x0:x1]
+    hsv = cv2.cvtColor(sub, cv2.COLOR_BGR2HSV)
+    hh, ss, vv = (hsv[:, :, i].astype(int) for i in range(3))
+    masks = [("green", ((hh >= 35) & (hh <= 90) & (ss >= 110) & (vv >= 130)), 0.18)]
+    if allow_gold:
+        masks.append(("gold", ((hh >= 11) & (hh <= 32) & (ss >= 150) & (vv >= 150)), 0.30))
+    best = None
+    for kind, m, card_min in masks:
+        m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+        n, _lab, stats, _c = cv2.connectedComponentsWithStats(m, 8)
+        for k in range(1, n):
+            bx, by, bw, bh, area = stats[k]
+            if not (180 <= bw <= 900 and 44 <= bh <= 130):
+                continue
+            if not (1.8 <= bw / float(max(1, bh)) <= 7.0):
+                continue
+            if area / float(bw * bh) < 0.62:
+                continue
+            gx, gy = int(x0 + bx), int(y0 + by)
+            if _on_light_card(im, gx, gy, bw, bh) < card_min:
+                continue
+            crop = im[gy:gy + bh, gx:gx + bw]
+            g = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+            edge = float((np.abs(cv2.Sobel(g, cv2.CV_32F, 1, 0, 3)) > 60).mean())
+            if edge > 0.14:
+                continue
+            cx, cy = int(x0 + bx + bw // 2), int(y0 + by + bh // 2)
+            score = area
+            if best is None or score > best["score"]:
+                best = dict(kind="primary-" + kind, x=cx, y=cy, score=int(score),
+                            box=[gx, gy, int(bw), int(bh)])
+    return best
+
+
+def _on_light_card(im, x, y, bw, bh, pad=18):
+    """按钮四周一圈里「浅色卡片」占多少（≥0.3 才认为它压在一张卡片上）。"""
+    h, w = im.shape[:2]
+    x0, y0 = max(0, x - pad), max(0, y - pad)
+    x1, y1 = min(w, x + bw + pad), min(h, y + bh + pad)
+    ring = im[y0:y1, x0:x1].copy()
+    ih, iw = y1 - y0, x1 - x0
+    ring[max(0, y - y0):min(ih, y - y0 + bh), max(0, x - x0):min(iw, x - x0 + bw)] = 0
+    hsv = cv2.cvtColor(ring, cv2.COLOR_BGR2HSV)
+    light = (hsv[:, :, 1] < 80) & (hsv[:, :, 2] > 160)
+    light[max(0, y - y0):min(ih, y - y0 + bh), max(0, x - x0):min(iw, x - x0 + bw)] = False
+    return float(light.mean())
+
+
+def center_light(im):
+    """屏幕正中「浅色说明卡」占多大比例（全屏公告页/说明页的特征）。"""
+    if im is None:
+        return 0.0
+    h, w = im.shape[:2]
+    q = im[int(h * 0.24):int(h * 0.74), int(w * 0.30):int(w * 0.70)]
+    if q.size == 0:
+        return 0.0
+    hsv = cv2.cvtColor(q, cv2.COLOR_BGR2HSV)
+    return float(((hsv[:, :, 2] > 170) & (hsv[:, :, 1] < 70)).mean())
+
+
+def frame_clean(im=None):
+    """阶梯第 0 级：画面干净吗（干净就一个点击都不发）→ dict(clean, why, ...)
+
+    四条同时成立才算干净，任何一条不成立都要往下走阶梯：
+      ① 村庄露在画面上：采集区草地占比 >= GRASS_OK
+      ② 没有建筑面板挡着底部（coc_mem_panel.read().open 为假）
+      ③ 没有形状认得出的关闭键 / 居中大卡片（close_key 为 None）
+      ④ 亮度 >= DIM_TH；压暗帧里草地 >= GRASS_DIM_OK 也算（夜景村庄本来整屏偏暗，
+         实测 58.4 亮度、0.33 草地，是干净村庄；遮罩底下的村庄只剩 0.02~0.10 草地）
+    """
+    if im is None:
+        im = grab()
+    ev = dict(clean=False, why=[], grass=None, bright=None, panel=None, key=None,
+              dialog=None)
+    if im is None:
+        ev["why"].append("no_frame")
+        return ev
+    ev["grass"] = round(play_green(im), 3)
+    ev["bright"] = round(float(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).mean()), 1)
+    try:
+        import coc_mem_panel as _panel
+        pan = _panel.read(im)
+        ev["panel"] = bool(pan.get("open"))
+        ev["panel_title"] = pan.get("title_level")
+    except Exception as e:
+        ev["panel"] = None
+        ev["why"].append("panel_err:%s" % type(e).__name__)
+    ev["key"] = close_key(im)
+    # 居中大卡片（「恭喜获得」/「首领，欢迎回来！」）：它的卡片也会被 panel.read 当成
+    # 「面板」（实测欢迎弹窗被当成 1 张底边 834 的卡），所以要单独认一下：
+    # 弹窗里能点的是卡片自己的 ✕ 或绿「确定」，而点空地关不掉模态弹窗。
+    ev["dialog"] = _ocr.centered_dialog(im)
+    if ev["grass"] < GRASS_OK:
+        ev["why"].append("village_covered")
+    if ev["panel"] and not ev["dialog"]:
+        ev["why"].append("panel_open")
+    if ev["key"]:
+        ev["why"].append("close_key")
+    if ev["bright"] < DIM_TH and ev["grass"] < GRASS_DIM_OK:
+        ev["why"].append("dim")
+    ev["clean"] = not ev["why"]
+    return ev
+
+
+def page_like(im, ev=None):
+    """阶梯③：整屏的说明页/公告页/商店页（不是村庄，且中间有米白说明卡或者画面偏亮）。
+
+    这类页面点哪都没用（点右上角是空白、点中间可能进下一步广告），只有 BACK 能回村；
+    而 BACK 在村庄会弹「确定退出游戏」，所以「是不是村庄」这一条必须由草地占比来判。
+    """
+    if im is None:
+        return None
+    ev = ev or frame_clean(im)
+    if ev["grass"] >= GRASS_OK:
+        return None
+    cl = center_light(im)
+    if cl >= 0.10 or (ev["bright"] or 0) >= DIM_TH:
+        return dict(kind="page", center_light=round(cl, 3), bright=ev["bright"])
+    return None
+
+
+def login_like(im):
+    """画面上是不是 QQ/微信 登录/授权页 → 命中的文案 或 None。
+
+    红线：登录只能用户本人做，任何情况下都不代点、不代登。这里只做「否决」：
+    认得出来就停手、写字留证据，绝不按 BACK 也不点按钮（BACK 会把游戏退到桌面）。
+    """
+    if im is None:
+        return None
+    try:
+        h, w = im.shape[:2]
+        tx = _ocr.ocr_all(im, (0, int(h * 0.30), w, int(h * 0.85)))
+    except Exception:
+        return None
+    joined = " ".join(t["t"] for t in tx if t.get("c", 0) >= 0.5)
+    if login_page(joined) or ("登录" in joined and ("QQ" in joined or "微信" in joined)):
+        return joined[:120]
+    return None
+
+
+def reconnect_dialog(im):
+    """阶梯之外的明确注记：断线框（要的是「重新载入游戏」，不是关掉）→ dict 或 None
+
+    为什么单列：别的挡屏是「关掉就回村」，断线框是「重新连」，点 × 没有用、等也不会好。
+    判据是文案（OCR 只在「压暗 + 村庄被盖住」这种帧上才跑一次，平时不花时间），
+    绝不按亮度判——联赛公告页也压暗、亮度 67，按亮度判就会把它当断线框点「重新载入」，
+    白等 45 秒把整轮升级吞掉（12-01 就是这么丢的）。
+    """
+    if im is None:
+        return None
+    try:
+        h, w = im.shape[:2]
+        tx = _ocr.ocr_all(im, (int(w * 0.20), int(h * 0.30), int(w * 0.80), int(h * 0.80)))
+    except Exception:
+        return None
+    hit = [t for t in tx if any(k in t["t"] for k in _ocr.RECONNECT_WORDS)]
+    if not hit:
+        return None
+    btn = _ocr.find_btn(tx, ("重新载入", "重新载入游戏", "重试", "好的"))
+    if btn:
+        return dict(kind="reconnect", x=int(btn["x"]), y=int(btn["y"]), text=btn["t"])
+    return dict(kind="reconnect", x=RELOAD_BTN[0], y=RELOAD_BTN[1], text=hit[0]["t"])
+
+
+def blocker_plan(im, ev=None):
+    """这一帧该走阶梯第几级 → dict(clean, step, action, x, y, why)
+
+    阶① 关闭键（红 ✕ / 白 ✕ / 卡片 ✕）→ 点它
+    阶① 画面上是 QQ/微信登录页 → 停手（login_veto）：登录只能用户本人做
+    阶② 中下部大块饱和主按钮（恭喜获得/领取/开始/确认/重新载入游戏）→ 点它
+    阶③ 居中卡片认不出 ✕ 也认不出主按钮 → 点卡片右上角（最后的手工兜底）
+    阶④ 建筑面板开着 → 点空地：面板里的卡片就是「升级」「研究」「购买」，点卡片会误触
+    阶⑤ 全屏说明页/公告页/商店页 → BACK
+    阶⑥ 遮罩外空地（现找草地，不绑坐标）→ 点它
+    阶⑦ 还没有回村 → 最后再 BACK 一次
+
+    ev：已经算过的 frame_clean 结果（调用方刚算过就传进来，别算两遍）。
+    """
+    ev = ev or frame_clean(im)
+    plan = dict(clean=ev["clean"], step="clean" if ev["clean"] else None,
+                action=None, x=None, y=None, why=list(ev["why"]), ev=ev)
+    if ev["clean"]:
+        return plan
+    k = ev.get("key")
+    if k:
+        plan.update(step="close_x", action="tap", x=k["x"], y=k["y"], kind=k.get("kind"))
+        return plan
+    pg = page_like(im, ev)
+    if pg and login_like(im):
+        plan.update(step="login_veto", action="none", kind="login")
+        return plan
+    pb = primary_button(im)
+    if pb:
+        plan.update(step="primary_btn", action="tap", x=pb["x"], y=pb["y"],
+                    kind=pb["kind"])
+        return plan
+    if pg:
+        plan.update(step="back_page", action="back", kind=pg["kind"],
+                    why=plan["why"] + ["page(center_light=%s)" % pg["center_light"]])
+        return plan
+    cd = ev.get("dialog")
+    if cd:
+        plan.update(step="dialog_corner", action="tap", x=int(cd["x"]), y=int(cd["y"]),
+                    kind="dialog")
+        return plan
+    if ev.get("panel"):
+        pt = grassy_point(im)
+        if pt:
+            plan.update(step="tap_ground", action="tap", x=pt[0], y=pt[1], kind="panel")
+            return plan
+    pt = grassy_point(im)
+    if pt:
+        plan.update(step="tap_ground", action="tap", x=pt[0], y=pt[1], kind="mask")
+        return plan
+    plan.update(step="back_last", action="back")
+    return plan
+
+
+def clear_blocker(im=None, tries=6, note="", shot_dir=None, login_veto=True,
+                  allow=None):
+    """通用清挡屏：阶梯走最多 tries 级，回到干净村庄 → dict(ok, steps, ...)。
+
+    返回 dict(ok, steps, tries, sec, img, alert, clean)
+      ok     画面干净了（tries=0 表示一开始就干净，一个点击都没发）
+      steps  依次做过的动作（clean/close_x/primary_btn/back_page/tap_ground/back_last/
+             reconnect/login_veto）
+    到次数上限还不干净：留图 logs/blocker_<时间戳>.jpg，写 alert=blocker_unresolved，
+    绝不静默放过（静默过一次：4 轮 0 笔升级、3 个工人干闲着，事后才从 history 里翻出来）。
+    掉到 QQ/微信 登录页：alert=login_page，一下都不点。
+
+    allow：只允许走这几级（比如冷启动进村阶段只许 close_x / primary_btn，
+    不许 BACK——那时游戏可能还在加载，BACK 会把它退到桌面）。
+    """
+    t0 = time.time()
+    steps, taps = [], []
+    shot_dir = shot_dir or BLOCK_LOG
+    i = 0
+    if im is None:
+        im = grab()
+    for i in range(max(1, int(tries)) + 1):
+        ev = frame_clean(im)
+        if ev["clean"]:
+            break
+        if login_veto:
+            hit = login_like(im)
+            if hit:
+                log(f"  ⛔ 画面像登录/授权页（{hit}），停手不代登")
+                steps.append("login_veto")
+                return dict(ok=False, steps=steps, tries=i, alert="login_page",
+                            img=im, sec=round(time.time() - t0, 1), clean=ev, taps=taps)
+        # 断线框：一条写在阶梯之外的明确注记（要的是「重新载入」，不是关掉）。
+        # 只在「压暗 + 村庄被盖住 + 认不出 ✕」这种帧上才跑 OCR，平时不花这份时间。
+        if (ev["grass"] or 0) < GRASS_OK and not ev["key"]:
+            rc = reconnect_dialog(im)
+            if rc:
+                log(f"  断线框（{rc.get('text')!r}）→ 点「重新载入游戏」@({rc['x']},{rc['y']})")
+                shell().tap(rc["x"], rc["y"], wait=1.5)
+                steps.append("reconnect")
+                taps.append([rc["x"], rc["y"]])
+                time.sleep(5.0)                 # 重连要几秒，别在加载动画上继续按
+                im = grab()
+                continue
+        plan = blocker_plan(im, ev=ev)
+        if plan["clean"]:
+            break
+        if plan["step"] == "login_veto":
+            log("  ⛔ 画面是 QQ/微信 登录页，停手不代登（等用户本人处理）")
+            steps.append("login_veto")
+            return dict(ok=False, steps=steps, tries=i, alert="login_page",
+                        img=im, sec=round(time.time() - t0, 1), clean=ev, taps=taps)
+        if allow is not None and plan["step"] not in allow:
+            # 这一级不在调用方允许的范围内：别再往下走，把画面留给调用方处理
+            steps.append("skip:" + str(plan["step"]))
+            break
+        if i >= int(tries):
+            break
+        if plan["action"] == "tap":
+            log(f"  挡屏 → {plan['step']}（{plan.get('kind')}）@{plan['x']},{plan['y']} {note}")
+            shell().tap(plan["x"], plan["y"], wait=1.2)
+            taps.append([plan["x"], plan["y"]])
+        elif plan["action"] == "back":
+            log(f"  挡屏 → {plan['step']}（BACK） {note}")
+            shell().key(4, wait=1.2)
+            taps.append(["BACK"])
+        else:
+            steps.append("stuck")
+            break
+        steps.append(plan["step"])
+        im = grab()
+    ev = frame_clean(im)
+    out = dict(ok=bool(ev["clean"]), steps=steps, tries=i, taps=taps, img=im, clean=ev,
+               sec=round(time.time() - t0, 1), alert=None)
+    if not out["ok"]:
+        out["alert"] = "blocker_unresolved"
+        try:
+            os.makedirs(shot_dir, exist_ok=True)
+            p = os.path.join(shot_dir, "blocker_%s.jpg" % time.strftime("%Y%m%d-%H%M%S"))
+            if im is not None:
+                cv2.imwrite(p, im, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
+            out["shot"] = p
+        except Exception as e:
+            out["shot_err"] = "%s: %s" % (type(e).__name__, e)
+        log(f"  ⚠ {int(tries)} 级阶梯走完画面还是没干净（{ev['why']}），留下证据 {out.get('shot')}")
+    else:
+        log(f"  挡屏已清（{('/'.join(steps) or '本来就干净')}，{out['sec']}s） {note}")
+    return out
 
 
 def find_bubbles(img=None):
@@ -1976,36 +2367,22 @@ def find_bubbles(img=None):
 
 # ---------------------------------------------------------------- 进村 / 弹层
 def dismiss_promo(img=None, tries=3):
-    """关掉盖住村庄的全屏弹层，返回关完之后的画面。
+    """关掉盖住村庄的全屏弹层，返回关完之后的画面（现在就是通用阶梯 clear_blocker）。
 
-    判据要「压暗 + 命中推广文案」同时成立：只靠文案会在关掉之后再点一次
-    （(1938,120) 在村庄里是圣水仓储图标，点开会弹出仓储信息），只靠亮度会被
-    夜晚的村庄骗到。
+    以前这里是「压暗 + 命中推广文案（前往查看/公共频道/城镇广场/欢迎来到）」的一套
+    文案判据 + 固定关闭点 (1938,120)：文案一换（联赛公告页、专属礼包、建筑和英雄）
+    就整套失效，漏下去就是整轮点击全砸在弹层上。现在文案判据全部拆掉，改成阶梯，
+    名字留着只是因为 enter_village / CLI 还在用。
     """
-    for _ in range(max(1, tries)):
-        if img is None:
-            img = grab()
-        if img is None:
-            return None
-        try:
-            mean = float(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).mean())
-            joined = " ".join(t["t"] for t in _ocr.ocr_all(img) if t.get("c", 0) >= 0.60)
-        except Exception:
-            return img
-        hit = [w for w in PROMO_WORDS if w in joined]
-        if not hit or mean >= 95:
-            return img
-        log(f"关掉全屏弹层（亮度 {mean:.0f}，命中 {'/'.join(hit)}）@{PROMO_CLOSE}")
-        shell().tap(*PROMO_CLOSE, wait=1.5)
-        img = None
-    return grab()
+    out = clear_blocker(img, tries=max(1, tries), note="dismiss_promo")
+    return out.get("img") if out.get("img") is not None else img
 
 
 def enter_village(max_steps=25, warmup=16):
-    """进村 + 再把全屏弹层关掉。
+    """进村 + 再把挡屏清干净。
 
     coc_patrol2 的 classify() 靠底栏「建造/战斗」认村庄，被弹层盖住时也照样
-    判成村庄，所以这里补一步：认出推广页就点右上角 X。
+    判成村庄，所以这里补一步：进村之后再走一遍阶梯。
     """
     img = _ocr.enter_village(max_steps=max_steps, warmup=warmup)
     if img is None:
@@ -2053,27 +2430,20 @@ def collect(img=None, dry=False, cal=None, T=None):
                               "skip": "offscreen"})
                 continue
             k, x, y = item
-            # 采集前瞄一眼有没有挡屏弹层（礼包/商店）：有的话这一下就点在弹层上了，
-            # 而且点了还会把弹层再叫出来一次（实测「专属礼包」在采集途中反复冒出来，
-            # 一轮 12 个点全打空、资源一点没收到）
+            # 采集前瞄一眼画面干不干净：弹层/面板挡着的话这一下就点它身上了
+            # （实测「专属礼包」在采集途中反复冒出来，一轮 12 个点全打空；
+            #   上一个点没点到气泡而是点到建筑上时，面板底部的「升级」按钮就在采集点附近，
+            #   不关掉的话下一手可能直接点在升级上，绕过所有上限校验）。
+            # 判据/动作统一交给 clear_blocker 的阶梯，这里只判「干不干净」，干净就不点。
             try:
-                import coc_mem_research as _r
-                import coc_mem_panel as _p
                 _im = grab()
-                pp = _r.popup_x(_im) if _im is not None else None
-                if pp:
-                    log(f"  ⚠ 采集途中冒出来弹层 @{pp}，先关掉")
-                    if os.environ.get("COC_DEBUG"):
-                        cv2.imwrite("/tmp/collect_popup_%d.jpg" % int(time.time()), _im)
-                    shell().tap(*pp, wait=1.2)
-                elif _im is not None and _p.read(_im).get("open"):
-                    # 上一个点没有气泡时点到建筑上了，面板还开着。面板底部的「升级」按钮
-                    # 就在采集点附近，不关掉的话下一手可能直接点在升级上（绕过所有上限校验）
-                    log("  （上一个点开出了面板，先取消选中）")
-                    if dis:
-                        shell().tap(*dis, wait=0.35)
-                    else:
-                        shell().key(4, wait=0.5)      # 没有干净空地：用 BACK 关面板
+                if _im is not None and not frame_clean(_im)["clean"]:
+                    _blk = clear_blocker(_im, tries=2, note="collect")
+                    if _blk.get("alert") == "login_page":
+                        log("  ⛔ 采集途中掉到登录页，停手")
+                        break
+                    if os.environ.get("COC_DEBUG") and _blk.get("steps"):
+                        cv2.imwrite("/tmp/collect_blocker_%d.jpg" % int(time.time()), _im)
             except Exception:
                 pass
             shell().tap(x, y, wait=0.40)

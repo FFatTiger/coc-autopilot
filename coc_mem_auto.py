@@ -40,32 +40,6 @@ LOGD = os.path.join(HERE, "logs")                   # 证据图（面板 / 确�
 LOGIN_STALE = os.path.join(HERE, "coc_login_stale.json")   # 掉登录页后留的标记（登录只能用户本人做）
 
 
-def _is_village(im):
-    """画面是不是干净的村庄（左上那片草地是绿的）。判据在用研究模块那份，这里只包一层。"""
-    try:
-        import coc_mem_research as _r
-        return bool(_r.is_village(im))
-    except Exception:
-        return False
-
-
-def _center_light(im):
-    """屏幕正中浅色面板占多大比例。
-
-    用来区分两种「画面变暗」：全屏公告页（联赛报名 / 活动介绍）中央一大块米白面板，
-    比例 >0.8；断线框只是个小方框，周围还是被压暗的村庄。
-    """
-    if im is None:
-        return 0.0
-    h, w = im.shape[:2]
-    q = im[int(h * 0.24):int(h * 0.74), int(w * 0.30):int(w * 0.70)]
-    if q.size == 0:
-        return 0.0
-    hsv = cv2.cvtColor(q, cv2.COLOR_BGR2HSV)
-    light = (hsv[:, :, 2] > 170) & (hsv[:, :, 1] < 70)
-    return float(light.mean())
-
-
 def _login_stale():
     """上次掉登录页还留着的标记。
 
@@ -96,7 +70,7 @@ def _set_login_stale(on, note=""):
         except Exception:
             pass
 
-DIM_TH = 70.0          # 画面平均亮度低于这个 = 有模态框
+DIM_TH = mem.DIM_TH     # 亮度判据只有一份（定义在 coc_backend_mem 的挡屏阶梯里）
 RECONNECT = [1105, 926]  # 「重新载入游戏」（UI 固定坐标，不随镜头变）
 JPG_MATCH_S = 240      # 回填时长时，确认页截图和这笔升级的时间戳最多差这么多秒
 
@@ -226,35 +200,15 @@ class MemAuto:
         return float(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).mean())
 
     # ---------------- 弹窗 ----------------
-    def handle_modal(self, tries=18):
-        """画面偏暗 = 模态框。断线框点「重新载入游戏」，之后等亮度恢复。
-
-        要区分两种「偏暗」：断线框（点「重新载入游戏」就重连）和全屏公告页（联赛报名、
-        活动介绍这类，面板占半个屏，点哪都没用）。后者实测点一下「重新载入游戏」白等 45 秒，
-        整轮升级就这么没了（4 轮 0 笔、3 个工人干闲着），BACK 一下就直接回村。
-        """
-        self.log(f"  画面偏暗，点「重新载入游戏」@{tuple(mem.RELOAD_BTN)}")
-        mem.shell().tap(*mem.RELOAD_BTN, wait=1.2)
-        ok, sec, im = self._wait_bright(12.0)
-        if ok:
-            return ok, sec, im
-        if im is not None and not _is_village(im) and _center_light(im) > 0.60:
-            self.log("  还是偏暗：看着像全屏公告页，按 BACK 关掉")
-            mem.shell().key(4, wait=1.2)
-            ok2, sec2, im2 = self._wait_bright(10.0)
-            return ok2, sec + sec2, im2
-        return False, sec, im
-
-    def _wait_bright(self, limit, th=90):
-        t0 = time.time()
-        im = None
-        while time.time() - t0 < limit:
-            time.sleep(2.5)
-            im = mem.grab()
-            m = self.brightness(im)
-            if m and m > th:
-                return True, time.time() - t0, im
-        return False, time.time() - t0, im if im is not None else mem.grab()
+    # 挡屏处理全部走 mem.clear_blocker（阶梯在 coc_backend_mem 里）。这里只保留
+    # 一个薄封装，方便别的模块照样用 self 的日志/异常处理。
+    def clear_blocker(self, im=None, tries=6, note=""):
+        try:
+            return mem.clear_blocker(im, tries=tries, note=note)
+        except Exception as e:
+            self.log(f"  清挡屏失败 {type(e).__name__}: {e}")
+            return dict(ok=False, steps=[], alert="blocker_error",
+                        err="%s: %s" % (type(e).__name__, e))
 
     # ---------------- 在建（工人 / 实验室共用的记录视图） ----------------
     def _upgrade_view(self, k, v, now_lv, tnow, max_h):
@@ -669,11 +623,17 @@ class MemAuto:
             mem.shell().tap(x, y, wait=0.95)
             p = self._shot_panel("panel_%s" % t["_type"])
             im = cv2.imread(p) if p else None
-            mean = self.brightness(im)
-            if mean is not None and mean < DIM_TH:
-                # 开了个公告/断线框：先设法关掉，再换下一个目标试，别因为这一下放弃整轮
-                self.handle_modal()
-                self._note_fail(t, "modal")
+            ev = mem.frame_clean(im)
+            if not ev["clean"] and (ev["key"] or (ev["grass"] or 0) < mem.GRASS_OK):
+                # 这一下开出来的是公告页/断线框/别的弹层：先按阶梯关掉，再换下一个目标试，
+                # 别因为这一下放弃整轮。注意只认「关闭键或村庄被盖住」：本笔升级的面板开着时
+                # 画面也是「不干净」，但那是正常业务流程（面板必须开着才能点升级）。
+                blk = self.clear_blocker(im, tries=4, note="upgrade_tap_%s" % t["_type"])
+                if blk.get("alert") == "login_page":
+                    self.log("  ⛔ 掉到登录页，本轮不再升级")
+                    self._note_fail(t, "login_page")
+                    break
+                self._note_fail(t, "blocked:%s" % (blk.get("steps") or "unresolved"))
                 continue
             pan = panel.read(im) if im is not None else {"open": False}
             why = None
@@ -840,34 +800,6 @@ class MemAuto:
             self.log(f"  [research] 失败 {type(e).__name__}: {e}")
             return dict(alerts=["research_error:%s" % type(e).__name__])
 
-    def dismiss_modals(self, im=None, tries=2):
-        """关掉挡在村庄前面的推广弹层（礼包 / 商店 / 活动）。
-
-        为什么要单独一步：这类弹层会把整屏盖住，采集点和实验室点击全落在弹层上，
-        一轮下来一个资源收不到、面板也开不了，而且它自己会定时冒出来（实测 20:12 冒了一个「专属礼包」）。
-        判据是「右上角那个红 X」——干净村庄/建筑面板上没有这个红斑。
-        """
-        import coc_mem_research as rsch
-        for _ in range(max(1, tries)):
-            im = im if im is not None else mem.grab()
-            if im is None:
-                return None
-            pos = rsch.popup_x(im)
-            if not pos:
-                # 再顺手确认没有建筑面板挡着（比如点到树上弹出的「移树」面板）：
-                # 有面板时采集点会点在面板上，一轮下来一个资源都收不到
-                pan = panel.read(im)
-                if pan.get("open") and pan.get("cards"):
-                    self.log("  先取消掉挡着的建筑面板（点空地）")
-                    mem.shell().tap(300, 700, wait=0.8)
-                    im = None
-                    continue
-                return im
-            self.log(f"  关掉挡屏弹层 @{pos}")
-            mem.shell().tap(*pos, wait=1.2)
-            im = None
-        return mem.grab()
-
     # ---------------- 一轮 ----------------
     def run_round(self, run_dir=None, dry=False, collect=True, upgrade=True):
         """跑一轮，返回写进 meta.json 的那份 dict（截图落到 run_dir）。"""
@@ -928,27 +860,39 @@ class MemAuto:
             return rec
         _set_login_stale(False)         # 进村了 = 登录态正常，把标记清掉
 
-        # 2) 抓一帧：画面偏暗先当模态框处理
+        # 2) 清挡屏：阶梯（关闭键 → 主按钮 → 全屏页 BACK → 点空地 → 兜底 BACK）
+        #    干净就一个点击都不发；关不掉就留图 + alert，绝不静默放过。
+        #    以前这里是「亮度<70 当模态框 → 点重新载入」+「只认红 ✕ 的推广弹层」两套，
+        #    活动页一改版就漏，漏了整轮升级全打在弹层上。
         img = mem.grab()
-        mean = self.brightness(img)
-        rec["brightness"] = round(mean, 1) if mean else None
-        if mean is not None and mean < DIM_TH:
-            okm, secs, img = self.handle_modal()
-            rec["modal"] = dict(detected=True, recovered=okm, sec=round(secs, 1))
-            alerts.append("modal_detected")
-            rec["brightness"] = round(self.brightness(img) or 0, 1) if img is not None else None
-            if okm and mem.enter_village() is None:
-                rec["status"] = "failed"
-                rec["error"] = "断线重载后进村失败"
-                alerts.append("enter_village_failed")
-                rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
-                return rec
-
-        # 2.5) 先把挡屏的推广弹层关掉，不然下面的采集点和实验室点击全落在弹层上
+        rec["brightness"] = round(self.brightness(img) or 0, 1) if img is not None else None
         if not dry:
-            _im = self.dismiss_modals(img)
-            if _im is not None:
-                img = _im
+            blk = mem.clear_blocker(img, tries=6, note="round_start")
+            img = blk.get("img") or img
+            rec["blocker"] = dict(ok=blk.get("ok"), steps=blk.get("steps"),
+                                  tries=blk.get("tries"), sec=blk.get("sec"),
+                                  shot=blk.get("shot"),
+                                  why=(blk.get("clean") or {}).get("why"))
+            rec["brightness"] = round(self.brightness(img) or 0, 1) if img is not None else None
+            if blk.get("steps"):
+                alerts.append("blocker_cleared")
+            if not blk.get("ok"):
+                alerts.append(blk.get("alert") or "blocker_unresolved")
+                if blk.get("alert") == "login_page":
+                    # 红线：登录只能用户本人做，停手退出（不代点、不代登）
+                    rec["status"] = "skipped_login"
+                    rec["error"] = "掉到 QQ/微信 登录页，等用户本人重登"
+                    _set_login_stale(True, note="blocker_login_page")
+                    rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
+                    return rec
+            if "reconnect" in (blk.get("steps") or []):
+                # 重连后画面会重新加载，得重新进一次村（否则后面的标定/读数全落在加载页上）
+                if mem.enter_village() is None:
+                    rec["status"] = "failed"
+                    rec["error"] = "断线重载后进村失败"
+                    alerts.append("enter_village_failed")
+                    rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
+                    return rec
 
         # 3) 读资源（地址失效会自己重定位）
         mem.LOCATE_INFO = {}            # 清一下，好知道这一轮里到底重定位过没有
