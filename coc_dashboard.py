@@ -20,7 +20,9 @@ from urllib.parse import urlparse
 
 HIST = os.environ.get("COC_HISTORY") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "history")
-PORT = int(os.environ.get("COC_PORT") or 8899)   # 同一台机跑第二份看板（比如试新后端）时改这个
+PORT = int(os.environ.get("COC_PORT") or os.environ.get("PORT") or 8899)   # 同一台机跑第二份看板（比如试新后端）时改这个；由 Hob 应用托管时走 PORT
+# 由 Hob 应用托管（有 PORT 环境变量）时只听本机，外部走应用地址；手动 / PM2 跑时照旧听 0.0.0.0 方便局域网打开
+HOST = os.environ.get("COC_HOST") or ("127.0.0.1" if os.environ.get("PORT") else "0.0.0.0")
 MAX_RUNS = 200
 BACKEND_LABELS = {"ocr": "截图识别", "memory": "内存后端"}
 
@@ -761,6 +763,13 @@ window.onerror = function(m, src, line, col){
   if (el) el.textContent = 'JS 错误: ' + m + ' @' + line + ':' + col;
   return false;
 };
+// 页面挂在反代前缀下（比如 Hob 应用的 /app-xxx/）时，绝对路径 /api、/runs 会跑出前缀，
+// 一律用 U() 拼当前目录前缀；直连根路径时前缀就是 '/'，行为不变。
+const BASE = (() => {
+  const p = location.pathname;
+  return p.endsWith('/') ? p : p.replace(/[^/]*$/, '/');
+})();
+const U = p => BASE + String(p).replace(/^[/]/, '');
 const fmt = n => (n === null || n === undefined) ? '—' : n.toLocaleString('zh-CN');
 const dlt = n => {
   if (n === null || n === undefined) return '<span class="flat">—</span>';
@@ -1042,8 +1051,8 @@ function toggle(tr, run){
     <div class="detail">
       <h3>开始前 / 结束后</h3>
       <div class="cmp" data-mode="${mode}">
-        <div class="pane" data-cap="开始前"><img class="before" loading="lazy" src="/runs/${rid}/before.jpg" alt="开始前"></div>
-        <div class="pane after" data-cap="结束后"><img loading="lazy" src="/runs/${rid}/after.jpg" alt="结束后"></div>
+        <div class="pane" data-cap="开始前"><img class="before" loading="lazy" src="${U('runs/' + rid + '/before.jpg')}" alt="开始前"></div>
+        <div class="pane after" data-cap="结束后"><img loading="lazy" src="${U('runs/' + rid + '/after.jpg')}" alt="结束后"></div>
         <div class="divider"></div><div class="knob" aria-hidden="true">⇔</div>
         <span class="tag l">开始前</span><span class="tag r">结束后</span>
       </div>
@@ -1161,7 +1170,7 @@ async function openCfg(){
   if (window.__BOOT__ && window.__BOOT__.config) {
     CFG = JSON.parse(JSON.stringify(window.__BOOT__.config));
   } else {
-    CFG = await (await fetch('/api/config')).json();
+    CFG = await (await fetch(U('api/config'))).json();
   }
   fillForm();
   var m = document.getElementById('mask');
@@ -1196,7 +1205,7 @@ async function saveCfg(){
   CFG.max_upgrades = Math.max(0, Math.min(5, +document.getElementById('maxUp').value || 0));
   CFG.min_free_workers = Math.max(0, Math.min(5, +document.getElementById('minFree').value || 0));
   if (!CFG.schedule.length) return toast('至少要有一个巡检时间');
-  const r = await fetch('/api/config', {
+  const r = await fetch(U('api/config'), {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(CFG)
@@ -1227,7 +1236,7 @@ function setRunning(on){
 
 async function pollRun(){
   try{
-    const st = await (await fetch('/api/run/status')).json();
+    const st = await (await fetch(U('api/run/status'))).json();
     const txt = document.getElementById('liveText');
     const logEl = document.getElementById('liveLog');
     if (st.running){
@@ -1244,7 +1253,7 @@ async function pollRun(){
 }
 
 async function startRun(){
-  const r = await fetch('/api/run', {method:'POST'});
+  const r = await fetch(U('api/run'), {method:'POST'});
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.ok){
     toast(d.msg || '启动失败');
@@ -1462,7 +1471,7 @@ function tickUpg(){
 
 async function loadState(){
   try{
-    const r = await fetch('/api/state', {cache: 'no-store'});
+    const r = await fetch(U('api/state'), {cache: 'no-store'});
     if (!r.ok) throw new Error('state ' + r.status);
     const d = await r.json();
     ST = d;
@@ -1480,7 +1489,7 @@ function bootRender(){
 
 async function load(){
   try{
-    const r = await fetch('/api/runs');
+    const r = await fetch(U('api/runs'));
     render(await r.json());
   }catch(e){
     if (!(window.__BOOT__ && window.__BOOT__.runs))
@@ -1517,7 +1526,7 @@ setInterval(loadState, 30000);      // 只刷「在建」这一块，不整页�
 setInterval(tickUpg, 1000);         // 倒计时本地每秒走，不打扰后端
 
 // 页面刷新后如果后端还在跑，自动接上进度
-fetch('/api/run/status').then(r => r.json()).then(st => {
+fetch(U('api/run/status')).then(r => r.json()).then(st => {
   if (st.running){
     setRunning(true);
     if (!runTimer) runTimer = setInterval(pollRun, 2000);
@@ -1676,8 +1685,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     os.makedirs(HIST, exist_ok=True)
-    srv = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
-    print(f"coc dashboard on :{PORT}", flush=True)
+    srv = ThreadingHTTPServer((HOST, PORT), Handler)
+    print(f"coc dashboard on {HOST}:{PORT}", flush=True)
     srv.serve_forever()
 
 
