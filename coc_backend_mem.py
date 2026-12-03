@@ -629,6 +629,8 @@ def cold_start(wait=None, launch=True, fail_path=None):
     pops = 0                     # 关掉的弹窗个数
     clicks = []                  # 点过的坐标（失败时写进 error / fail_screen，方便复盘）
     shade_idx = 0                # 「压暗但认不出 ✕」时按候选点依次试
+    stuck = 0                    # 点了画面没变的连击数（连 2 次就换招：BACK）
+    backs = 0                    # 已经 BACK 了几次（防止在同一个整屏页上越退越远）
     bubble_tried = False         # 气泡只点一次空地，之后不管它
     promo_tried = False          # 「压暗 + 推广文案」兜底只试一次
     last_kind = None
@@ -681,6 +683,27 @@ def cold_start(wait=None, launch=True, fail_path=None):
             clicks.append([blk["x"], blk["y"]])
             pops += 1
             out["steps"].append(f"popup_closed({blk['kind']})")
+            # 点完看一眼画面变没变：点不动就说明这个落点对这一页是无效的
+            # （2026-12-02 23:00 那轮：联赛公告页上「dialog」判据连着 6 次命中同一个点
+            #  (1520,344)，点了等于没点，6 次用完就 popup_loop —— 整轮作废）。
+            after = grab()
+            if _frame_diff(img, after) < 3.0:
+                stuck += 1
+                log(f"    画面没变（连第 {stuck} 次），这个落点无效")
+            else:
+                stuck = 0
+            if stuck >= 2:
+                # 关不掉就别原地打转：整屏说明页一律 BACK（联赛公告页、活动页都是这条路）。
+                if backs >= 3:
+                    out["error"] = (f"back_loop（点了 {pops} 下关不掉、BACK 了 {backs} 次，"
+                                    f"最后画面 {last_kind}）")
+                    break
+                log(f"  落点无效，按 BACK 退掉整屏页（第 {backs + 1} 次）")
+                shell().key(4, wait=0.8)
+                backs += 1
+                stuck = 0
+                out["steps"].append("back_modal")
+                time.sleep(2.0)
             # 关完不睡觉，直接回循环头再判一帧：这一步就是在做「二次收尾」
             continue
 
