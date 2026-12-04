@@ -75,6 +75,21 @@ RECONNECT = [1105, 926]  # 「重新载入游戏」（UI 固定坐标，不随�
 JPG_MATCH_S = 240      # 回填时长时，确认页截图和这笔升级的时间戳最多差这么多秒
 
 
+def _price_sane(p):
+    """面板读出来的升级价像不像真价。
+
+    建筑/陷阱的升级价都是整千（1,200,000 / 800,000 / 240,000），OCR 却会把
+    「1,200,000」读成「120006」、「1,900,000」读成「190006」——末位不是 000。
+    这种价不能拿来比预算（120006 < 594545 会放行，实际 120 万根本买不起，
+    点下去确认按钮是灰的、一分钱不扣，白花一分钟），也不能写进价格表。
+    """
+    try:
+        v = int(p)
+    except (TypeError, ValueError):
+        return False
+    return v >= 1000 and v % 1000 == 0
+
+
 def iso_now():
     return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
 
@@ -619,6 +634,11 @@ class MemAuto:
                 continue
             x, y = t["_screen"]
             price_cfg = t.get("cost")
+            if price_cfg is not None and not _price_sane(price_cfg):
+                # 价格表被 OCR 污染过（里面真有 190006 这种），读的时候也过滤一遍，
+                # 不去改那个文件（运行时数据，没必要为了几条脏数据去动它）。
+                self.log(f"  [upgrade] 价格表里 {t['name']} 的 {price_cfg} 不像真价，不采信")
+                price_cfg = None
             _clear(0.45)                                  # 先关掉可能开着的面板（落点不安全就不点）
             mem.shell().tap(x, y, wait=0.95)
             p = self._shot_panel("panel_%s" % t["_type"])
@@ -640,7 +660,7 @@ class MemAuto:
             # 面板一开、标题等级对上，就把读到的价格写进价格表（source=panel_prod）。
             # 这一步是白捡的：即使这一笔因为超上限/币种不够没升，价格也算探到了。
             if (pan.get("open") and pan.get("title_level") == t["_level"]
-                    and pan.get("price")):
+                    and _price_sane(pan.get("price"))):
                 try:
                     self.bld.record_price(
                         t["_type"], t["_level"], pan.get("currency") or "unknown",
@@ -649,19 +669,24 @@ class MemAuto:
                 except Exception:
                     pass
             cur = pan.get("currency")
+            price_pan = pan.get("price")
+            # 面板价读成非整千（120006）时不信它：有价格表就按表里的价算预算，
+            # 两边都没有就当「价不可信」跳过，别去点那个灰的确认按钮。
+            price_eff = price_pan if _price_sane(price_pan) else (
+                price_cfg if _price_sane(price_cfg) else None)
             if not pan.get("open"):
                 why = "no_panel"
             elif pan.get("title_level") != t["_level"]:
                 why = "wrong_building(title=%s want=%s)" % (pan.get("title_level"),
                                                             t["_level"])
-            elif pan.get("price") is None:
-                why = "no_price"
+            elif price_eff is None:
+                why = "no_price" if price_pan is None else "price_suspect(%s)" % price_pan
             elif cur not in kinds:
                 why = "currency_%s" % cur
-            elif caps.get(cur) and pan["price"] > caps[cur]:
-                why = "over_cap(%d>%d)" % (pan["price"], caps[cur])
-            elif pan["price"] > (res.get(cur) or 0):
-                why = "insufficient(%d>%d %s)" % (pan["price"], res.get(cur) or 0, cur)
+            elif caps.get(cur) and price_eff > caps[cur]:
+                why = "over_cap(%d>%d)" % (price_eff, caps[cur])
+            elif price_eff > (res.get(cur) or 0):
+                why = "insufficient(%d>%d %s)" % (price_eff, res.get(cur) or 0, cur)
             if why:
                 _clear(0.6)
                 self._note_fail(t, why)
@@ -670,7 +695,7 @@ class MemAuto:
                 attempts.append(dict(target=t["name"], ok=False, why=why))
                 continue
 
-            price = int(pan["price"])
+            price = int(price_eff)
             panel_btn = pan["up_btn"]
             price_note = None
             if price_cfg is not None and price_cfg != price:
@@ -714,7 +739,13 @@ class MemAuto:
                 self._note_fail(t, "no_charge")
                 self.log(f"  [upgrade] {t['name']} 没扣钱（面板 {price}）")
                 rec["attempts"] = attempts
-                return rec, after
+                # 这里不能直接 return：前面可能已经成交过一两笔，一 return 就把
+                # 整轮结果换成这笔失败，n_ok 归 0、花掉的钱记不上（12-03 19:00 那轮
+                # 就是这样：Air Sweeper 花了 190 万，meta 里 upgrade=null，
+                # 还因为“金币少了 78 万却没花费”报了假警）。继续下一个候选，
+                # 由函数末尾的 if oks: 汇总。
+                res = after or res
+                continue
             # 扣费验证：扣的币种必须 == 面板币种，金额 == 面板价（允许 ±25 自然增长）
             got = paid.get(cur, 0)
             rec["match"] = abs(got - price) <= 25
