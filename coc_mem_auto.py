@@ -1083,6 +1083,14 @@ class MemAuto:
                     mem.invalidate("round_hud_mismatch")
                     res = None
         if res is None:
+            # 失败也要留一帧：以前定位失败只写 meta.json，事后想知道当时画面上是多少钱、
+            # 卡在哪一屏都没证据（ 12-04 05:00 那轮就是这么黑的：HUD 把 100 万读成 8816，
+            # 全靠推理倒推出来）。没图就没法定案。
+            if run_dir:
+                try:
+                    self.shot(os.path.join(run_dir, "fail.jpg"))
+                except Exception:
+                    pass
             rec["status"] = "failed"
             rec["error"] = "memory_unreadable（地址定位失败）"
             alerts.append("memory_unreadable")

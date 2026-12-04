@@ -40,6 +40,7 @@ import select
 import subprocess
 import sys
 import time
+from collections import Counter
 
 import cv2
 import numpy as np
@@ -1290,16 +1291,33 @@ def _score(v, spec):
 
 
 def hud_seed():
-    """画面 OCR 的读数。哪一项读不出来就留 None（那一项宁可用上一轮的值）。"""
-    try:
-        r = read_res_ocr_board()
-    except Exception:
+    """画面 OCR 的读数。哪一项读不出来就留 None（那一项宁可用上一轮的值）。
+
+    单帧 OCR 会把前导位丢掉：实测 12-04 05:00 那轮，gold 真值约 100 万，
+    read_res 把开头那个 “1” 漏掉了（token 量化后 x 间距断开），拼成 8816。
+    这个数正好落在 RES_RANGE 里，于是被当成真值去定 0.5% 的窗口，
+    _hud_agree 又对 gold 一票否决 —— 所有正确候选全被否，重定位烧完 300s 失败。
+    相隔 1s 连拍三帧投票：真的值不会变，丢位的帧是少数，多数票能纠回来。
+    """
+    rows = None
+    for _ in range(2):
+        try:
+            rows = [read_res_ocr_board() for _ in range(3)]
+        except Exception:
+            rows = None
+        got = [r for r in (rows or []) if r]
+        if got:
+            break
+        time.sleep(1.0)
+    got = [r for r in (rows or []) if r]
+    if not got:
         return None
-    if not r:
-        return None
-    out = tuple(r.get(k) if isinstance(r.get(k), int) and r.get(k) > 0 else None
-                for k in ("gold", "elixir", "dark"))
-    return out if any(out) else None
+    out = []
+    for k in ("gold", "elixir", "dark"):
+        vals = [r.get(k) for r in got
+                if isinstance(r.get(k), int) and r.get(k) > 0]
+        out.append(Counter(vals).most_common(1)[0][0] if vals else None)
+    return tuple(out) if any(out) else None
 
 
 def read_res_ocr_board():
@@ -1372,6 +1390,14 @@ def _seed_spec(hud, sample):
         if i == 2 and ref and sample and sample[i]:
             if abs(ref - sample[i]) > max(5000, int(sample[i] * 0.25)):
                 ref, tol = None, None
+        # 画面读到的 gold/elixir 只有上一轮的两成以下：不是花了钱就是丢了前导位。
+        # 仓库存不下这么多钱、一轮也不可能花掉八成（真花了钱，下一轮会正常记上），
+        # 当 OCR 丢位处理：改用上一轮的数、给 35% 宽窗（几小时挂机产出和消费都盖得住），
+        # 不让这个错数去一票否决所有正确候选。
+        if i in (0, 1) and ref and sample and sample[i] and ref < sample[i] * 0.2:
+            log(f"  画面 {('gold', 'elixir')[i]} {ref} 不到上一轮 {sample[i]} 的两成，"
+                f"当丢位处理，改用上一轮的数（±35%）")
+            ref, tol = sample[i], 0.35
         # 金币/圣水是七位数、平时认得准，但也会整位多读一个 1：实测 11-26 15:58 那轮，
         # 真值 elixir 6,396,886 被读成 16,396,886，而 _hud_agree 对 gold/elixir 是
         # 「有参考就必须全中」的死条件——一个错锚把所有正确候选全否决，重定位白烧 300s。
