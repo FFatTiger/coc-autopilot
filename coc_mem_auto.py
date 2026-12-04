@@ -464,7 +464,7 @@ class MemAuto:
         up = {}
         for k, v in (self.ast.get("mem_upgrades") or {}).items():
             up.setdefault(self._inst_of_key(k), v)      # 只按实例比，不认等级
-        bad_tap = {self._inst_of_key(k) for k in (self.ast.get("mem_bad_tap") or [])}
+        bad_tap = self._bad_tap_set()
         now = time.time()
         cd = float(self.opt("mem_cooldown_h", 24) or 24) * 3600
         out = []
@@ -500,8 +500,27 @@ class MemAuto:
                             cost=t["price"], _key=key, _safe=safe,
                             _level=t["level"], _type=t["name"], _dy=t.get("tap_dy"),
                             _world=[t["x"], t["y"]], _screen=t["screen"]))
-        # 排序：点击点安全的 → 币种优先级（圣水满仓先花圣水）→ 价格已知的 → 便宜的
-        out.sort(key=lambda x: (not x["_safe"], prio.get(x["currency"], 9),
+        # 排序：点击点安全（绝不点 HUD 边上）→ **买得起**（这才是「别让工人闲着」
+        # 的意思）→ 币种优先级（圣水满仓先花圣水）→ 价格已知 → 便宜的。
+        # 以前第二个键是币种优先级、没有「买得起」这一档，结果有一轮 5 个名额全给了
+        # 买不起的金币候选（迫击炮/电磁塔/法师塔/防空），买得起的圣水金矿/储金罐
+        # 一个都没轮到 —— 有闲置工人却 0 笔升级就是这么来的。
+        bal = {c: ((res or {}).get(c) or 0) for c in kinds}
+        caps_all = self.caps()
+
+        def _afford(x):
+            """0 买得起 / 1 价未知（值得试）/ 2 肯定买不起或超上限"""
+            p = x["cost"]
+            if p is None or not _price_sane(p):
+                return 1
+            if caps_all.get(x["currency"]) and p > caps_all[x["currency"]]:
+                return 2
+            return 0 if p <= (bal.get(x["currency"]) or 0) else 2
+
+        # 顺序：点击点安全（绝不点 HUD 边上）→ 买得起 → 币种优先级 → 价格已知 → 便宜。
+        # 「买得起」必须排在币种优先级前面：以前有一轮 5 个名额全给了买不起的金币候选，
+        # 买得起的圣水金矿/储金罐排在后面一个都没轮到。
+        out.sort(key=lambda x: (not x["_safe"], _afford(x), prio.get(x["currency"], 9),
                                 x["cost"] is None, x["cost"] or 0))
         self.n_cand_all = len(out)          # 截断前的真实候选数（日志里要如实反映）
         if n_building:
@@ -534,6 +553,75 @@ class MemAuto:
             name.replace(" ", "_")))
         return self.shot(base + ".jpg")
 
+    def _bad_tap_set(self):
+        """点位黑名单 → 实例集合（带过期）。
+
+        mem_bad_tap 原来是「一串字符串、永不过期」。这些记录是旧版本攒下来的
+        （那时候面板读不到价、点位偏移也不对），一直留在里面会把买得起的实例
+        永久封死 —— 有一轮 16 条黑名单里就有金矿/储金罐/暗黑钻井，剩下的候选
+        全是买不起的。改成 {实例: 加入时间}，超过 mem_bad_tap_days 天就放开重试；
+        没有时间戳的旧记录一律放开（重新试一次，再失败会带着时间戳重新记上）。
+        """
+        days = float(self.opt("mem_bad_tap_days", 7) or 7)
+        raw = self.ast.get("mem_bad_tap") or {}
+        now = time.time()
+        out, keep, dropped = set(), {}, 0
+        items = raw.items() if isinstance(raw, dict) else [(k, 0) for k in raw]
+        for k, ts in items:
+            inst = self._inst_of_key(k)
+            try:
+                ts = float(ts or 0)
+            except (TypeError, ValueError):
+                ts = 0.0
+            if ts and now - ts < days * 86400:
+                out.add(inst)
+                keep[inst] = ts
+            else:
+                dropped += 1
+        if dropped:
+            self.log(f"  [targets] 放开 {dropped} 个点位黑名单（超过 {days:.0f} 天或没有"
+                     f"时间戳，重新试一次）")
+        self.ast["mem_bad_tap"] = keep
+        return out
+
+    def _tap_ladder(self, t):
+        """这一笔要试的点击偏移，按顺序 → [(dx, dy), ...]
+
+        第一下永远是「学到过的偏移」，然后是原始投影点 (0,0)，再往下/往两边补几条。
+        为什么要阶梯：投影点落在建筑顶棱，矮的/瘦的建筑本体在下面几十像素处，
+        同一个偏移对不同建筑（甚至同类型不同等级）都能落到隔壁 —— 实测 8 级法师塔
+        要往下 45px 才点得中，28px 点到的是它前面那道墙。以前一次点不中就放弃，
+        每轮都撞同一堵墙。
+        """
+        inst = self._inst_of_key(t["_key"])
+        max_try = int(self.opt("mem_tap_tries", 3) or 3)
+        if max_try < 1:
+            max_try = 1
+        cand = []
+        for o in ((self.ast.get("mem_tap_off") or {}).get(inst),
+                  (self.ast.get("mem_tap_off_type") or {}).get(t["_type"])):
+            if isinstance(o, (list, tuple)) and len(o) == 2:
+                cand.append((int(round(float(o[0]))), int(round(float(o[1])))))
+        cand.append((0, 0))
+        cand.extend([(0, 17), (0, 34), (0, -17), (-22, 34), (22, 34), (0, 51)])
+        out = []
+        for o in cand:
+            if o not in out:
+                out.append(o)
+        return out[:max_try]
+
+    def _learn_tap_off(self, t, dx, dy):
+        """这一笔是挪了偏移才点中的 → 记住，下一轮第一下就用它"""
+        if not dx and not dy:
+            return
+        inst = self._inst_of_key(t["_key"])
+        d = self.ast.setdefault("mem_tap_off", {})
+        if d.get(inst) != [dx, dy]:
+            d[inst] = [dx, dy]
+            self.ast.setdefault("mem_tap_off_type", {})[t["_type"]] = [dx, dy]
+            self.log("  [upgrade] %s 的点击偏移记成 (%+d,%+d)（下一轮直接用）"
+                     % (t["name"], dx, dy))
+
     @staticmethod
     def _inst_of_key(key):
         """'Gold Storage|12|54.0,78.0' → 'Gold Storage|54.0,78.0'
@@ -556,11 +644,16 @@ class MemAuto:
             bldlib.note_blocked(t["_type"], t["_level"], reason=why)
         if fails[k] >= 2 and (why.startswith("wrong_building")
                               or why in ("no_panel", "no_confirm_page")):
-            # 点位问题：只封这一个实例，别把整个类型封掉
-            lst = self.ast.setdefault("mem_bad_tap", [])
-            if k not in lst:
-                lst.append(k)
-                self.log(f"  [upgrade] {t['name']} 点位连续 2 次点不中，实例加入 mem_bad_tap")
+            # 点位问题：只封这一个实例，别把整个类型封掉。
+            # 记时间戳，超过 mem_bad_tap_days 天放开重试（偏移阶梯也在变，
+            # 永久封死等于把买得起的实例永远关在门外）。
+            bt = self.ast.setdefault("mem_bad_tap", {})
+            if isinstance(bt, list):                    # 旧格式
+                bt = {self._inst_of_key(x): 0 for x in bt}
+                self.ast["mem_bad_tap"] = bt
+            if k not in bt:
+                bt[k] = time.time()
+                self.log(f"  [upgrade] {t['name']} 点位连续 2 次都没开对，实例加入 mem_bad_tap")
 
     def idle_after_upgrade(self, n_ok, builders, alerts=None):
         """升级做完后还剩几个空闲工人。
@@ -639,23 +732,60 @@ class MemAuto:
                 # 不去改那个文件（运行时数据，没必要为了几条脏数据去动它）。
                 self.log(f"  [upgrade] 价格表里 {t['name']} 的 {price_cfg} 不像真价，不采信")
                 price_cfg = None
-            _clear(0.45)                                  # 先关掉可能开着的面板（落点不安全就不点）
-            mem.shell().tap(x, y, wait=0.95)
-            p = self._shot_panel("panel_%s" % t["_type"])
-            im = cv2.imread(p) if p else None
-            ev = mem.frame_clean(im)
-            if not ev["clean"] and (ev["key"] or (ev["grass"] or 0) < mem.GRASS_OK):
-                # 这一下开出来的是公告页/断线框/别的弹层：先按阶梯关掉，再换下一个目标试，
-                # 别因为这一下放弃整轮。注意只认「关闭键或村庄被盖住」：本笔升级的面板开着时
-                # 画面也是「不干净」，但那是正常业务流程（面板必须开着才能点升级）。
-                blk = self.clear_blocker(im, tries=4, note="upgrade_tap_%s" % t["_type"])
-                if blk.get("alert") == "login_page":
-                    self.log("  ⛔ 掉到登录页，本轮不再升级")
-                    self._note_fail(t, "login_page")
+            # 点建筑 → 面板。点位一次点不中（没开面板 / 开出别的建筑）就**换一个偏移再点**，
+            # 阶梯见 _tap_ladder：点到隔壁建筑不是「这笔没戏」，是这个偏移不对。
+            # 每一档都要重新看画面（可能弹了公告页/断线框），挡屏阶梯照常走。
+            offs = self._tap_ladder(t)
+            pan = None
+            p = im = None
+            hit_off = None
+            blocked = None
+            for _i, (dx, dy) in enumerate(offs):
+                _clear(0.45)                          # 先关掉可能开着的面板（落点不安全就不点）
+                mem.shell().tap(int(round(x + dx)), int(round(y + dy)), wait=0.95)
+                p = self._shot_panel("panel_%s" % t["_type"])
+                im = cv2.imread(p) if p else None
+                ev = mem.frame_clean(im) if im is not None else {"clean": True}
+                if im is not None and not ev["clean"] and (
+                        ev["key"] or (ev["grass"] or 0) < mem.GRASS_OK) and _i == 0:
+                    # 这一下开出来的是公告页/断线框/别的弹层：先按阶梯关掉，再换下一个目标试，
+                    # 别因为这一下放弃整轮。注意只认「关闭键或村庄被盖住」：本笔升级的面板开着时
+                    # 画面也是「不干净」，但那是正常业务流程（面板必须开着才能点升级）。
+                    blk = self.clear_blocker(im, tries=4, note="upgrade_tap_%s" % t["_type"])
+                    if blk.get("alert") == "login_page":
+                        blocked = "login_page"
+                        break
+                    self._note_fail(t, "blocked:%s" % (blk.get("steps") or "unresolved"))
+                    blocked = "blocked"
+                    continue
+                if im is not None and not ev["clean"] and (
+                        ev["key"] or (ev["grass"] or 0) < mem.GRASS_OK) and _i > 0:
+                    # 换了偏移之后画面还是不干净：别再点也别再清，这一笔直接放弃。
+                    # 继续点下去只会点到弹层上，还可能把 BACK 连按成「确定退出游戏？」
+                    self._note_fail(t, "blocked_after_offset(%+d,%+d)" % (dx, dy))
+                    blocked = "blocked"
                     break
-                self._note_fail(t, "blocked:%s" % (blk.get("steps") or "unresolved"))
+                pan = panel.read(im) if im is not None else {"open": False}
+                if pan.get("open") and pan.get("title_level") == t["_level"]:
+                    hit_off = (dx, dy)
+                    break
+                # 没开面板 / 开的是别的建筑：记下来，关掉面板，换下一个偏移
+                if _i + 1 < len(offs):
+                    self.log("  [upgrade] %s 偏移(%+d,%+d)开出 %s，换下一个偏移"
+                             % (t["name"], dx, dy,
+                                ("%s级面板" % pan.get("title_level")) if pan.get("open")
+                                else "空画面"))
+                    if pan.get("open"):
+                        _clear(0.5)
+            if blocked == "login_page":
+                self.log("  ⛔ 掉到登录页，本轮不再升级")
+                self._note_fail(t, "login_page")
+                break
+            if blocked == "blocked":
                 continue
-            pan = panel.read(im) if im is not None else {"open": False}
+            if hit_off and hit_off != (0, 0):
+                self._learn_tap_off(t, hit_off[0], hit_off[1])
+            pan = pan or {"open": False}
             why = None
             # 面板一开、标题等级对上，就把读到的价格写进价格表（source=panel_prod）。
             # 这一步是白捡的：即使这一笔因为超上限/币种不够没升，价格也算探到了。
@@ -965,7 +1095,10 @@ class MemAuto:
 
         # 4) 镜头自校正（锚点 + 气泡残差）
         T = mem.calibrate(img)
-        if (T or {}).get("via") in ("cached", "identity"):
+        # 只有「缓存位姿没被锚点印证过」才用实验室贴图去修。实测 12-03 20:21 那轮
+        # cached 位姿其实是对的（16 个锚点全命中），照样被贴图「修」成了
+        # s=1.0265 tx=932（错到边上去了）—— 之后采集 0/4、5 个候选全点错建筑。
+        if (T or {}).get("via") in ("cached", "identity") and int(T.get("matches") or 0) < 8:
             # 缓存标定在镜头被游戏自己推走之后是错的（采集点会整体偏 100px 以上）。
             # 用实验室贴图反解一次平移量，修好之后再往下走。
             try:
@@ -983,6 +1116,11 @@ class MemAuto:
         rec["calib"] = T
         if not T or T.get("via") in (None, "identity"):
             alerts.append("calib_identity")
+        untrusted = bool(T) and not T.get("trusted")
+        if untrusted:
+            alerts.append("calib_untrusted")
+            self.log("  ⚠ 镜头位姿不可信（via=%s 匹配=%s）：这一轮不点建筑，只读数"
+                     % (T.get("via"), T.get("matches")))
         pts, dis = mem.collect_points(T)
         # 落点不能压在 HUD 按钮上：游戏在旧 dismiss 那一带加了「部落对战联赛·报名」，
         # 每笔升级前那下「先关面板」就点开了联赛公告页，升级全被吞（连 4 轮 0 笔）。
@@ -1003,6 +1141,10 @@ class MemAuto:
         # 6) 升级目标 + 工人状态（dry 也照常算，好让看板看到「为什么没升」）
         tg = []
         up = None
+        if upgrade and untrusted:
+            upgrade = False
+            rec["n_plan"] = 0
+            self.bstate = dict(self.bstate or {}, why_skip="calib_untrusted")
         if upgrade:
             tg = self.mem_targets(after_collect, T)
             bs = self.bstate or {}

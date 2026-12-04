@@ -348,7 +348,14 @@ def read(im, tpl=None, dbg=None):
 
 
 def _digit_comps_masked(im, y0, y1, x0, x1, mask):
-    """同 _digit_comps，但掩码由调用方给（白字 / 红字两遍用）"""
+    """同 _digit_comps，但掩码由调用方给（白字 / 红字两遍用）
+
+    宽度上限放到 64：**粘连的数字要先收进来才有机会拆**。以前这里直接按
+    4..24 宽过滤，粘连的两三位数字（实测「1 600 000」里的「60」宽 31、
+    「00」宽 31）整块被丢掉，价格就只剩几段碎片、读不出来 —— 隐形电磁塔的
+    底部动作条（价格印在「升级」卡上、红字带描边）就是这么一直 no_price 的。
+    拆开交给 _split_merged：拆不开就整块丢掉（宁可读不出，不许读错）。
+    """
     sub = mask[y0:y1, x0:x1]
     n, lab, stats, _ = cv2.connectedComponentsWithStats(sub, 8)
     out = []
@@ -356,9 +363,12 @@ def _digit_comps_masked(im, y0, y1, x0, x1, mask):
         x, y, ww, hh, area = stats[k]
         if area < 45:
             continue
-        if not (14 <= hh <= 22 and 4 <= ww <= 24):
+        if not (14 <= hh <= 22 and 4 <= ww <= 64):
             continue
-        if hh < ww * 0.75:
+        if ww <= 24:
+            if hh < ww * 0.75:          # 数字都比宽高；卡片描边/图标是扁的
+                continue
+        elif area < 0.25 * ww * hh:     # 粘连块：长条/描边没有这么满的墨
             continue
         if ww > (x1 - x0) * 0.5:
             continue
@@ -368,29 +378,72 @@ def _digit_comps_masked(im, y0, y1, x0, x1, mask):
 
 
 def _split_merged(comps, mask):
-    """把粘连的两个数字拆开（红字尤其容易粘：实测「10 000 000」的 1 和 0 连成一块）。
+    """把粘连的数字拆开（红字尤其容易粘：实测「10 000 000」的 1 和 0 连成一块，
+    「1 600 000」里的「60」「00」也各粘成 31px 一块）。
 
-    只在「这块比同组其他数字宽（≥1.15 倍且 ≥12px）」并且「内部有一列近乎没有像素」
-    的时候拆，避免把 0/8 这种本来就胖的数字拆坏。
+    只拆「比同组正常数字宽」的块，切点取「期望位置附近最空的那一列」，
+    拆出来的每一段都还要再查一次（三位粘一块要拆两次）。
+    拆不动/切点找不到就保留原块或整块丢掉 —— 宁可读不出，不许读错。
     """
     if not comps:
         return comps
-    med = float(np.median([c[2] for c in comps]))
+    norm = [c[2] for c in comps if c[2] <= 24]
+    med = float(np.median(norm)) if norm else 16.0
     out = []
-    for (x, y, w, h, area) in comps:
-        if w >= max(12.0, med * 1.15):
-            sub = (mask[y:y + h, x:x + w] > 0)
-            col = sub.sum(axis=0)
-            if len(col) > 5:
-                i = int(np.argmin(col[2:-2])) + 2
-                if col[i] <= 1 and 4 <= i <= w - 4:
-                    a, b = sub[:, :i], sub[:, i:]
-                    if a.sum() >= 40 and b.sum() >= 40:
-                        out.append((x, y, i, h, int(a.sum())))
-                        out.append((x + i, y, w - i, h, int(b.sum())))
-                        continue
-        out.append((x, y, w, h, area))
+    for c in comps:
+        out.extend(_split_one(c, med, mask))
     out.sort()
+    return out
+
+
+def _split_one(c, med, mask, depth=0):
+    """一个连通域 → 若干数字块（拆不开就原样返回）"""
+    x, y, w, h, area = c
+    lim = max(12.0, med * 1.5)
+    if w <= lim or depth >= 5 or w < 10:
+        return [(x, y, w, h, area)] if (w <= 24 or depth) else []
+    sub = (mask[y:y + h, x:x + w] > 0)
+    col = sub.sum(axis=0)
+    n_part = int(round(w / med)) if med >= 8 else 2
+    n_part = max(2, min(n_part, 5))
+    cuts = []
+    for i in range(1, n_part):
+        want = int(round(i * w / float(n_part)))
+        lo, hi = max(2, want - 5), min(w - 2, want + 6)
+        if hi <= lo:
+            continue
+        j = lo + int(np.argmin(col[lo:hi]))
+        # 粘连处的「空隙」不一定真的一列全空：红字带描边，实测「60」中间那列还留着
+        # 4~6 个像素（高 18）—— 所以允许 45% 高度以下的墨，再靠拆完的宽高复核。
+        if col[j] <= max(1.5, 0.45 * h) and j > (cuts[-1] if cuts else 2):
+            cuts.append(j)
+    if not cuts and w > lim:
+        # 预期位置附近都找不到空隙：退一步拿整块里最窄的一列（真拆不开会在下面被丢掉）
+        j = int(np.argmin(col[2:-2])) + 2
+        if col[j] <= max(1.5, 0.5 * h) and 4 <= j <= w - 4:
+            cuts = [j]
+    pieces, prev = [], 0
+    for j in cuts + [w]:
+        seg = sub[:, prev:j]
+        if (j - prev) >= 3 and int(seg.sum()) >= 40:
+            pieces.append((x + prev, y, j - prev, h, int(seg.sum())))
+        prev = j
+    if len(pieces) < 2:
+        return [(x, y, w, h, area)] if w <= 24 else []
+    out = []
+    for p in pieces:
+        out.extend(_split_one(p, med, mask, depth + 1) if p[2] > lim else [p])
+    return out
+
+
+def _runs(comps, gap=16):
+    """按水平间隔切成一串串（同一串价格内部间隔实测 0~8px，缺一位就 ≥20px）"""
+    out = []
+    for c in comps:
+        if out and c[0] - (out[-1][-1][0] + out[-1][-1][2]) <= gap:
+            out[-1].append(c)
+        else:
+            out.append([c])
     return out
 
 
@@ -429,6 +482,24 @@ def _price_block(im, cs, tpl, hx, py0, py1, mask_fn):
         # 1 和 0 粘在一起、下沿还带了卡片装饰），卡 ±5 会把整个 10 丢掉
         gp = [c for c in gp if abs(c[1] - my) <= 8
               and abs((c[1] + c[3]) - (my + mh)) <= 10]
+        # 一串价格只能落在「升级」卡上方那一小块里：城墙面板有两张价格牌
+        # （1,500,000 金币 + 1,500,000 圣水）挨得很近，拆完粘连数字之后两串
+        # 会拼成一个 8 位假价（实测 15000110，不是整千，后面的 _price_sane
+        # 会把它拦掉）—— 按锤子横向 ±95px 裁一下。
+        if hx is not None:
+            gp = [c for c in gp if abs(c[0] + c[2] / 2.0 - hx) <= 95]
+        # 只认「完整的一串」：窗口里出现两串（城墙面板有两个升级价格牌、或者
+        # 截帧时数字还没画全）就整组作废 —— 宁可读不出，不许把两串拼成一个价、
+        # 也不许少读一位（实测少读一位会把 1,600,000 读成 160,000，照样过整千校验）。
+        rs = [r for r in _runs(sorted(gp), 16) if len(r) >= 2]
+        if len(rs) != 1:
+            continue
+        gp = rs[0]
+        # 末尾那一小块（<10px 宽）不是数字：价格都是整千，末位只会是「0」，
+        # 而「0」是 15-19 宽。实测实验室面板「5 500 000」被读成 55 000 000 ——
+        # 就是数字后面那颗宝石图标的高光被当成了第 8 位。
+        if len(gp) > 2 and gp[-1][2] < 10:
+            gp = gp[:-1]
         if len(gp) < 2:
             continue
         gx0 = gp[0][0]

@@ -14,21 +14,14 @@
 "Archer Tower|17": {
 "currency": "gold",
 "cost": 2000000,
-"source": "panel_probe",
-"at": "2026-11-21T15:53:30-05:00",
-"verified_level": 17,
-"tap_dy": 28,
-"shot": "work/probe_Archer_Tower.png",
-"up_btn": [
-1108,
-828
-]
+"source": "panel_prod",
+"at": "2026-11-30 09:03:36"
 },
 "Wizard Tower|9": {
 "currency": "gold",
 "cost": 2000000,
 "source": "upgrade_delta",
-"at": "2026-11-21 16:31:42"
+"at": "2026-11-29 23:03:47"
 },
 "Air Defense|10": {
 "currency": "gold",
@@ -46,15 +39,8 @@
 "Hidden Tesla|10": {
 "currency": "gold",
 "cost": 2800000,
-"source": "panel_probe",
-"at": "2026-11-21T15:53:50-05:00",
-"verified_level": 10,
-"tap_dy": 28,
-"shot": "work/probe_Hidden_Tesla.png",
-"up_btn": [
-1211,
-828
-]
+"source": "panel_prod",
+"at": "2026-11-30 09:03:48"
 },
 "Bomb Tower|6": {
 "currency": "gold",
@@ -114,7 +100,7 @@
 "currency": "elixir",
 "cost": 1200000,
 "source": "upgrade_delta",
-"at": "2026-11-28 16:26:40"
+"at": "2026-12-03 20:35:23"
 },
 "Gold Storage|13": {
 "currency": "elixir",
@@ -149,11 +135,8 @@
 "Elixir Storage|13": {
 "currency": "gold",
 "cost": 2800000,
-"source": "panel_probe_red",
-"at": "2026-11-21T17:04:07-05:00",
-"verified_level": 13,
-"shot": "work/probe_Elixir_Storage.png",
-"note": "红字读出（补了 8/0 分洞后与截图一致）"
+"source": "panel_prod",
+"at": "2026-11-30 19:04:22"
 },
 "Army Camp|10": {
 "currency": "elixir",
@@ -218,7 +201,7 @@
 "currency": "elixir",
 "cost": 1200000,
 "source": "upgrade_delta",
-"at": "2026-11-25 02:07:16"
+"at": "2026-12-03 20:34:59"
 },
 "Gold Storage|12": {
 "currency": "elixir",
@@ -243,5 +226,77 @@
 "cost": 2000000,
 "source": "panel_prod",
 "at": "2026-11-26 09:04:42"
+},
+"Dark Elixir Drill|8": {
+"currency": "elixir",
+"cost": 3000000,
+"source": "upgrade_delta",
+"at": "2026-11-29 19:03:22"
+},
+"Hidden Tesla|2": {
+"currency": "gold",
+"cost": 500000,
+"source": "upgrade_delta",
+"at": "2026-11-30 19:04:42"
+},
+"Inferno Tower|2": {
+"currency": "gold",
+"cost": 2400000,
+"source": "upgrade_delta",
+"at": "2026-11-30 19:04:58"
+},
+"Air Sweeper|3": {
+"currency": "gold",
+"cost": 800000,
+"source": "upgrade_delta",
+"at": "2026-11-30 19:05:20"
+},
+"X-Bow|2": {
+"currency": "gold",
+"cost": 2400000,
+"source": "upgrade_delta",
+"at": "2026-12-02 02:06:07"
+},
+"Hidden Tesla|3": {
+"currency": "gold",
+"cost": 600000,
+"source": "upgrade_delta",
+"at": "2026-12-02 02:06:22"
+},
+"Inferno Tower|3": {
+"currency": "gold",
+"cost": 3400000,
+"source": "panel_prod_red",
+"at": "2026-12-02 02:06:29"
+},
+"Air Sweeper|4": {
+"currency": "gold",
+"cost": 1200000,
+"source": "upgrade_delta",
+"at": "2026-12-02 19:03:42"
+},
+"Hidden Tesla|4": {
+"currency": "gold",
+"cost": 800000,
+"source": "upgrade_delta",
+"at": "2026-12-03 05:03:45"
+},
+"X-Bow|4": {
+"currency": "gold",
+"cost": 3900000,
+"source": "panel_prod_red",
+"at": "2026-12-03 09:03:41"
+},
+"Air Sweeper|5": {
+"currency": "gold",
+"cost": 1900000,
+"source": "panel_prod",
+"at": "2026-12-03 19:03:44"
+},
+"Mortar|7": {
+"currency": "gold",
+"cost": 120006,
+"source": "panel_prod_red",
+"at": "2026-12-03 19:04:14"
 }
 }
