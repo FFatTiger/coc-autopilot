@@ -1372,8 +1372,15 @@ def _confirm(pid, addr, tries=2, gap=1.2):
     return prev
 
 
-def _seed_spec(hud, sample):
+def _seed_spec(hud, sample, wide_fallback=False):
     """拼出搜索窗口：画面读到的用 0.5%，只有上一轮存下的用 2%，都没有就不约束。
+
+    wide_fallback：画面缺这一项时，上一轮的数用 ±50% 而不是 2%。
+    上一轮的数可能是十几个小时前的：挂机产出、自己花的钱都会让它大幅漂移。
+    12-04 19:00 那轮就是这样挂的：画面 gold 没读出来，用上一轮的 557,330 ±2%
+    （±11k），实际已经是 525,313（低 6%），真正的地址根本不在搜索窗口里，
+    扫完 965MB 空手而归，整轮 348s 作废（fail.jpg 上写着 525,313）。
+    宽窗只用在「画面缺项」的那一份 spec 上；纯上一轮那份还保持 2%。
 
     暗黑那项额外放宽：它只有五六位，OCR 会整位读错（实测真值 77,396 读成 177,396，
     差整整 100,000），而 gold/elixir 都是七位数、认得准。暗黑一旦被读错，exact3 和
@@ -1386,7 +1393,7 @@ def _seed_spec(hud, sample):
         if hud and hud[i]:
             ref, tol = hud[i], 0.005
         elif sample and sample[i]:
-            ref, tol = sample[i], 0.02
+            ref, tol = sample[i], (0.5 if wide_fallback else 0.02)
         if i == 2 and ref and sample and sample[i]:
             if abs(ref - sample[i]) > max(5000, int(sample[i] * 0.25)):
                 ref, tol = None, None
@@ -1420,14 +1427,17 @@ def _hud_agree(v, spec, min_keys=2):
     for k, (ref, tol) in zip(("gold", "elixir", "dark"), spec):
         if not ref:
             continue
-        if k in ("gold", "elixir"):
+        # 「一票否决」只给画面刚读到的紧窗口（0.5%）。宽窗（上一轮的数、丢位修复）
+        # 算一个「对上」，但对不上也不否决：它不是当下的真值，不该拿去判死正确候选。
+        tight = bool(tol) and tol <= 0.01
+        if k in ("gold", "elixir") and tight:
             strong_ref += 1
         if abs(v[k] - ref) > max(2000, int(ref * tol)):
-            if k in ("gold", "elixir"):
+            if k in ("gold", "elixir") and tight:
                 return False
             continue
         hit += 1
-        if k in ("gold", "elixir"):
+        if k in ("gold", "elixir") and tight:
             strong += 1
     if strong_ref and strong < strong_ref:
         return False             # gold/elixir 有一个参考值就必须全中，不能拿暗黑凑数
@@ -1577,7 +1587,7 @@ def relocate(budget=None, stage=None):
             hud = hud_seed()
             if hud and hud[0] and hud[1]:
                 break
-    spec = _seed_spec(hud, sample)
+    spec = _seed_spec(hud, sample, wide_fallback=True)
     # 验收窗口给两组：画面那组 + 上一轮读数那组。任一组对得上就收。
     # 只给一组的话，画面某一项认错一位就让所有正确候选都被一票否决（实测整轮定位必然失败）。
     checks = [spec]
