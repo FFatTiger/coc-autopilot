@@ -535,8 +535,8 @@ def screen_kind(img=None):
     return dict(kind=kind, text=joined, brightness=bright)
 
 
-MAX_POPUPS = 6          # 一轮冷启动最多关 6 个弹窗（关完还有就认输，别死循环）
-MAX_CLICKS = 8          # 一轮冷启动最多点 8 下（含关弹窗、点空地收面板）
+MAX_POPUPS = 10         # 一轮冷启动最多关 10 个弹窗（关完还有就认输，别死循环）
+MAX_CLICKS = 40         # 一轮冷启动最多点 40 下（开宝箱那种整屏页四箱连开，要点几十下）
 
 
 def _frame_diff(a, b):
@@ -634,6 +634,10 @@ def cold_start(wait=None, launch=True, fail_path=None):
     backs = 0                    # 已经 BACK 了几次（防止在同一个整屏页上越退越远）
     bubble_tried = False         # 气泡只点一次空地，之后不管它
     promo_tried = False          # 「压暗 + 推广文案」兜底只试一次
+    center_taps = 0              # 「点击继续」类整屏页点过几次画面正中
+    corner_taps = 0              # 「开宝箱/奖励结算」整屏页点过几次右下角
+    corner_tapped = False        # 点过右下角后，那一页允许阶梯用 primary_btn 点确认框的「是」
+    promo_tries = 0              # 全屏弹层兜底跑了几次（开宝箱那种要点好几轮）
     last_kind = None
     img = None
     while time.time() < deadline:
@@ -658,6 +662,12 @@ def cold_start(wait=None, launch=True, fail_path=None):
             continue
 
         blk = _ocr.blocker(img, ignore=("bubble",) if bubble_tried else ())
+        # 「压暗」的前提是村庄还在底下（遮罩盖住村庄）：整屏活动页/开箱页本身就暗
+        # （实测亮度 72、草地 0），会被误当成「压暗 + 认不出 ✕」，于是在右上角
+        # 连点 10 次（12-05 14:23 那轮就是这样把整轮烧光的）。没草地就不算压暗，
+        # 交给下面「整屏页」那一段去处理。
+        if blk and blk["kind"] == "shade" and play_green(img) < 0.05:
+            blk = None
         if blk and blk["kind"] in ("white-x", "red-x", "dialog", "shade"):
             if pops >= MAX_POPUPS or len(clicks) >= MAX_CLICKS:
                 out["error"] = (f"popup_loop（关了 {pops} 个弹窗还没进村，"
@@ -747,15 +757,18 @@ def cold_start(wait=None, launch=True, fail_path=None):
 
         # 兜底：认不出形状、又不是村庄，就让阶梯试一次（只许点关闭键/主按钮）
         # （全屏活动页背景很亮时 modal_shade 不成立，只有这条能认出来）
-        if kind in ("ad", "popup", "unknown", "panel") and not promo_tried and len(clicks) < MAX_CLICKS:
+        if (kind in ("ad", "popup", "unknown", "panel") and promo_tries < 8
+                and len(clicks) < MAX_CLICKS and (not promo_tried or corner_tapped)):
             promo_tried = True
+            promo_tries += 1
             try:
                 # 进村阶段不许 BACK：游戏可能还在加载，BACK 会把它退到桌面。
                 # 清不干净就把画面交回循环继续判（下一轮也许就是村庄了）
                 # 进村阶段只许点关闭键：主按钮那一级留给下面的 popup 分支（要认文案），
                 # 免得在加载画面上把进度条之类当成「确定」
                 blk0 = clear_blocker(img, tries=2, note="cold_promo",
-                                     allow=("close_x",), evidence=False)
+                                     allow=(("close_x", "primary_btn") if corner_tapped
+                                            else ("close_x",)), evidence=False)
                 after = blk0.get("img")
                 if blk0.get("steps"):
                     out["steps"].extend("cold:" + s_ for s_ in blk0["steps"])
@@ -765,6 +778,51 @@ def cold_start(wait=None, launch=True, fail_path=None):
                 out["steps"].append("popup_closed(promo)")
                 log("  关掉全屏弹层（阶梯：关闭键/主按钮），画面已变")
                 continue
+
+        # 开宝箱 / 奖励结算这类整屏页：没 ✕、没主按钮、没空地，BACK 也无效（不在返回栈里）。
+        # 12-05 14:03 那轮就在「兵种大狂欢」开箱页上卡了 120s，village_timeout 整轮作废。
+        # 两种出口都试：
+        #   ① 右下角那颗「跳过」（点了弹「仍要跳过吗？」→ 框里绿色「是」= primary_btn）；
+        #      那颗字太淡，OCR 认不出来（全图只认出「点击！」「普通」「3」），只能按位置试。
+        #   ② 箱子上写着「点击！」，就连点画面正中——实测要 4 下左右才把箱子敲开，
+        #      中途键位会变但箱子不动，所以不能因为「画面没变」就收手。
+        h_, w_ = img.shape[:2]
+        # 整屏页中间那颗大块主按钮（领奖励的「继续」、确认框的「是」）：直接点。
+        # 这类页的主按钮常常直接贴在地板上、底下没有浅色卡片，普通判据认不出来，
+        # 所以用 loose（只要求胶囊够大、落在画面中间）。
+        if kind in ("ad", "popup", "unknown", "panel") and len(clicks) < MAX_CLICKS:
+            b1 = primary_button(img, loose=True)
+            if b1:
+                log(f"  整屏页中间有大块主按钮（{b1['kind']}），点它 @({b1['x']},{b1['y']})")
+                shell().tap(b1["x"], b1["y"], wait=1.5)
+                clicks.append([b1["x"], b1["y"]])
+                out["steps"].append("tap_primary")
+                pops += 1
+                center_taps = 0     # 换了一页，重新给「点击！」的连点额度
+                continue
+
+        if (kind in ("ad", "popup", "unknown", "panel") and corner_taps < 2
+                and len(clicks) < MAX_CLICKS):
+            corner_taps += 1
+            corner_tapped = True
+            log(f"  整屏页认不出关闭键，试右下角「跳过」那一带（第 {corner_taps} 下）")
+            shell().tap(int(w_ * 0.92), int(h_ * 0.93), wait=1.4)
+            clicks.append([int(w_ * 0.92), int(h_ * 0.93)])
+            out["steps"].append("tap_corner")
+            after = grab()
+            if _frame_diff(img, after) < 3.0:
+                log("    画面没变，这块不是「跳过」，试下一招")
+                corner_taps = 2
+            continue
+
+        if (kind in ("ad", "popup", "unknown", "panel") and center_taps < 8
+                and len(clicks) < MAX_CLICKS):
+            center_taps += 1
+            log(f"  整屏页连点画面正中（「点击！」类，第 {center_taps} 下）")
+            shell().tap(w_ // 2, int(h_ * 0.52), wait=1.5)
+            clicks.append([w_ // 2, int(h_ * 0.52)])
+            out["steps"].append("tap_center")
+            continue
 
         if kind == "village":
             time.sleep(0.8)                  # 进村那一两秒数字还在滚动，稳一下
@@ -2086,7 +2144,7 @@ def close_key(im):
     return None
 
 
-def primary_button(im, allow_gold=True):
+def primary_button(im, allow_gold=True, loose=False):
     """阶梯②：屏幕中下部那块大块饱和主按钮（绿「确定/领取/开始」/ 金「确认」）→ dict 或 None
 
     用于「恭喜获得 宝箱×3」「首领，欢迎回来！」「正在升级中」这类没有 ✕ 或者 ✕ 认不出的
@@ -2104,7 +2162,8 @@ def primary_button(im, allow_gold=True):
         return None
     h, w = im.shape[:2]
     x0, x1 = int(w * 0.12), int(w * 0.88)
-    y0, y1 = int(h * 0.35), int(h * 0.88)
+    # loose 用在整屏页上：那里的主按钮常常更靠下（贴地板），把下界放到 0.97。
+    y0, y1 = int(h * 0.35), int(h * (0.97 if loose else 0.88))
     sub = im[y0:y1, x0:x1]
     hsv = cv2.cvtColor(sub, cv2.COLOR_BGR2HSV)
     hh, ss, vv = (hsv[:, :, i].astype(int) for i in range(3))
@@ -2125,7 +2184,13 @@ def primary_button(im, allow_gold=True):
                 continue
             gx, gy = int(x0 + bx), int(y0 + by)
             if _on_light_card(im, gx, gy, bw, bh) < card_min:
-                continue
+                # loose：整屏页（开宝箱/领奖励）的主按钮常常直接摆在地板上、
+                # 底下没有浅色卡片（实测「继续」那块绿胶囊 card=0.01）。
+                # 这类页本来就不是村庄（没有草地、没有底栏按钮），只要胶囊够大、
+                # 落在画面中间，就认。
+                cx_ = (gx + bw / 2.0) / w
+                if not (loose and bw >= 220 and 0.30 <= cx_ <= 0.70):
+                    continue
             crop = im[gy:gy + bh, gx:gx + bw]
             g = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
             edge = float((np.abs(cv2.Sobel(g, cv2.CV_32F, 1, 0, 3)) > 60).mean())

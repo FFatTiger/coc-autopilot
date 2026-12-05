@@ -982,6 +982,21 @@ class MemAuto:
         # 0) 上次掉过登录页且还没重登：直接跳过，不拉游戏（登录只能用户本人做）
         st = _login_stale()
         if st and not dry:
+            # 但别一竿子跳过 24 小时：用户可能已经重登了、游戏正开着。
+            # 游戏在跑就矄一眼画面：不是登录页就清掉标记照常跑；
+            # 游戏没跑才真跳过（拉起来就是为了看登录页，白烧电、白报警）。
+            # 12-05 就撞过：用户重登后游戏开着停在村庄，那一轮还是被旧标记跳过了。
+            try:
+                pid_st = mem.find_pid()
+            except Exception:
+                pid_st = None
+            if pid_st and not mem.login_like(mem.grab()):
+                self.log("  ✓ 上次掉过登录页，但现在画面不是登录页（游戏在跑），清掉标记照常跑")
+                _set_login_stale(False)
+                st = None
+            elif pid_st:
+                self.log("  ⚠ 上次掉过登录页，画面还是登录页，这一轮跳过")
+        if st and not dry:
             rec["status"] = "skipped_login"
             rec["error"] = "登录态失效，等用户本人重登（%s 那轮掉到登录页）" % st.get("at")
             rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
