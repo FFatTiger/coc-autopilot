@@ -1994,6 +1994,20 @@ def calibrate(img=None):
     # 面板标题等级再验一次，不会一路错下去。
     trust = (T.get("via") in ("anchors", "anchors+bubbles", "bubbles")
              and int(T.get("matches") or 0) >= TRUST_MIN_MATCHES)
+    # 锚点一共只有 3 块，光靠锚点永远够不到 5 个「匹配」。可这 3 块是「一块定
+    # 缩放+平移、另外两块交叉验证」——三块全命中、平均分 >=0.85，位姿已经被验过了。
+    # 12-07 05:00 那轮就是这样：3 块全中（score 0.916）、采集也按这套坐标收进了
+    # 46 万金币，可 matches=3 < 5 判不可信，整轮不点建筑，两个工人白闲着。
+    n_anchor = 0
+    try:
+        n_anchor = len(load_anchors())
+    except Exception:
+        pass
+    if (not trust and str(T.get("via") or "") == "anchors" and n_anchor
+            and int(T.get("matches") or 0) >= n_anchor
+            and float(T.get("anchor_score") or 0) >= 0.85):
+        T["via"] = "anchors-all"
+        trust = True
     if not trust and int(T.get("matches") or 0) >= 3 and str(T.get("via") or "").startswith("anchors"):
         lt = load_trusted()
         if (lt and 0.6 <= float(lt.get("s") or 0) <= 2.6
@@ -2004,6 +2018,11 @@ def calibrate(img=None):
             T["via"] = "anchors+near"     # 近似可信：锚点命中少，但与上次可信位姿一致
             T["near_of"] = int(lt.get("at") or 0)
             trust = True
+        else:
+            log(f"  近似可信不成立：上次可信 s={lt.get('s') if lt else None} "
+                f"tx={lt.get('tx') if lt else None} ty={lt.get('ty') if lt else None} "
+                f"（差 ds={abs(T['s'] - lt['s']):.4f} dx={abs(T['tx'] - lt['tx']):.1f} "
+                f"dy={abs(T['ty'] - lt['ty']):.1f}）" if lt else "  近似可信不成立：还没有可信位姿")
     T["trusted"] = bool(trust)
     if trust:
         save_trusted(dict(T))
