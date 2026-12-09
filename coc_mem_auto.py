@@ -1161,6 +1161,27 @@ class MemAuto:
             after_collect = res
         rec["after_collect"] = after_collect
 
+        # 采集本身就是一次位姿验收：按这套坐标点下去，散布全图的好几个采集器都真的出货了，
+        # 说明「缩放+平移」是对的。12-08 19:00 那轮就是这样——收了 104 万金币 + 112 万圣水，
+        # 却因为锚点分数差一点点判成不可信，两个工人白闲一整轮。
+        # 两个以上不同点位的采集器都出了货，才认；点错的话落点会跑到别的建筑上，读不出增量。
+        if untrusted and not dry:
+            hits = [it for it in (rec.get("items") or [])
+                    if (it.get("delta") or 0) > 0 and not it.get("skip")]
+            if len(hits) >= 2:
+                T["trusted"] = True
+                T["via"] = "%s+collect" % (T.get("via") or "anchors")
+                try:
+                    mem.save_trusted(dict(T))
+                except Exception:
+                    pass
+                untrusted = False
+                if "calib_untrusted" in alerts:
+                    alerts.remove("calib_untrusted")
+                self.log("  ✓ 位姿按采集验收通过：%d 个点位出货（%s），这一轮照常升级"
+                         % (len(hits), " / ".join(
+                             "%s +%d" % (it["type"], it["delta"]) for it in hits[:4])))
+
         # 6) 升级目标 + 工人状态（dry 也照常算，好让看板看到「为什么没升」）
         tg = []
         up = None

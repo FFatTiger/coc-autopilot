@@ -2005,7 +2005,7 @@ def calibrate(img=None):
         pass
     if (not trust and str(T.get("via") or "") == "anchors" and n_anchor
             and int(T.get("matches") or 0) >= n_anchor
-            and float(T.get("anchor_score") or 0) >= 0.85):
+            and float(T.get("anchor_score") or 0) >= 0.80):
         T["via"] = "anchors-all"
         trust = True
     if not trust and int(T.get("matches") or 0) >= 3 and str(T.get("via") or "").startswith("anchors"):
