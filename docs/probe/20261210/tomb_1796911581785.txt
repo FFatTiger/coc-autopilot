@@ -1,0 +1,20 @@
+--- --- --- --- --- --- --- CrashSight NDK 4.3.3(998) --- --- --- --- --- --- --- 
+Build fingerprint: samsung/dreamqltezc/dreamqltechn:9/PPR1.180610.011/G9500ZCS6DUD1:user/release-keys
+Revision: 12
+ABI: arm64
+time: 2026-12-10 22:06:21
+pid: 8873, tid: 9241, name: ThreadPoolSingl  >>> com.tencent.tmgp.supercell.clashofclans <<<
+signal: 11 (SIGSEGV), code: 2 (SEGV_ACCERR) fault addr: 0x79508cbfd0
+si_errno:0, si_errnoMsg:Success, sending pid:0, sending uid:0
+    r0: 0x000000799a3db808  r1: 0x00000079508ceda0  r2: 0x00000079508cee20
+    r3: 0x00000079508ce860  r4: 0x00000079508ce858  r5: 0x00000079508ce850
+    r6: 0x00000000a9017bfd  r7: 0x7f7f7f7f7f7f7f7f  r8: 0x00000079508cbfd0
+    r9: 0x00000079508cbfe0  r10: 0x00000079508c9fd0  r11: 0x00000079508ceed8
+    r12: 0x0000000000000001  r13: 0x0000007a1b340268  r14: 0x0000007a1b346120
+    r15: 0x0000000000000000  r16: 0x0000005673f0ce48  r17: 0x0000007a1d1f426c
+    r18: 0x0000000000000008  r19: 0x00000079508ce858  r20: 0x00000079508cee20
+    r21: 0x00000079508ce860  r22: 0x00000079508ce850  r23: 0x0000007946a8c588
+    r24: 0x000000799a3de440  r25: 0x000000799a3de440  r26: 0x0000005673f0e830
+    r27: 0x0000007946a8c588  r28: 0x000000799a3de440  r29: 0x00000079508ce840
+    r30: 0x0000007999f48bb8  sp: 0x00000079508ce7e0  pc: 0x000000799a2d784c
+    pstate: 0x0000000020000000

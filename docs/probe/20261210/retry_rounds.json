@@ -1,0 +1,110 @@
+[
+ {
+  "round": 1,
+  "alive_s": 13.9,
+  "death": "signal(7)",
+  "memfree_mb": 257,
+  "memavail_mb": 1896,
+  "prewarm_s": 3.7,
+  "killed_n": 1,
+  "prewarm": "base.apk:1.1s;events:0.5s;sc3d.bak:0.5s",
+  "kind_last": "loading",
+  "frames": 5
+ },
+ {
+  "round": 2,
+  "alive_s": 11.6,
+  "death": "has_died",
+  "memfree_mb": 224,
+  "memavail_mb": 1974,
+  "prewarm_s": 3.5,
+  "killed_n": 1,
+  "prewarm": "base.apk:0.7s;events:0.5s;sc3d.bak:0.5s",
+  "kind_last": "loading",
+  "frames": 4
+ },
+ {
+  "round": 3,
+  "alive_s": 13.1,
+  "death": "has_died",
+  "memfree_mb": 248,
+  "memavail_mb": 1662,
+  "prewarm_s": 3.8,
+  "killed_n": 1,
+  "prewarm": "base.apk:1.1s;events:0.5s;sc3d.bak:0.5s",
+  "kind_last": "loading",
+  "frames": 5
+ },
+ {
+  "round": 4,
+  "alive_s": 11.8,
+  "death": "signal(11)",
+  "memfree_mb": 236,
+  "memavail_mb": 1763,
+  "prewarm_s": 4.1,
+  "killed_n": 2,
+  "prewarm": "base.apk:1.3s;events:0.5s;sc3d.bak:0.5s",
+  "kind_last": "loading",
+  "frames": 4
+ },
+ {
+  "round": 5,
+  "alive_s": 11.6,
+  "death": "has_died",
+  "memfree_mb": 1102,
+  "memavail_mb": 1725,
+  "prewarm_s": 4.2,
+  "killed_n": 1,
+  "prewarm": "base.apk:1.2s;events:0.5s;sc3d.bak:0.5s",
+  "kind_last": "loading",
+  "frames": 4
+ },
+ {
+  "round": 6,
+  "alive_s": 11.8,
+  "death": "signal(11)",
+  "memfree_mb": 1051,
+  "memavail_mb": 1682,
+  "prewarm_s": 4.3,
+  "killed_n": 1,
+  "prewarm": "base.apk:1.6s;events:0.5s;sc3d.bak:0.5s",
+  "kind_last": "loading",
+  "frames": 4
+ },
+ {
+  "round": 7,
+  "alive_s": 14.5,
+  "death": "has_died",
+  "memfree_mb": 1024,
+  "memavail_mb": 1675,
+  "prewarm_s": 4.3,
+  "killed_n": 1,
+  "prewarm": "base.apk:1.6s;events:0.5s;sc3d.bak:0.5s",
+  "kind_last": "loading",
+  "frames": 5
+ },
+ {
+  "round": 8,
+  "alive_s": 11.9,
+  "death": "signal(7)",
+  "memfree_mb": 252,
+  "memavail_mb": 1954,
+  "prewarm_s": 4.2,
+  "killed_n": 1,
+  "prewarm": "base.apk:1.6s;events:0.5s;sc3d.bak:0.5s",
+  "kind_last": "loading",
+  "frames": 4
+ },
+ {
+  "round": 1,
+  "alive_s": 7.1,
+  "death": "has_died",
+  "memfree_mb": 224,
+  "memavail_mb": 1747,
+  "prewarm_s": 3.9,
+  "killed_n": 2,
+  "prewarm": "base.apk:1.4s;events:0.5s;sc3d.bak:0.5s",
+  "kind_last": "unknown",
+  "frames": 3
+ }
+]

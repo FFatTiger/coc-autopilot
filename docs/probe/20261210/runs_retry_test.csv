@@ -1,0 +1,2 @@
+round,alive_s,death,memfree_mb,memavail_mb,prewarm,prewarm_s,killed_n,killed,kind_last,frames,sec,last_frame
+1,7.1,has_died,224,1747,base.apk:1.4s;events:0.5s;sc3d.bak:0.5s,3.9,2,com.samsung.android.game.gos:killed;com.samsung.faceservice:killed;com.sec.android.sdhms:still;com.google.android.gms:still,unknown,3,27.9,/tmp/probe/retry_test/rounds/r01/t003.8.png
