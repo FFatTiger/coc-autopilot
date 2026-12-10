@@ -136,6 +136,59 @@ plain = SecretBox.Open(16×0x00 ‖ ct, nonce, sharedKey)
 
 ---
 
+### 3.1 加解密的真实入口：`libg.so + 0x1C0DF9C`（静态钉死，v19.100.1）
+
+§8 里 hook 的 `0x1C0DBD4` 只是 `crypto_stream_salsa20_xor` 那一段 XOR 循环，**密钥不在它的
+参数里**（它的 `x4` 是 HSalsa20 算出来的**子密钥**）。真正的封装在它上面一层：
+
+```
+0x1c0df9c  sub  sp, sp, #0x50
+0x1c0dfb0  mov  x19, x3              ; nonce 指针（24 字节）
+0x1c0dfb4  mov  x20, x2              ; len
+0x1c0dfb8  mov  x21, x1              ; data
+0x1c0dfbc  mov  x22, x0              ; out
+0x1c0dfc0  adrp x3, #0x424000
+0x1c0dfc4  add  x3, x3, #0x1a8       ; sigma "expand 32-byte k"
+0x1c0dfc8  mov  x0, sp               ; 32 字节 HSalsa20 输出（子密钥）
+0x1c0dfcc  mov  x1, x19              ; nonce[0:16]
+0x1c0dfd0  mov  x2, x4               ; ★ 主密钥 32 字节
+0x1c0dfd4  mov  w4, #1               ; w4!=0 ⇒ core 走 HSalsa20 输出（cbz w10 在 0x1c0d820）
+0x1c0dfd8  bl   #0x1c0d690           ; HSalsa20(subkey, nonce[0:16], key, sigma)
+0x1c0dfdc  add  x3, x19, #0x10       ; nonce[16:24] 当 Salsa20 的 8 字节 nonce
+0x1c0dfe0  mov  x4, sp               ; 子密钥
+0x1c0dfe4  mov  x0, x22
+0x1c0dfe8  mov  x1, x21
+0x1c0dfec  mov  x2, x20
+0x1c0dff0  bl   #0x1c0dbd4           ; crypto_stream_salsa20_xor(out, data, len, nonce8, subkey)
+```
+
+所以签名是 **`W(out=x0, data=x1, len=x2, nonce24=x3, key32=x4)`**，
+`W` 就是 `crypto_secretbox_xsalsa20poly1305` 里那段流加密（不加 MAC）。
+
+三条推论，都能当场验：
+
+1. **主密钥 = `x4` 指向的 32 字节**（每个会话一把，见 §11）；`0x1C0DBD4` 的 `x4` 是它经
+   HSalsa20 派生的子密钥，**每换一次 nonce[0:16] 就变一次** —— 这就解释了 §8 记的
+   「G 的 `x3` 几十次不变、keystream 却每次都不同」：不变的是 nonce 的**后 8 字节**。
+2. 线上 body 的前 16 字节就是 `keystream[16:32]`（因为 `16×0x00` 被 XOR 掉了），
+   所以「MAC 槽」是 0，游戏**不校验 Poly1305**。这给了一个免费的真值判据：
+   `body[0:16] == S[16:32]` 成立 ⇒ 手上的 key+nonce 是对的。
+3. `W` 只有 **3 个调用点**（全库扫 `BL`，静态唯一）：`0x1A8229C`（加密，出参是新分配的缓冲）、
+   `0x1A82E70`（加密）、`0x1A82F78`（原地解密）。三者取 key 的方式完全一样：
+   `x4 = keyobj`、`x3 = keyobj + 0x20` ⇒ keyobj 就是 `[32 字节 key][24 字节 nonce]`。
+
+纯 Python 复现（`tools/xsalsa.py`，20 轮 HSalsa20 + Salsa20 + 计数器，无原生依赖）：
+
+```
+S      = xsalsa20(key, nonce24, bodyLen + 16)     # 计数器从 0 起，LE64
+fields = (16×0x00 ‖ body) XOR S，去掉前 16 字节    # == body XOR S[16:]
+body   = S[16:32] ‖ (fields XOR S[32:])
+```
+
+已经和本机 `libsodium.so.23` 的 `crypto_stream_xsalsa20` 对了 20 组随机 (key, nonce, len)，
+**20/20 逐字节相同**（`tools/xsalsa.py --selftest`）。
+
+
 ## 4. 一次登录的完整时序（cap4 实测）
 
 同一条 fd 209，按 `send`/`recv` 的真实先后：
