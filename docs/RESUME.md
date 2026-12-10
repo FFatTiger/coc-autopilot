@@ -1,3 +1,52 @@
+# 追加停点：2026-12-11 00:55 北京（t-rryi 第二轮）—— 会话密钥仍未拿到，但死因换了一只手
+
+**一句话：账户态救回来了（9 个 prefs 全改名回去，游戏直接走「正在载入」、不再弹协议页），
+但游戏仍然稳定 `10.5~10.8 s` 死；这次查清了它是 **SIGBUS(7)**（不是之前以为的 SIGSEGV），
+Zygote 日志逐次记录、12 次一致。frida 收不到这个信号，用 libc `sigaction` 重装也抢不回来。**
+
+---
+
+## 0. 这一轮做了什么
+
+1. **账户态救回来**：`shared_prefs/*.bak20261211` 9 个全部 `mv` 回原名（改名前整目录备份到
+   `/data/data/<pkg>/shared_prefs.before_tryi_1130`，随时能回滚）。
+   结果：拉起后**不再弹协议页**，直接「正在载入」。
+2. **协议页坐标（有用的操作知识）**：横屏画面里「同意」键在 `(555,921)`，但这台机 `input tap`
+   吃的是**竖屏原生空间**（x/y 互换）⇒ 正确命令是 `input tap 921 555`。
+   判断依据：截图取 `(555,921)` 的像素是绿色 `(186,223,98)`。脚本见 `/tmp` 外的
+   `t-rryi/work/py/drive.py`（本轮临时写的，没进仓库）。
+3. **死因**：`logcat | grep "exited due to signal"` 连续 10 条全是
+   **`Process <pid> exited due to signal (7)`** = SIGBUS。存活时间 12 次实测：
+   `10.48 / 10.51 / 10.58 / 10.66 / 10.78 / 10.79 / 11.2 s`，**极稳**。
+4. **不是 exit()**：钩 `exit/_exit/_Exit/abort`，12 次里只有 1 次在 `t=10.668` 抓到
+   `abort()` 被**两个线程同时**调用（caller 在 libc 内 `libc.so+0x7c198`）。其余次一次都没抓。
+5. **frida 抢不到 SIGBUS**（负结果，别再试）：
+   - `Process.setExceptionHandler` 在 10.5 s 那次**一次也没收到**（只在 5.4 s 收到 ART 的空指针）；
+   - 每 1.2 s 重装一次也没用；
+   - 用 libc `sigaction(7, NULL, &old)` 读出当前 disposition 再每 0.8 s 写回去，
+     脚本能装但**同样收不到**（`logs/sb2.jsonl` 里 0 条 EXC）。
+
+## 1. 仍然成立的结论
+
+- 三次不同状态（首次启动 / 还原账户态）都**没有一次 9339 连接**，所以登录握手一次都没发生。
+- 本地资源那条 6 组固定 (key,nonce) 的结论不变（§12.2）。
+- 「游戏活不过载入」和 t-ap85 的崩溃线是同一件事，现在多了两个硬信息：**信号是 SIGBUS(7)**、
+  **frida 拦不住**。要往下走只能 ptrace（本机没有 lldb-server/gdbserver，NDK 也没装，
+  要么下载 NDK，要么换一台有调试器的机器）。
+
+## 2. 下一步建议
+
+1. **优先**：把 SIGBUS 的 fault addr 拿出来。最快的路不是 frida 而是 **`/data/system/dropbox`
+   里的 `data_app_native_crash`**（23:46/23:59 那两份就是 SIGSEGV 的）。但本轮 12 次运行
+   **dropbox 里一条新的都没有**（CrashSight 吞了）——所以只剩 ptrace。
+2. 或者：装 NDK 的 `lldb-server` 推到 `/data/local/tmp`，`adb shell su -c` 起，
+   在崩溃前 attach（`process attach --pid`），崩溃时 `bt all`。这条路能绕开所有 in-process handler。
+3. 拿到 fault addr 后再决定：如果是某个文件的 mmap 越界（教科书 SIGBUS），就去核那个文件的长度；
+   如果是别的原因，再谈。
+
+
+---
+
 # 停点：2026-12-11 01:05 北京（t-rryi）——「对称密钥」这条线做到哪了
 
 **一句话：加解密机制已经全部打穿并用真实数据验到逐字节相同（68/68），缺的只是**一次真会话**。
