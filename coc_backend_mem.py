@@ -608,6 +608,16 @@ def cold_start(wait=None, launch=True, fail_path=None):
         out["error"] = "game_not_running"
         return out
 
+    # 开打之前先看前台是谁：屏幕可能是亮的、锁屏也解了，前台却是别的 App。
+    # 实测 12-10 05:00 是三星相机（竖屏全黑），后面 120s 全打在它身上，整轮作废。
+    fg = focus()
+    if PKG not in fg and not any(k in fg for k in
+                                 ("launcher", "Launcher", "systemui", "SystemUI", "nexuslauncher")):
+        log(f"  前台不是桌面（{fg.strip()[:70]}），先回桌面")
+        _shx("input keyevent KEYCODE_HOME", timeout=15)
+        out["steps"].append("home_first")
+        time.sleep(1.5)
+
     log("  冷启动：拉起游戏")
     res = _shx(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1", timeout=25)
     out["launch_out"] = res[:120]
@@ -624,6 +634,16 @@ def cold_start(wait=None, launch=True, fail_path=None):
     out["pid"] = pid
     shell().pid = pid
 
+    # 等它转到横屏再开始判断：刚拉起的十几秒里游戏还在闪屏/加载，画面可能还是竖屏，
+    # 这时候发 HOME/BACK 会把启动打断——实测 12-10 05:32 连拉四次都没起来，
+    # 监控里看到焦点在「游戏 → 桌面 → null」之间来回跳。
+    t_land = time.time()
+    while time.time() - t_land < 25:
+        im0 = grab()
+        if im0 is not None and im0.shape[1] > im0.shape[0]:
+            break
+        time.sleep(1.0)
+
     # 轮询等进村：画面说了算，最多 VILLAGE_WAIT 秒
     deadline = time.time() + wait
     reloads = 0
@@ -638,10 +658,33 @@ def cold_start(wait=None, launch=True, fail_path=None):
     corner_taps = 0              # 「开宝箱/奖励结算」整屏页点过几次右下角
     corner_tapped = False        # 点过右下角后，那一页允许阶梯用 primary_btn 点确认框的「是」
     promo_tries = 0              # 全屏弹层兜底跑了几次（开宝箱那种要点好几轮）
+    portrait_tries = 0           # 竖屏帧 = 前台不是游戏，回桌面重拉的次数
     last_kind = None
     img = None
     while time.time() < deadline:
         img = grab()
+        # 游戏永远是横屏（2220×1080）。拿到竖屏帧说明前台压根不是游戏（相机/桌面/锁屏），
+        # 这种帧不能往判据里送（面板/OCR 会按 1080 宽去切，直接 IndexError/除零），
+        # 也不能照着它算坐标去点（实测点在 (993,2064) 这种竖屏坐标上）。
+        if img is not None and img.shape[0] > img.shape[1]:
+            # 游戏自己在启动的那几秒也是竖屏（还在转横屏），这时候别去动它——
+            # 重按 HOME / 重发 monkey 会把启动打断，反而一直起不来。
+            if PKG in focus() or pid_of():
+                time.sleep(2.0)
+                continue
+            if portrait_tries < 4:
+                portrait_tries += 1
+                log(f"  画面是竖屏（{img.shape[1]}×{img.shape[0]}）：前台不是游戏，回桌面重拉"
+                    f"（第 {portrait_tries} 次）")
+                _shx("input keyevent KEYCODE_HOME", timeout=15)
+                time.sleep(1.5)
+                if not pid_of():
+                    _shx(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1", timeout=25)
+                out["steps"].append("portrait_home")
+                time.sleep(1.5)
+                continue
+            out["error"] = "not_landscape（一直是竖屏画面，前台不是游戏）"
+            break
         kind, joined = village_probe(img)
         last_kind = kind
         if kind == "login":
