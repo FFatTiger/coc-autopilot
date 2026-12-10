@@ -1,6 +1,6 @@
 # Clash of Clans 通信协议（逆向进度）
 
-> 状态：**第 1 层（包头 + 明文边界 + 消息表）已经用实测数据钉死**；第 2 层（对称密钥怎么来的）还没打穿。
+> 状态：**第 1 层（包头 + 明文边界 + 消息表）已经用实测数据钉死**；**明文已经在运行时拿到了**（§8）；第 2 层（对称密钥怎么来的、能不能离线复算）还没打穿。
 > 本文只写**有抓包或反汇编佐证**的结论，猜测单独标出来。凭据只记形状，不记值。
 
 对应工具：
@@ -8,14 +8,17 @@
 | 工具 | 用途 |
 | --- | --- |
 | `tools/hook_sock3.js` | frida 脚本，hook libc `connect` / `send` / `recv`，按 fd 记录对端和字节 |
+| `tools/hook_g.js` | 在上面基础上加 hook **libg.so+0x1C0DBD4**（XSalsa20 的 XOR 段），直接抓明文；recv 的 payload 要从 `args[1]` 读，不在返回值里 |
 | `tools/cap_sock3.py` | 驱动上面的脚本，`--spawn` 冷启动游戏，等 9339 连上后录一段时间，输出 jsonl |
 | `tools/proto_dump.py` | 把 jsonl 按 fd 拼回字节流、切帧、打出帧表 |
+| `tools/cap_grep.py` | 从 `hook_g.js` 的 jsonl 里挑出明文，并判断每条是解密还是加密 |
 
-抓一份数据、看帧表：
+抓一份数据、看帧表、挑明文：
 
 ```sh
-python3 tools/cap_sock3.py /tmp/cap.jsonl --spawn --dur 60
+python3 tools/cap_sock3.py /tmp/cap.jsonl --spawn --dur 60 --script hook_g.js
 python3 tools/proto_dump.py /tmp/cap.jsonl --hex 48
+python3 tools/cap_grep.py /tmp/cap.jsonl --min 20
 ```
 
 ---
@@ -221,6 +224,7 @@ plain = SecretBox.Open(16×0x00 ‖ ct, nonce, sharedKey)
 
 1. **对称密钥怎么来的**。2016 的实现是 LoginOk 里带 `sharedKey`（32 字节）+ `serverNonce`（24 字节），但当前版本抓包里 `10101` 之后第一条服务端消息是 `23654`（unk=1、1539 字节），不是 20104。要么 ID 变了，要么流程变了。
    解密密钥的线索：`20100` 明文里那 24 字节（2016 里叫 `sessionKey`）到底是被当成 nonce 还是 key，没证。
+   **第 8 节已经把明文本身拿到了**（hook `0x1C0DBD4`），所以这一条现在只影响「能不能离线自己算」，不影响「能不能看到明文」——后者已经解决。
 2. **`bytes[5:7]` 的含义**。只有 10101=12、23654=1 两个非零样本，样本太少。
 3. **消息表只覆盖了一次登录**。没做「进部落 / 打一场 / 采集」这些动作对应的 ID。
 4. **凭据复用性**未验证（依赖第 1 条）。
@@ -252,7 +256,90 @@ libg.so 是 stripped aarch64，`crypto_box` / `sodium` / `nacl` 这些符号名�
 
 ---
 
-## 8. 抓包工具本身的两个坑（已经修了，别再踩）
+## 8. 明文已经拿到了：libg.so + 0x1C0DBD4
+
+上面 §7 说的「唯一确定的 hook 点」是 Salsa20 core，但 hook 它只能拿到 64 字节一段一段的 keystream，还要自己把 key/nonce 对上号才能还原成明文。**更省事、也更可靠的做法是直接 hook 它的调用者**——那个把 keystream 和数据异或起来的函数。
+
+### 函数本体
+
+`libg.so + 0x1C0DBD4`（aarch64，vaddr == 文件偏移）。函数序言：
+
+```
+0x01c0dbd4  sub   sp, sp, #0xe0
+0x01c0dbd8  stp   x29, x30, [sp, #0x80]
+...
+0x01c0dbf4  stp   x0, x4, [sp, #0x10]
+0x01c0dbf8  cbz   x2, ->0x1c0dee8          ; len==0 直接返回
+0x01c0dbfc  ldr   x8, [x3]                 ; 从 x3 指向的地方读 8 字节
+0x01c0dc00  mov   x21, x2                  ; len
+0x01c0dc04  mov   x20, x1                  ; 数据指针
+0x01c0dc0c  stp   x8, xzr, [x29, #-0x10]   ; in[0:8] = *x3, in[8:16] = 0
+```
+
+循环体每轮 `add x24, x24, #0x40`（输出指针 +64）、`add x25, x25, #1`（块号 +1），并且把 `in[8:16]` 当**小端 64 位计数器**、从最低字节开始带进位往上加；`in[0:8]` 在循环外只写一次。
+
+所以签名是：
+
+```
+G(out = x0, data = x1, len = x2, nonce8 = x3, ?= x4)
+    in[0:8]   = *(u64 *)x3        整个调用期间不变
+    in[8:16]  = 块号（LE64，从 0 开始）
+    输出      = data 逐 64 字节块与 keystream 异或后写进 out
+```
+
+**注意 `x3` 只给出 8 字节**，而同一组调用里这 8 字节可以一直不变（实测 `60f3d9be027122fb` 在几十次调用里纹丝不动），但每次的 keystream 都不一样 —— 说明**真正的密钥不在这个参数里**，G 是从别处（全局/对象状态）取 key 的。这也是为什么光 hook `0x1C0D690` 不够、光看 `x3` 也不够。
+
+### 实测：这个函数两个方向都在用
+
+用 `tools/hook_g.js` 抓（cap8 / cap14 两次独立冷启动），每次登录能抓到几十条。拿抓到的字节去和 socket 流比对就能分清方向：
+
+* `data`（去掉前导零）能在 **RX 流**里原样找到 ⇒ 这条是**解密**，`out` 才是明文；
+* `out` 能在 **TX 流**里找到 ⇒ 这条是**加密**，`data` 是明文；
+* 两头都找不到 ⇒ 跟协议无关，是**本地资源解密**。
+
+cap14 实测：79 条 G 里 **17 条是网络解密**，其余 62 条是本地资源。
+
+解出来的明文长这样（`tools/cap_grep.py` 的输出）：
+
+```
+解密  len=1559   可读@931   http://a.app.qq.com/o/simple.jsp?pkgname=com.tencent.tmgp.supercell.clashofclans
+解密  len=616    可读@560   e96326cc-0e7c-4afd-8b70-5d655144e2c5
+解密  len=10667  可读@36    {"r":[{"s":1,"sid":103174,"t":1788974714,"dc":1,"it":[{"id":3000002,"cnt":8100}]},...
+本地  len=3562   可读@129   anm_aq_th19_26_ig_attack1_dl_opt.glb
+本地  len=3400   可读@1222  hero_hit_projectile_magic_elec_02.ogg
+本地  len=266    可读@55    {"schema_version":6,"backend":"OpenGLES3","device_name":"Adreno (TM) 540",...}
+```
+
+**结论：明文确实在 libg.so 的 `0x1C0DBD4` 进出口，不在 socket 层。** 游戏协议里既有 protobuf/TLV 那样的二进制消息，也有直接塞 JSON 的消息（上面 `10667` 那条就是）。
+
+### 两条要记住的字节约定
+
+1. **`data` 前面垫了 16 个 0**（实测前导零恒为 16，个别 32/35）。因为 `out[0:16] = keystream[0:16] XOR 0`，调用方并不关心这 16 字节，**真正的数据从偏移 16 开始**。写解密器时要跟着垫、也要跟着跳过。
+2. **明文自身还有一层长度前缀**。`len=10667` 那条在 cap8 和 cap14 两次独立抓包里都成立：偏移 32..35 的 `00 00 29 87` 按大端读出 `10631`，正好等于 `10667 - 36`，也就是它后面剩下的字节数。也就是说 G 吐出来的明文不是裸 payload，而是 `[16 字节][16 字节][大端长度][正文]` 这种带框的结构。
+
+### 复现踩到的坑
+
+* **`recv` / `recvfrom` 的数据在 `args[1]`，不在返回值里。** 返回值只是字节数。之前一直写成 `readPtr(retval, n)`，于是 RX 记录的 `b64` 全是空字符串，白抓了好几次。
+* **这个游戏用 `sendto`/`recvfrom`，不是 `send`/`recv`。** 只 hook 后者只能抓到零星几条。
+* **`Memory.readByteArray` 返回的是 `ArrayBuffer`**，没有 `.length`，要先 `new Uint8Array(ab)` 再用。
+* **游戏起来以后大约 10–12 秒就会自己退出**（`ps` 里进程消失、回到桌面），而且**不是每次都走到解密那一步**：连抓三次里有两次一条 G 都没触发。抓这个函数要**多跑几次、挑有货的那次**，别看到空结果就下结论。
+
+### 切帧规则的第 5、6 次复验
+
+cap11（fd 269，151443 字节）和 cap14（fd 259，147938 字节）都切出了干净的帧：
+
+```
+fd 269:  id=20100 len=28   unk=0     <- ServerHandshake，明文 sessionKey
+         id=23654 len=1548 unk=1
+         id=25195 len=75645 unk=0
+         （尾部 74177 字节是抓包截断，不是错帧）
+```
+
+`23654 → unk=1` 再次出现，和 §2 的直方图一致。**另外：per-fd 重组以后开头可能有一截全零**（cap11 是 24 字节），切帧前先跳过前导零，否则会以为帧头是 `id=0 len=0`。
+
+---
+
+## 9. 抓包工具本身的坑（已经修了，别再踩）
 
 1. **`sa_family` 是小端，`sa_port` 是大端**，两者字节序不一样，不要「统一」。按大端读 family 会把 `AF_INET`(2) 读成 512、`AF_INET6`(10) 读成 2560，于是 9339 的端口过滤永远不命中，每条记录都印成 `fam512`。
 2. **frida 16 的 QuickJS runtime 里没有 `btoa` / `atob`**。之前所有记录都带 `"err": "ReferenceError: 'btoa' is not defined"`，payload 全是空的。脚本里现在用手写的 base64 编码表。

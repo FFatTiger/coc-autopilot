@@ -3,13 +3,13 @@
 "currency": "gold",
 "cost": 1000000,
 "source": "upgrade_delta",
-"at": "2026-11-21 16:11:23"
+"at": "2026-12-07 19:03:52"
 },
 "Cannon|14": {
 "currency": "gold",
 "cost": 1200000,
 "source": "upgrade_delta",
-"at": "2026-11-27 09:03:37"
+"at": "2026-12-09 19:04:21"
 },
 "Archer Tower|17": {
 "currency": "gold",
@@ -21,7 +21,7 @@
 "currency": "gold",
 "cost": 2000000,
 "source": "upgrade_delta",
-"at": "2026-11-29 23:03:47"
+"at": "2026-12-07 09:04:36"
 },
 "Air Defense|10": {
 "currency": "gold",
@@ -106,7 +106,7 @@
 "currency": "elixir",
 "cost": 2800000,
 "source": "panel_prod",
-"at": "2026-11-27 09:02:59"
+"at": "2026-12-05 23:03:05"
 },
 "Laboratory|10": {
 "currency": "elixir",
@@ -166,9 +166,9 @@
 },
 "Dark Elixir Drill|5": {
 "currency": "elixir",
-"cost": 1800000,
-"source": "upgrade_delta",
-"at": "2026-11-26 03:15:38"
+"cost": 800000,
+"source": "panel_prod",
+"at": "2026-12-04 23:03:47"
 },
 "Spell Factory|6": {
 "currency": "elixir",
@@ -210,10 +210,10 @@
 "at": "2026-11-25 09:04:47"
 },
 "Gold Mine|13": {
-"currency": "elixir",
+"currency": "gold",
 "cost": 800000,
 "source": "upgrade_delta",
-"at": "2026-11-27 09:03:21"
+"at": "2026-12-08 23:04:57"
 },
 "Dark Elixir Drill|7": {
 "currency": "elixir",
@@ -290,13 +290,127 @@
 "Air Sweeper|5": {
 "currency": "gold",
 "cost": 1900000,
-"source": "panel_prod",
-"at": "2026-12-03 19:03:44"
+"source": "upgrade_delta",
+"at": "2026-12-05 19:04:55"
 },
 "Mortar|7": {
 "currency": "gold",
-"cost": 120006,
+"cost": 1700000,
 "source": "panel_prod_red",
-"at": "2026-12-03 19:04:14"
+"at": "2026-12-05 23:03:16"
+},
+"Dark Elixir Storage|6": {
+"currency": "unknown",
+"cost": 32000,
+"source": "panel_prod_red",
+"at": "2026-12-03 23:04:33"
+},
+"Dark Elixir Drill|9": {
+"currency": "elixir",
+"cost": 4400000,
+"source": "panel_prod",
+"at": "2026-12-06 09:03:25"
+},
+"Gold Storage|11": {
+"currency": "elixir",
+"cost": 1000000,
+"source": "upgrade_delta",
+"at": "2026-12-03 23:05:05"
+},
+"X-Bow|3": {
+"currency": "gold",
+"cost": 2500000,
+"source": "panel_prod_red",
+"at": "2026-12-05 14:31:34"
+},
+"Wizard Tower|8": {
+"currency": "gold",
+"cost": 1300000,
+"source": "upgrade_delta",
+"at": "2026-12-05 14:30:55"
+},
+"Hidden Tesla|5": {
+"currency": "gold",
+"cost": 1200000,
+"source": "upgrade_delta",
+"at": "2026-12-06 05:04:57"
+},
+"Hidden Tesla|9": {
+"currency": "gold",
+"cost": 2500000,
+"source": "panel_prod_red",
+"at": "2026-12-05 23:03:44"
+},
+"Mortar|9": {
+"currency": "gold",
+"cost": 1000000,
+"source": "panel_prod_red",
+"at": "2026-12-06 23:04:09"
+},
+"Wizard Tower|10": {
+"currency": "gold",
+"cost": 2100000,
+"source": "panel_prod_red",
+"at": "2026-12-07 09:05:10"
+},
+"Cannon|12": {
+"currency": "gold",
+"cost": 1660000,
+"source": "panel_prod",
+"at": "2026-12-06 19:03:56"
+},
+"Hidden Tesla|6": {
+"currency": "gold",
+"cost": 1400000,
+"source": "panel_prod_red",
+"at": "2026-12-09 23:03:35"
+},
+"Elixir Storage|12": {
+"currency": "gold",
+"cost": 1000000,
+"source": "panel_prod_red",
+"at": "2026-12-08 09:04:31"
+},
+"Archer Tower|13": {
+"currency": "gold",
+"cost": 1100000,
+"source": "upgrade_delta",
+"at": "2026-12-09 05:05:07"
+},
+"Air Sweeper|6": {
+"currency": "gold",
+"cost": 3400000,
+"source": "panel_prod_red",
+"at": "2026-12-07 23:05:43"
+},
+"Elixir Collector|14": {
+"currency": "gold",
+"cost": 12000,
+"source": "panel_prod_red",
+"at": "2026-12-08 05:04:05"
+},
+"Archer Tower|14": {
+"currency": "gold",
+"cost": 1300000,
+"source": "panel_prod_red",
+"at": "2026-12-08 19:35:32"
+},
+"Cannon|15": {
+"currency": "gold",
+"cost": 1300000,
+"source": "panel_prod_red",
+"at": "2026-12-08 19:41:28"
+},
+"Siege Workshop|2": {
+"currency": "elixir",
+"cost": 3600000,
+"source": "upgrade_delta",
+"at": "2026-12-09 09:03:42"
+},
+"Archer Tower|15": {
+"currency": "gold",
+"cost": 1600000,
+"source": "panel_prod_red",
+"at": "2026-12-09 23:03:55"
 }
 }
