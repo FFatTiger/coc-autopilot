@@ -598,3 +598,20 @@ RX fd=275 off=1588 id=25195 len=75940 plain t=6.39
   时先回桌面；竖屏帧不往判据里送（游戏恒 2220×1080，竖屏帧会让面板/OCR 按 1080
   宽去切直接 IndexError）。12-10 05:00 那轮整轮打空就是这个原因。
 - `bc35ad3`：同上，另加「游戏起不来先查是不是缓存坏了」「协议框绝不代点」。
+---
+
+## 附：本轮末尾那次「syscall 层拒装 sigaction」实验没结论（诚实记录）
+
+`tools/hook_sigaction_syscall.js` 把 libc 的 `syscall` 也 hook 了，拦 `__NR_rt_sigaction=134`
+对 7/11 的注册。用 `tools/tomb_round.py --js hook_sigaction_syscall.js` 跑：
+
+- 只看到两个 hook 装上了（`sigaction @ 0x7d0b10bc68`、`syscall @ 0x7d0b0fb510`），
+  **一条 veto 日志都没有** ⇒ 常态死亡的那次注册连 `syscall` 导出都没走。
+- 更糟：这一轮 spawn 出去的进程**根本没 resume 起来**——跑完 30 s 后 `pidof` 才看到 pid，
+  `top` 显示 `TIME+ 0:00.00`、`%CPU 0.0`、镜像 72 MB，屏幕上是上一轮的残留帧
+  （所有 screencap 逐字节相同，又是 2008649 B）。⇒ **`js.load()` 之后 `dev.resume()` 被这套
+  syscall hook 拖住/阻塞了**，不是「游戏活了」。别再把这个当成「活过 25 s」。
+
+⇒ 下一轮要么把 syscall hook 收窄（只在 `args[0]==134` 时才进 JS，现在已经是了，但
+hooking `syscall` 本身代价就高），要么换成别的方式抢 SIGSEGV。设备已 `am force-stop` 收尾。
+
