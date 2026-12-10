@@ -279,3 +279,85 @@ msdk_jni_helper.cpp, SetJavaVM
 - 工具：`work/w.py <起addr> <止addr>`（capstone）、`work/strx.py`（adrp+add 解串）、
   `work/vt.py`（vtable）、`work/fde.py`/`fde2.py`/`f3.py`（eh_frame）、`work/probe_getter.js`（frida 探针）。
   注意 scratch 目录里别把脚本命名成 `dis.py`（会盖掉标准库 `dis`），现成的是 `diswin.py`。
+---
+
+## 9. chown 之后：崩点**挪了**（12月11日 02:35 复测）
+
+Hacker 在 02:2x 执行了 `su -c 'chown -R 10213:10213 /data/data/com.tencent.tmgp.supercell.clashofclans'`
+（整棵树 805 个文件原来是 `root:sdcard_rw drwxrwx--x`，游戏 uid `10213`/`u0_a213` 不在 `sdcard_rw` 组里，
+只有 other 位的 `--x`）。改前改后各跑 4 轮实测，结果**不是同一个崩了**。
+
+### 9.1 改前 vs 改后（同一台机、同一套脚本、只看数字）
+
+| 指标 | chown 前（pid 19492，02:03） | chown 后（pid 24983/26683，02:34–02:35） |
+|---|---|---|
+| 裸启动存活 | **4 s**（frida 下 3.6–3.9 s） | **9.5–11.0 s**（run2 10.93、run4 9.49、probe2 10.7、probe3 11.0） |
+| 死法 | `Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xac4` | `Zygote: Process <pid> exited due to signal (7)` = **SIGBUS** |
+| backtrace | logcat `DEBUG` 段有完整 8 帧（本文 §1） | **没有** —— 全文 0 条 `F libc` / `F DEBUG`，`logcat -b crash` 也是空 |
+| tombstone | 新增（`/data/tombstones/tombstone_05..09`，02:03–02:04） | **0 个新的**，目录里最新还是 02:23 的 |
+| `SQLITE_CANTOPEN_EACCES 1806` | 21 条（02:03–02:23） | **0 条** |
+| `shared_prefs … without permission` | 3 条（scid_whitelist / msdk_setting / hotfix） | **0 条** |
+| `bl 0x15ef418` 调用次数（frida 计数，11 s 内） | 4 次，**4/4 返回 0**（其中一次返回地址 = base+0x1253374） | **0 次** |
+| `0x1253294`（frame #00 函数入口）调用次数 | 有 | **0 次** |
+
+### 9.2 结论：`0xac4` 那条是**权限失败的下游产物**，不是独立的根因
+
+最值钱的一条是最后两行：chown 之后 **`0x15ef418` 和 `0x1253294` 在 11 秒里一次都没被调用**。
+chown 前它每轮都被调、每次都返回 0、然后 `0x1253294` 没判空就 `[x0,#0xac4]` 挂掉。
+chown 之后整条路径不再走 —— 说明「状态块拿到 NULL」是 **MSDK/UMSDK 那层文件权限没到位**的下游后果：
+`WEGAMEDB2` 打不开（EACCES 1806）→ 三个 `shared_prefs` 读不到 → 引擎级的固定布局状态块建不起来 →
+访问器返回 0 → 崩。权限修好，块建起来了，这条链就不成立了。
+
+所以 §7 第 2 条（权限那条线，「本轮唯一可能一改就好的点」）**被验证为对的方向**，
+但它不是终点：修好之后露出的是**另一个、更靠后的死法**。
+
+### 9.3 新崩点还没钉到 —— 卡在哪
+
+新崩点是 SIGBUS(7)，而：
+
+- logcat 里**没有** `F libc` 那行，也没有 `F DEBUG` 的 backtrace 块（0 条）；
+- `/data/tombstones/` 没有新文件（最新仍是 02:23），`/data/system/dropbox` 里也没有新的 `data_app_native_crash`；
+- `dmesg` 被 wl_android_priv_cmd / ss_platform_log 刷满了，抓不到崩溃现场；
+- frida 的 `Process.setExceptionHandler` 在 chown 前的运行里能收到大量 `access-violation`
+  （tid 27746，addr `0x731b1598` / `0x731b1d44` / `0x731b1a38`，`memory: "Error"`），
+  但进程照活 10.7 s —— 那些是可恢复的探测性访问，**最后那一枪不是它们**；
+  chown 后的运行里 `exc=0`，一枪都没收到。
+- `/data` 用了 28%（56 GB 里剩 40 GB），**不是磁盘满**导致的 SIGBUS。
+
+⇒ **取新崩点要换工具**，logcat 这条路在 SIGBUS 上是断的。见 §7。
+
+### 9.4 顺带纠正一条：jadx 对这条线没用
+
+§7 原来写「装 JRE 跑 jadx，反编译后搜 `0xac4`」。实测装出来才发现：
+**jadx 反编译的是 DEX（Java/Kotlin），而 `0x15ef418` 在 libg.so 里，是 native ARM64**。
+jadx 帮不上这个崩。真正该装的是 native 反汇编器。
+
+同时用 GNU 侧交叉验证了 capstone 的老问题：
+`sudo apt-get install -y binutils-aarch64-linux-gnu` 装好后
+`aarch64-linux-gnu-objdump -d --start-address=0x15ef3f0 --stop-address=0x15ef440 libg.so`
+在 `0x15ef41c` 处同样报 `.inst 0xd6bfe6c6 ; undefined` —— 和 capstone 5.0.9 **判得一样**。
+并且本地 `libg.so` 与机上 `/data/app/…/lib/arm64/libg.so` 的 **md5 完全相同**
+（`da83423170b035ac63aa0cfc35d056f8`，35,915,760 B），排掉「本地副本过期」。
+所以 `0x15ef418` 的函数体（`0x15ef3c4..0x15ef450`）**在文件里就是数据形状**，
+两个独立解码器都不认 —— 它的语义只能从调用方形态推（§2），不能从反汇编读。
+
+### 9.5 更新后的下一步
+
+1. **换 native 反汇编/反编译工具**：`radare2` 或 `ghidra`（`apt-cache policy` 都有候选），
+   目标是把 `0x15ef418` 那段的真身解出来；或者干脆放弃它，直接钩 frame #01（`0x1262e00`）
+   看构造期写了什么，找出「谁建状态块」。
+2. **取 SIGBUS 的现场**：logcat 断了，改走 ptrace / NDK `lldb-server` 推到 `/data/local/tmp`
+   （`docs/RESUME.md` t-rryi 那条线原本就指向这里），或者给主线程装 `sigaction` 再 arm 一次。
+3. **把 chown 固化进启动脚本**：它把存活从 4 s 提到 9.5–11 s，
+   并且让 EACCES 归零 —— 每一轮 `probe_life.py` 之前应该先 chown 一次，否则每次都在量旧崩。
+4. 建筑池 / 协议层继续不追（§5 Q3）。
+
+### 9.6 这一节怎么验的
+
+- 4 轮独立冷启动（`am force-stop` → `logcat -c -b all` → `monkey` 启动 → 0.3 s 轮询 `pidof`），
+  存活时间：10.93 s / 9.49 s / 10.7 s / 11.0 s。
+- 每轮 `logcat -d -b all` 落盘：`work/sys1/lc_after_chown2.txt`（564,402 B）、`lc_r3.txt`、`lc_r4.txt`。
+- `grep -c "F  *libc\|F  *DEBUG\|Fatal\|tombstone"` 在 chown 后的日志里 = 0；
+  改前那份 `lc_full.txt` 里第 1861/1874/1887/2239 行分别是 Fatal signal 11、F DEBUG 头、`#00 pc 0x1253374`、`exited due to signal (11)`。
+- frida 计数探针 `work/probe3.js`：`0x15ef418` 计 0 次、`0x1253294` 计 0 次、异常 0 次，每 1.5 s 打一个 tick 确认脚本活着。
+- md5 对比确认本地 libg.so 与机上同一份。
