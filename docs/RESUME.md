@@ -1,3 +1,69 @@
+# 停点：2026-12-11 01:05 北京（t-rryi）——「对称密钥」这条线做到哪了
+
+**一句话：加解密机制已经全部打穿并用真实数据验到逐字节相同（68/68），缺的只是**一次真会话**。
+钩子 `tools/hook_w.js` 挂在 `libg.so+0x1C0DF9C` 上，x4 = 32 字节主密钥、x3 = 24 字节 nonce；
+纯 Python（`tools/xsalsa.py`）复现的 keystream 和游戏**逐字节一样**。但游戏在这台设备上
+`~10.6 s` 必死、**一次 9339 连接都没建立**，所以会话密钥还没取到 —— 只要游戏能活过「载入」
+走到登录，再跑一条命令就能拿到。**
+
+---
+
+## 0. 本轮交付（都已 commit、有工具输出）
+
+| 东西 | 状态 |
+| --- | --- |
+| `docs/protocol.md` **§3.1** | 静态钉死 `0x1C0DF9C` = XSalsa20 完整封装，`W(out=x0,data=x1,len=x2,nonce24=x3,key32=x4)` |
+| `docs/protocol.md` **§12** | 动态验证 + 三个调用点 + 网络消息的判别法 + 卡在哪 |
+| `tools/hook_w.js` | 钩 `0x1C0DF9C`，一条记录就带 key/nonce/data/out + 调用点；**已跑了 3 轮** |
+| `tools/xsalsa.py` | 纯 Python XSalsa20/HSalsa20/Poly1305；`--selftest`：KAT（libsodium 96 字节）+ 20 组随机流全等 |
+| `tools/coc_wire.py` | `encrypt/decrypt/macslot_ok/frame/split_frames`，协议版直接 import |
+| `tools/wanalyze.py` | 拿 w-jsonl 逐条验 `out == in XOR xsalsa20(key,nonce,len)` |
+
+**验证结论：68 条真实记录，68 OK / 0 MISMATCH。** 这是「模型对不对」的硬证据 ——
+不是推的，是拿游戏自己算出来的输出比的。
+
+## 1. 静态：密钥参数在哪儿（§3.1）
+
+```
+0x1c0df9c  W(out=x0, data=x1, len=x2, nonce24=x3, key32=x4)
+             x0=sp(32B)  x1=nonce[0:16]  x2=x4(主密钥)  x3=sigma  w4=1  → bl 0x1c0d690   (HSalsa20)
+             x3=nonce+0x10  x4=sp(子密钥)                              → bl 0x1c0dbd4   (Salsa20 XOR)
+```
+
+- `0x1C0DBD4`（老 hook 点）的 `x4` 是 **HSalsa20 子密钥**，不是主密钥 —— 这就是 §8 里
+  「x3 几十次不变、keystream 却每次都不同」的原因：**不变的是 nonce 的后 8 字节**。
+- 全库只有 3 个 `BL` 到 `0x1C0DF9C`：`0x1A8229C`（加密）、`0x1A82E70`（加密）、`0x1A82F78`（原地解密）。
+  三者都是 `x4 = keyobj`、`x3 = keyobj + 0x20` ⇒ keyobj = `[32B key][24B nonce]`。
+- 线上 `body[0:16] == keystream[16:32]`（MAC 槽是 0，游戏**不校验 Poly1305**）⇒ 免费的 key 真值判据。
+
+## 2. 动态：这次拿到的 68 条是什么
+
+全部是**本地资源解密/加密**（`in[0:16]` 不是全 0），6 组 `(key, nonce)`，
+三次独立冷启动**逐字节相同** ⇒ 按资源文件固定的密钥表，**不是会话密钥**。
+
+时间线（三次一致）：`0~9.5 s` 启动 → `9.4~9.9 s` 68 次资源解密 → `~10.6 s` 进程死。
+
+## 3. 为什么没拿到会话密钥（下轮别再按旧假设）
+
+- 交接里「登录阶段的 20100/20108 每次启动都会调用」**不成立**：`20100` 本身是**明文**（§3），
+  而 9339 的连接**一次都没建立**（connect 钩子挂在 spawn 之前，不是漏挂）。
+- 解密调用点 `0x1A82F78` **一次都没触发** ⇒ 游戏根本没收到过服务器消息。
+- frida 的 `Process.setExceptionHandler` 能接住的只有 5.4 s 那批 ART 空指针（152 次，
+  全在 `boot-framework.oat`，正常 NPE 路径）；**10 秒那次崩不走这条路**，
+  和 t-ap85 的结论（`39107fc`：SIGBUS→SIGSEGV、CrashSight 吞 SIGSEGV）是同一个坎。
+
+## 4. 下一步（按值钱程度）
+
+1. **只要有一次真会话，拿 key 是 2 条命令**（详见 §12.4）：
+   `cap_sock3.py --spawn --dur 60 --js hook_w.js` → `wanalyze.py`，
+   挑 `in[0:16]` 全 0 的那几条，`coc_wire.py --key --nonce --body` 逐位对。
+2. 游戏必须活过「载入」。这台机现在 `~10.6 s` 必死，读不到村 —— **这是唯一的阻塞**，
+   和 t-ap85 的崩溃线是同一件事，不要重复造轮子。
+3. 顺带得到的能力：本地资源用 6 组固定 (key,nonce) **可以离线解**（不影响村子协议，但能解包）。
+
+
+---
+
 # 停点：2026-12-11 00:15 北京（t-ap85）
 
 **一句话：资源包下完了（281 → 543 MB，5 轮），但「资源没下完」这个假设被证伪 ——
