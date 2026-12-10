@@ -1,0 +1,281 @@
+# 崩溃取证 2 —— NULL 解引用，钉到指令级（t-kc1x，2026-12-11/12）
+
+接手 `docs/crash.md`。crash.md 里那批 tombstone 是 **ThreadPoolSingl 线程**上的 `SEGV_ACCERR`（栈/权限那一类），
+本文这条是 **Mainloop 线程**上的 `SEGV_MAPERR`，两者不是同一个崩，别混。
+结论先行：**崩点是一次没判空的 NULL 解引用，偏移 0xac4；根因是「某个子系统还没起来，取它的指针拿到 NULL 就用了」。**
+不是内存不够，不是资源没下完，也不是建筑池没遍历到。
+
+工具链：libg.so 无 java，全程 capstone 5.0.9 + 手写 ELF/eh_frame 解析；
+`.eh_frame` 直接走 CIE/FDE（offset `0x563618`，size `0x3d9514`，2 个 CIE，`fde_enc=0x1b`），
+落在 `.text`（`0x93cb30 ≤ pc < 0x2054810`）的 FDE 共 **92,696** 条，中位函数长 **72 字节**。
+8 个帧的 PC 全部 `ok=True` 命中某条 FDE，函数边界按这张表定。
+
+---
+
+## 0. 一句话
+
+```
+Mainloop 线程，一次逐对象 update 的虚调用链走到最深一层，
+调了一个「取全局状态块」的访问器 0x15ef418，它返回 NULL；
+调用方没判空，直接 ldr w24, [x0, #0xac4]，fault addr = 0 + 0xac4 = 0xac4。
+```
+
+---
+
+## 1. 崩点（硬事实）
+
+来源：logcat 的 `DEBUG` 段（tombstone 里没有 backtrace），pid 19492 / tid 19562，线程名 **Mainloop**。
+
+```
+signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xac4
+x0 = 0x0
+```
+
+| 帧 | PC（libg.so） | 函数范围 | 大小 |
+|---|---|---|---|
+| #00 | `0x1253374` | `[0x1253294, 0x125371c)` | 0x488 |
+| #01 | `0x1262fb4` | `[0x1262e00, 0x1262fdc)` | 0x1dc |
+| #02 | `0x1256580` | `[0x125653c, 0x12565f0)` | 0xb4 |
+| #03 | `0x1259620` | `[0x1259434, 0x1259734)` | 0x300 |
+| #04 | `0x942834` | `[0x942394, 0x942970)` | 0x5dc |
+| #05 | `0x1b64b34` | `[0x1b64a10, 0x1b64e34)` | 0x424 |
+| #06 | `0x1b63d64` | `[0x1b635dc, 0x1b6405c)` | 0xa80 |
+| #07 | `0x1b66f30` | `[0x1b66ef4, 0x1b66f68)` | 0x74 |
+| #08/#09 | libc | `__pthread_start` / `__start_thread` | — |
+
+**file offset == vaddr 对 `.text` 成立**，已用三个点验证：`0x15ef418`、`0x1253294`、`0x942394`。
+
+### frame #00 的尾部（崩在这里）
+
+```
+0x1253350  mov  w1, #1
+0x1253354  ldr  x8, [x8, #0x408]
+0x1253358  ldr  x0, [x8]
+0x125335c  ldr  x8, [x0]
+0x1253360  ldr  x8, [x8, #0x80]
+0x1253364  blr  x8                              ; 虚调用
+0x1253368  cmp  w0, #1, lsl #12                 ; 与 0x1000 比
+0x125336c  b.lt #0x1253398                      ; < 0x1000 走另一条
+0x1253370  bl   #0x15ef418                      ; ← 取一个对象，返回 0
+0x1253374  ldr  w24, [x0, #0xac4]               ; ← 崩。x0=0，0xac4=2756
+0x1253378  mov  w22, #0x800
+```
+
+frame #00 前半段的性质（`strx.py` 解析 adrp+add 得到）：
+`"JP"`（`0x3c1965`）、`"KR"`（`0x3ace9e`）两个串比较（`bl #0x1b5483c`），
+以及 `font/CCBackBeat-Light_5.ttf`、`font/Supercell-Magic_5.ttf`、`font/ClashRoyaleZH-Regular.ttf`、
+`FALLBACK_JAPANESE_FONT` / `FALLBACK_KOREAN_FONT` / `FALLBACK_ARABIC_FONT`、`button_green`、`glow`、`TextValue`、
+`D_PROSPECTOR_GP_AD_TITLE`、`CITY_TOOLTIP`、`IN_RECALL`、`CE_ROLE_LEADER`。
+**⇒ 这个函数在按语言/地区（JP/KR/AR fallback）挑字体和文案表。**
+
+---
+
+## 2. `0x15ef418` 是什么
+
+- **28 字节的叶子函数**（FDE `[0x15ef418, 0x15ef434)`，`isStart=True`）。
+- **静态 `bl` 调用点约 600 个**（全 `.text` 扫 `0x94000000`/`0x14000000` 打到的目标统计），
+  是这份 so 里最热的访问器之一。样例：`0x94216c`、`0x942174`、`0x942520`、`0x942c3c`、`0x9547ac`、
+  `0x97c6a0`、`0x99826c`、`0xa3934c`、`0xae34ec`、`0xb57b30`、`0xb5b1b4` …
+- **不在任何 vtable 里**（`.rela.dyn` 里没有 addend == `0x15ef418`），所以不是虚函数，是普通 getter。
+- **调用方的固定形态**：`bl #0x15ef418` 之后立刻用固定偏移读字段。统计「bl 的下一条指令」，
+  头部是 18×`mov x20,x0`、13×`mov x1,x19`、10×`ldrb w8,[x0,#0xa61]`、10×`mov x19,x0`、
+  9×`ldrb w8,[x0,#0x3a8]`、8×`bl #0x15d636c`、8×`mov x21,x0`。
+  出现过的偏移：`0x305`（另一处 `bl #0x15ef3fc`）、`0x378`、`0x398`、`0x3a8`、`0x3d6`、`0x487`、
+  `0x6c9`、`0xa44`、`0xa61`、`0xac4`。
+- **邻居 `0x15ef3fc`** 也是同形态（frame #02 里 `bl #0x15ef3fc; ldrb w8,[x0,#0x305]`）。
+  两个 28 字节的函数紧挨着，偏移表一模一样。
+
+**推断（写明是推断）**：`0x15ef418` = **「拿引擎那块固定布局的大状态块的指针」**，
+块没建出来时返回 NULL。偏移 0xac4/0xa44 是块里的字，0x305/0x378/0x3a8/… 是块里的字节标志。
+frame #00 假定它一定非空 —— 这就是「资源没好就用」的形态。
+
+**没能钉死的地方（如实说）**：capstone 5.0.9 解不动它的函数体 ——
+`0x15ef418` 只解出 `subs x1, x21, x18, lsr #16`，`+4` 处字 `0xD6BFE6C6` 判 INVALID；
+往后 `0x15ef3c4..0x15ef450` 这一片按线性扫读起来像一张重复的表，不像代码。
+所以它的语义是**从调用方形态反推的**，不是从反汇编读出来的。要真正钉死，得换反编译器（装 JRE 跑 jadx）
+或者在 frida 里把它的返回值 dump 出来看 vtable。
+
+### frida 实测（两次独立运行，各 4 条记录）
+
+`Interceptor.attach(base+0x15ef418)`，看 x0..x4 和返回值：
+
+| # | x0 | x1 | x2 | x3 | x4 | 返回地址 | 返回 |
+|---|---|---|---|---|---|---|---|
+| 1 | `0x7c826c8220` | `0x7c7f6a6730` | `0x2976` | `0xffffffff94e5409d` | `0x2fec1613000000` | base+`0x942524` | **0** |
+| 2 | `0x7c5ec1b080` | `0x7c6017d150` | `0x2976` | 同上 | 同上 | base+`0xbbb52c` | **0** |
+| 3 | `0x7c5ec1b280` | `0x20` | `0x2976` | 同上 | 同上 | base+`0xc0c870` | **0** |
+| 4 | **`0x4000`** | `0x1` | `0x0` | `0x4b` | `0x7c61359080` | **base+`0x1253374`** | **0** |
+
+第 4 条的返回地址 `0x1253374` **正好是 frame #00 的崩溃 PC** —— 抓到了现场那次调用。
+**8/8 次调用全部返回 0**：这个访问器在这次启动里**从来没成功过**。
+所以不是「偶发的时序窗口」，是「那个块从头到尾就没建」。
+
+---
+
+## 3. `[x19+0x70]` 是什么 —— 并纠正交接里的一条
+
+frame #01（函数 `[0x1262e00, 0x1262fdc)`）尾部：
+
+```
+0x1262f28  adrp x1,#0x3c7000 ; add x1,x1,#0xe47    → "sc/k2_ui.sc"
+0x1262f38  bl   #0x1b53eb0
+0x1262f3c  ldr  x2, [x19, #0x70]                    ; x19 的成员，当参数传出去
+0x1262f48  bl   #0x12ca8ec
+0x1262f68  ldr  x0, [x19, #0x70]
+0x1262f70  add  x2, sp,#0x18 ; add x3, sp,#8
+0x1262f74  ldr  x1, [x1, #0x4c8]
+0x1262f7c  bl   #0x12c67f8                          ; 出参：结果写到 [sp+0x10]
+0x1262f80  ldr  x20, [sp, #0x10]
+0x1262f84  cbz  x20, #0x1262fb0
+0x1262f88  add  x1, x20, #8 ; mov x0, #-1
+0x1262f8c  bl   #0x2050810
+0x1262f90  cbnz x0, #0x1262fb0
+0x1262f94  ldr  x8, [x20] ; ldr x8, [x8, #0x10] ; blr x8
+0x1262f98  bl   #0x2054890                           ; operator delete
+0x1262fb0  ldr  x0, [x19, #0x70]                     ; 同一个成员，再取一次
+0x1262fb4  bl   #0x1253294                            ; ← 进 frame #00 的函数
+0x1262fb8  ldr  x0, [x19, #0x70]
+0x1262fbc  bl   #0x12c6a1c
+0x1262fc0  str  w24, [x19, #0x7c]                     ; 写一个 float（前面设过 1.0f）
+```
+
+**关键纠正**：交接说「`[x19+0x70]` 是 NULL」。
+从反汇编看，**`[x19+0x70]` 是 frame #01 那个对象的子对象指针，被当参数传给 frame #00 的函数**，
+而 frame #00 在崩之前**没有解引用过 x0**（只读了全局 `0x225e0c0`、做了 `"JP"`/`"KR"` 串比较）。
+真正为 NULL 的是 **`bl #0x15ef418` 的返回值**，不是 `[x19+0x70]`。
+（`[x19+0x70]` 自己是不是 NULL，这次崩不出来证明；它在 0x1262fb0 和 0x1262fb8 被连取两次，
+说明它是这条路径上反复用的东西。）
+
+### frame #01 的角色
+
+它开头是「只跑一次」守卫（`bl #0x12530a4` + `tbz w0,#0`）然后：
+`mov w0,#0xd0; bl #0x20548a0`（分配，vtable `0x205b250`）、
+`mov w0,#0xc0; bl #0x20548a0`（分配，vtable `0x205b270`），
+把两个子对象存进 `[x20+8]` / `[x20+0x10]`，并写 `[x22+0x60] = 0x3f800000`（1.0f），
+清零 0x28/0x2c/0x30/0x50/0x90/0xa0/0xa2/0xb0。
+
+**它也是虚函数**：`0x1262e00` 是 vtable `0x20ff4b8`（21 槽）的 **slot 12**。
+frame #02 的 `0x125653c` 是 vtable `0x20fdf18`（18 槽）的 **slot 10**。
+frame #04 的 `0x942394` 是 vtable `0x205a498`（44 槽）的 **slot 5**（`0x205a4c0`，全 so 只此一处）。
+⇒ **三帧是三个不同类的虚函数**，串成一条链。
+
+---
+
+## 4. 每帧在干什么（全部按反汇编定，不是猜）
+
+| 帧 | 角色 | 依据 |
+|---|---|---|
+| #00 `0x1253294` | 按语言/地区挑字体文案，末尾取状态块 | `"JP"`/`"KR"` 串比较、3 个 ttf 路径、3 个 FALLBACK_*_FONT |
+| #01 `0x1262e00` | 某类的初始化/收尾虚函数（slot 12），持有子对象指针 `[+0x70]` | once 守卫 + 两次 0xd0/0xc0 分配 + 尾部的三连调用 |
+| #02 `0x125653c` | **计时器/补间步进**：`this->[0x20]->[0x1c] -= dt`，负数夹到 0 | 入参是 float s0；`fcmp s0, #0.0`；`b.le` 后夹 1.0 |
+| #03 `0x1259434` | **逐帧计时**：`this->[0xc0] -= dt`（夹 0），`this->[0xa0] += (double)dt` | 完全同形的 dt 累加；串 `CheckTosOnLoadingScreen` 在此函数内 |
+| #04 `0x942394` | **逐对象 update**（vtable slot 5） | 开头读 0x178/0x179/0x17a 三个字节标志 + 闸门 `0x284` |
+| #05 `0x1b64a10` | 帧调度：取 `x19->[0x10]` 这个对象，**虚调用它的 slot 5** | `ldr x8,[x0]` / `ldr x8,[x8,#0x28]`（0x28/8=5）/ `blr x8`，带两个 float |
+| #06 `0x1b635dc` | Android 原生主循环/帧派发 | 函数内引用 AndroidMain.cpp 的串 |
+| #07 `0x1b66ef4` | std::function 调用包装 | 74 字节，`ldr/mov/bl` 形态 |
+| #08/#09 | libc 线程入口 | `__pthread_start` / `__start_thread` |
+
+自底向上读：**Android 主循环（#06）→ 派发任务（#05）→ 逐对象 update（#04）→ 计时器（#03）→ 计时器（#02）→ 某类虚函数（#01）→ 字体/文案初始化（#00）→ 崩**。
+
+---
+
+## 5. 三个问题的答复
+
+### Q1 `0x15ef418` 是什么、为什么返回 NULL
+
+见 §2。**它是「取引擎全局状态块」的访问器，不是 getXxx 返回 this，也不是 getInstance 的单例指针；
+它返回的那块固定布局大对象在这次启动里一次都没建出来**（8/8 次返回 0）。
+frame #00 假定它非空 → 崩。**谁该初始化它**：从 §6 的 logcat 证据看，指向 **SDK/存储层起来之前**的那一段，
+不是渲染或资源下载那条线。
+
+### Q2 `[x19+0x70]` 是什么、为什么是 NULL
+
+它是 frame #01 那个对象（vtable `0x20ff4b8` 的类）在偏移 0x70 上的**子对象指针**，
+被当参数一路传给 `0x1253294` / `0x12c6a1c`。**崩不是因为它 NULL** —— 见 §3 的纠正。
+真正的前置条件是 §2 那个状态块。
+
+### Q3 0x250 那个池是不是建筑池 —— **不是**（这条也纠正交接）
+
+交接说 frame #05 里的 `add x24, x24, #0x250` 是「步长 0x250 = 建筑池 stride」。实际反汇编：
+
+```
+0x1b64af8  bl   #0x1b3e4c0
+0x1b64afc  adrp x24, #0x2271000
+0x1b64b00  add  x24, x24, #0x250        ; ← adrp+add 求一个全局变量的地址 = 0x2271250
+0x1b64b04  tbz  w21, #0, #0x1b64b20
+0x1b64b08  ldr  x0, [x24]              ; 从那个全局取指针
+```
+
+**是 `adrp`+`add` 算地址，不是循环步长**，0x250 这个数值是巧合。
+frame #05 里 `0x250` 只出现这一次（grep `f05.txt` 全表命中 1 行）。
+
+再补一条硬证据：内存版建筑池的 vtable 是 `libg+0x214BBD8`（`coc_mem_buildings.py`：STRIDE=0x250，
+549 对象 = 392 主页 + 157 夜世界）。我把那张 vtable 整条读出来 —— **74 个连续代码槽，
+地址全在 `0xbfcfe0..0x16bfc34`，`0x942394` 不在里面**。
+⇒ **frame #04 被更新的对象不是建筑类的对象。这条崩不在「遍历建筑池」的路上。**
+所以修复方向不是「等建筑加载完」，是「等 §2 那个状态块建出来」。
+
+### Q4 `"JP"` / `"KR"` / `sc/k2_ui.sc` 说明 frame #00 在做什么
+
+按语言/地区查表 + 挑字体：`"JP"`、`"KR"` 两个 2 字节串经 `bl #0x1b5483c` 做映射查表，
+再配 `FALLBACK_JAPANESE_FONT` / `FALLBACK_KOREAN_FONT` / `FALLBACK_ARABIC_FONT` 与三个 ttf 路径。
+`sc/k2_ui.sc` 出现在 frame #01（`0x1262f28`），**是 frame #01 的串，不是 frame #00 的** ——
+frame #00 里全是字体/文案串，没有场景文件。所以 frame #00 = **字体与文案表的初始化**，
+不是「加载 UI 场景」。
+
+---
+
+## 6. 为什么没初始化 —— 启动期的前置条件
+
+同一时段（pid 19492 / tid 19562）logcat 里挤着这些：
+
+```
+SharedPreferencesImpl: Attempt to read preferences file .../shared_prefs/scid_whitelist.xml without permission
+SharedPreferencesImpl: Attempt to read preferences file .../shared_prefs/msdk_setting.xml without permission
+SharedPreferencesImpl: Attempt to read preferences file .../shared_prefs/hotfix.xml without permission
+SharedPreferencesImpl: Couldn't rename file .../shared_prefs/xxx.xml to backup file .../xxx.xml.bak
+SQLiteOpenHelper: Couldn't open WEGAMEDB2 for writing (will try read-only):
+  SQLiteCantOpenDatabaseException: unknown error (code 1806 SQLITE_CANTOPEN_EACCES[1806])
+UMSDK JNI_OnLoad for MSDK init
+msdk_jni_helper.cpp, SetJavaVM
+```
+
+腾讯 MSDK（UMSDK）那一套在起，**存储层（SharedPreferences + WEGAMEDB2）拿不到权限**：
+三个 xml `without permission`、备份文件 rename 失败、SQLite `EACCES 1806` 只能只读打开。
+
+**假设（写成假设，没钉死）**：MSDK/存储层没拿到权限 → 某个引擎级状态块（§2 那个）没建 →
+主循环走到依赖它的字体/文案初始化时拿到 NULL → 4 秒左右崩。
+这条跟前面几轮的结果是一致的：**`pm clear` 没复现、一个字节没下也照死、CrashSight 把信号吞了** ——
+说明**跟资源下载无关、跟内存无关**，是**启动期状态/权限**。
+
+---
+
+## 7. 下一步该动哪里（按性价比排）
+
+1. **钉死 `0x15ef418` 的语义**（最值钱，直接回答问题 1）。两条路：
+   - 装 JRE 跑 jadx（`apt-cache policy openjdk-17-jre-headless` 有候选），反编译后搜 `0xac4` / `2756`；
+   - 或者在 frida 里等它**第一次返回非 0**（如果有），dump `[ret]` 的 vtable 头 8 槽认类。
+     这次 8/8 全是 0，说明它压根没成功过 —— 那就要往前找「谁建这个块」，
+     办法是 hook frame #01（`0x1262e00`）看它构造时写了什么。
+2. **查权限那条线**：`SQLITE_CANTOPEN_EACCES 1806` 和三个 `without permission` 是不是每次都在？
+   如果是，试着在 `am start` 之前把 `/data/data/<pkg>/shared_prefs` 的属主/SELinux 标签修一次再启动，
+   看崩不崩。**这是本轮唯一可能一改就好的点。**
+3. **别再去追建筑池和协议层**：§5 Q3 已经证明这条崩跟建筑池无关，
+   `coc_backend_proto.py` 那条线（等 session key 解 20108/25418）是另一件事，别指望它解释这个崩。
+4. 保留 `docs/crash.md` 不动，两条崩线分开记。
+
+---
+
+## 8. 复核清单（怎么验的）
+
+- `.text` 的 file offset == vaddr：`0x15ef418`、`0x1253294`、`0x942394` 三点验证。
+- 8 帧的函数范围：eh_frame FDE 表（`fdes.pkl`）逐帧 `ok=True`。
+- `bl` 目标算术：`0x1253370` 处的字 `0x940e702a` → imm26 `0xe702a` → 目标 `0x15ef418`，手算对过。
+- vtable 归属：全部经 `.rela.dyn`（R_AARCH64_RELATIVE，138,155 条）解析，**不是读裸文件字节**
+  （`.data.rel.ro` 的裸偏移读出来全是 0，单一 addr→off 的 delta 全局不成立）。
+- frida：两次独立 spawn 运行，`0x15ef418` 共 8 次调用全部返回 0；其中一次返回地址 = base+`0x1253374`，
+  与 frame #00 的崩溃 PC 完全对上。libg.so 基址每次不同（ASLR）：`0x7c61254000`、`0x7c6194c000` …，
+  模块大小 36,343,808 B。
+- 工具：`work/w.py <起addr> <止addr>`（capstone）、`work/strx.py`（adrp+add 解串）、
+  `work/vt.py`（vtable）、`work/fde.py`/`fde2.py`/`f3.py`（eh_frame）、`work/probe_getter.js`（frida 探针）。
+  注意 scratch 目录里别把脚本命名成 `dis.py`（会盖掉标准库 `dis`），现成的是 `diswin.py`。
