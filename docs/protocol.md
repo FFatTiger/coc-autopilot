@@ -852,12 +852,27 @@ value = g0 + (g1<<6) + (g2<<13) + (g3<<20) + ...
 - `const_t` = **剩余秒数**，`const_t_end` = 结束的 unix 时刻（恒定）。
 - capV2 578 → capV3 292，差 **-286**。
 
-为什么是 286 而不是墙钟的 383 —— 因为**游戏时钟跟着 `last_played` 走**，不跟墙钟：
+为什么是 286 而不是墙钟的 383 —— 因为**所有倒计时都是 `X_end - last_played` 算出来的，
+是一份"上次存盘时刻的快照"**，不是按发包时刻算的。四条一起算，条件都成立：
 
 ```
-capV2 包头 +32 = 286 = ts(1796916084) - last_played(1796915798)
-capV3 包头 +32 = 383 = ts(1796916467) - last_played(1796916084)
+包头 +32     = ts - last_played        v2: 1796916084-1796915798 = 286
+                                       v3: 1796916467-1796916084 = 383
+const_t      = const_t_end - last_played   v2: 1796916376-1796915798 = 578  ✓逐位相等
+                                           v3: 1797170618-…         = 254820 ✓
+（17 栋采集器的 res_time 也是同一个机制，只是基准时间不是 last_played 而是各自的 tick 起点）
 ```
+
+⇒ **正确用法**：真正剩余 = `const_t_end - 包头 ts`（+40 那个 unix 时间），
+不要直接用 `const_t`（它按上次存盘算，恒比真实值多 `ts-last_played` 秒）。
+capV2 那栋 9:38 的：`578 - 286 = 292 s` 才是当时真剩的。
+
+顺带一个**要记住的坑**：capV3 里同一栋 `const_t_end - ts = -91`，也就是按发包时刻**它已经修完
+91 秒了**，但载荷里仍然挂着 `worker_id` 和 `const_t=292` —— 因为它是上次存盘时刻的快照，
+**服务器把"修完"这件事懒结算**（下次存盘/操作才落）。所以：
+
+- 判"还在升级"要看 `const_t_end > 包头 ts`，不要看有没有 `worker_id`；
+- 已经过期的在建项，下一次动作/重新进村就会被结算掉（工人也会还回来）。
 
 同一份里还有 6 处独立佐证，全部**正好 ±286**，一个字节不差：
 
@@ -990,7 +1005,82 @@ python3 tools/proto_home.py docs/probe/20261210/capV3_2329.jsonl     # 抓包 js
 python3 tools/proto_home.py <file> --dump-json /tmp/home.json --buildings
 ```
 
-它做四件事：扫 zlib 段 → 挑带 `buildings` 的那段 JSON → 打工人（总数/占用/空闲 + 在建明细）
-和建筑分布 → 打锚点（名字/经验等级/宝石）。两份抓包实测：工人都是 5/2/3，`const_t` 578→292。
+它做五件事：扫 zlib 段 → 挑带 `buildings` 的那段 JSON → 打包头（ts/时钟偏差/墙钟倒计时）→
+打工人（总数/占用/空闲 + 在建明细 + **真剩 **）和建筑分布 → 打锚点（名字/经验等级/宝石）。
+两份抓包实测：工人都是 5/2/3，`const_t` 578→292，真剩 +292 → **-91**（§11.3 那个懒结算的坑）。
+
+产物：
+
+- `docs/probe/20261211/msg_25195_village_home_capV2.json` —— capV2 那段 home JSON 原样落盘（169411 B）
+- `docs/probe/20261211/village_summary_capV2.json` —— 工人/建筑/等级直方图/未找到项，一页摘要
 
 资源仍然只认 §10.5 那张表（`tools/decode_res.py`），两个工具互不影响。
+
+## 12. 动态取值：钩 `0x1C0DF9C` 拿 key + nonce（2026-12-11 00:2x，v19.100.1）
+
+§3.1 的静态结论已经用运行数据验证过了。钩子 `tools/hook_w.js`，跑法：
+
+```sh
+python3 tools/cap_sock3.py /tmp/w.jsonl --spawn --dur 30 --js hook_w.js
+python3 tools/wanalyze.py /tmp/w.jsonl          # 68 条，逐条验 out == in XOR xsalsa20(key, nonce, len)
+```
+
+### 11.1 已经钉死的
+
+| 项 | 结论 | 证据 |
+| --- | --- | --- |
+| 主密钥 | **W 的 `x4`**，32 字节 | 反汇编 0x1c0dfd0 `mov x2, x4` → HSalsa20；运行数据 68/68 条还原成功 |
+| nonce | **W 的 `x3`**，24 字节，`[0:16]` 给 HSalsa20、`[16:24]` 给 Salsa20 | 同左 |
+| 密钥流的用法 | 计数器从 0 起，**整条消息一条流**；`body[0:16] == S[16:32]` | 68 条全部 `out == in XOR S` |
+| 纯 Python 能不能复现 | **能，逐字节相同** | `tools/xsalsa.py`：KAT（libsodium 96 字节）+ 20 组随机流全等；`tools/wanalyze.py` 在真实抓取上 **68 OK / 0 MISMATCH** |
+| 调用点 | 全库只有 3 个：`0x1A8229C`（加密，新缓冲）、`0x1A82E70`（加密）、`0x1A82F78`（原地解密） | 扫 `BL` 指令 + 运行数据里的 `ret` 字段 |
+
+`W` 的第 5 个参数（`x4`）就是密钥对象本身：`[0:32]` = key、`[0x20:0x38]` = nonce。三个调用点都是
+`x4 = keyobj`、`x3 = keyobj + 0x20`。
+
+### 11.2 本地资源的密钥是**每文件固定**的，不是会话密钥
+
+一次 10 秒启动里抓到 68 条 W 记录，全部是本地资源解密（`in[0:16]` 不是全 0），
+**6 组 (key, nonce)**，同一组在三次独立冷启动里**逐字节相同** ⇒ 是按资源文件固定的密钥表，
+和服务器会话无关。别把它们当成"会话密钥"。
+
+```
+key df045c85…  nonce 18bc7098739969dc6cff2e402083b15b0aa82ba1af9fd283   28 条
+key d4c0c2b4…  nonce 8e2a15d9ae56faa2ef04e80e87c1905de9f934109125dcf5   19 条
+…  共 6 组
+```
+
+### 11.3 **网络阶段这次没抓到**（重要，下轮别再按旧假设走）
+
+交接里「登录阶段的 20100/20108 每次启动都会调用，10 秒够用」**是错的**：
+
+- 三次独立冷启动（`w3/w4/w5`，25~45 s 窗口），**一次 9339 连接都没有**（connect 钩子挂在
+  spawn 之前，不是漏挂），`1A82F78`（解密）**一次都没触发** ⇒ 游戏根本没跟服务器说过话。
+- 时间线是：`0~9.5 s` 启动/载入本地资源 → `9.4~9.9 s` 68 次资源解密 → `~10.6 s` 进程死。
+- `20100` 本身是**明文**（§3），不是 SecretBox；SecretBox 的第一条是登录之后的 `23654`。
+
+死因不是我们能碰的：frida 的 `Process.setExceptionHandler` 只接住了 5.4 s 那批 ART 空指针
+（152 次，全在 `boot-framework.oat`，是正常的 NPE 路径），**10 秒那次崩根本没走这条路**。
+和另一条线（commit `39107fc`：资源包下完也进不去，SIGBUS→SIGSEGV，CrashSight 吞掉 SIGSEGV、
+真墓碑在 dropbox）是同一个坎：**载入期必死，跟资源包下没下完关系不大**。
+
+### 11.4 一旦游戏能活过载入，拿会话密钥只要一条命令
+
+网络消息的判据很简单：**`in[0:16]` 是全 0**（本地资源不是），所以只要 W 记录里出现这种，
+就是 9339 上的那条：
+
+```sh
+python3 tools/cap_sock3.py /tmp/w.jsonl --spawn --dur 60 --js hook_w.js
+python3 tools/wanalyze.py /tmp/w.jsonl | grep -v "macslot=no"    # 先看哪几条是网络
+python3 tools/coc_wire.py --key <x4> --nonce <x3> --body <线上 body hex>   # 逐位对
+```
+
+验证标准（三条都要过）：`out == in XOR S`；`body[0:16] == S[16:32]`（macslot=OK）；
+用 `tools/coc_wire.py` 把明文重新加密回去，**和抓到的 body 逐字节相同**。
+
+### 11.5 顺带发现：`libg.so` 的 .text 里有一段静态不可反汇编
+
+`0x1CB0xxx` 一带（例如 `BL` 指向的 `0x1CB0288`）文件里是**高熵字节、capstone 一条都解不出来**，
+但它落在 `.text` 里、被真实 `BL` 调用 ⇒ **这一段在运行时才解密**（Supercell 的代码保护）。
+我们这条路（`0x1C0DF9C`）不在保护范围内，所以不影响；但以后静态跟到 `0x1CB0xxx` 的调用会觉得
+"函数不存在"，别当成解错了。

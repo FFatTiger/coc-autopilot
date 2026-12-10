@@ -1,0 +1,80 @@
+{
+ "village": "五五开王国",
+ "clan": "摆烂部落",
+ "last_alliance_level": 3,
+ "xp_level_from_anchor": 100,
+ "gems_from_anchor": 349,
+ "builders": {
+  "total_huts": 5,
+  "hut_ids": [
+   500000003,
+   500000006,
+   500000135,
+   500000235,
+   500000294
+  ],
+  "busy": 2,
+  "free": 3,
+  "busy_detail": [
+   {
+    "data": 1000008,
+    "lvl": 13,
+    "x": 9,
+    "y": 29,
+    "worker_id": 500000135,
+    "const_t": 578,
+    "const_t_end": 1796916376
+   },
+   {
+    "data": 1000059,
+    "lvl": 1,
+    "x": 40,
+    "y": 43,
+    "worker_id": 500000003,
+    "const_t": 254820,
+    "const_t_end": 1797170618
+   }
+  ]
+ },
+ "builder_base": {
+  "buildings2": 157,
+  "busy": 0
+ },
+ "counts": {
+  "buildings": 392,
+  "distinct_data": 32,
+  "obstacles": 95,
+  "traps": 36,
+  "decos": 1,
+  "vobjs": 37,
+  "buildings2": 157,
+  "obstacles2": 86,
+  "traps2": 14
+ },
+ "lvl_histogram": {
+  "0": 7,
+  "1": 1,
+  "2": 4,
+  "3": 3,
+  "4": 3,
+  "5": 9,
+  "6": 4,
+  "7": 1,
+  "8": 8,
+  "9": 13,
+  "11": 262,
+  "12": 53,
+  "13": 13,
+  "14": 10,
+  "16": 1
+ },
+ "collectors_with_res_time": 17,
+ "lab": {
+  "reengage_lab_upgrades": [],
+  "upgradesCompletedAway": []
+ },
+ "not_found": [
+  "大本营等级 33（buildings[].lvl 最大 16）",
+  "实验室研究计时器"
+ ]
+}

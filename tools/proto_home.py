@@ -85,6 +85,16 @@ def home_json(d):
     return None, None, None
 
 
+def header(d):
+    """小包头：+32 游戏时钟偏差（ts - last_played）、+40 unix ts、+52 墙钟倒计时。
+
+    §11.3：const_t = const_t_end - last_played，所以真正的剩余要用 ts 算。
+    """
+    return dict(clock_lag=int.from_bytes(d[32:36], "big"),
+                ts=int.from_bytes(d[40:44], "big"),
+                wall_countdown=int.from_bytes(d[52:56], "big"))
+
+
 def anchor(d):
     """村庄锚点：名字 + 后面那串 BE32（§10.1）。返回 dict。"""
     name = "五五开王国".encode()
@@ -156,6 +166,10 @@ def main():
         print("# 落盘 -> %s" % a.dump_json)
 
     an = anchor(d)
+    hd = header(d)
+    print("\n== 包头（§11.1）")
+    print("  ts(+40)=%d  clock_lag(+32)=%d（= ts - last_played）  wall_countdown(+52)=%d"
+          % (hd["ts"], hd["clock_lag"], hd["wall_countdown"]))
     print("\n== 村庄锚点（§10.1）")
     for k, v in an.items():
         print("  %-10s %s" % (k, v))
@@ -165,9 +179,12 @@ def main():
     print("  总数 %d / 占用 %d / 空闲 %d  （画面 3/5）" % (bk["total"], bk["busy"], bk["free"]))
     print("  工人小屋顶的 id：%s" % bk["hut_ids"])
     for x in bk["busy_detail"]:
-        print("   在建 data=%-9d lvl=%-3d (%d,%d) worker_id=%d const_t=%ss const_t_end=%s 剩 %.1f 分钟"
-              % (x["data"], x["lvl"], x["x"], x["y"], x["worker_id"], x["const_t"],
-                 x["const_t_end"], (x["const_t"] or 0) / 60.0))
+        end = x["const_t_end"] or 0
+        print("   在建 data=%-9d lvl=%-3d (%d,%d) worker_id=%d const_t=%ss const_t_end=%s"
+              % (x["data"], x["lvl"], x["x"], x["y"], x["worker_id"], x["const_t"], end))
+        print("        真剩 const_t_end-ts = %+d 秒（%+.1f 分钟）%s"
+              % (end - hd["ts"], (end - hd["ts"]) / 60.0,
+                 "  ← 已过点，服务器还没结算" if end < hd["ts"] else ""))
     bb = bb_builders(j)
     print("  建筑大师基地 buildings2=%d 在建=%d" % (bb["total"], bb["busy"]))
 
