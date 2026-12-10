@@ -692,12 +692,17 @@ def cold_start(wait=None, launch=True, fail_path=None):
             out["steps"].append("login")
             log(f"  ⚠ 画面出现登录页：{joined[:80]}")
             break
-        # 「同意/不同意」协议框：点同意等于替用户签协议，脚本一下都不点，整轮停手。
+        # 「同意/不同意」协议框的停手判据。
+        # 措辞按用户 2026-12-10 20:25 那条规则收窄：**除用户已明批的协议确认
+        # （登录页「我已仔细阅读并同意」复选框、同一份协议的「同意」确认）和已登账号的
+        # 授权按钮外，其余同意类按钮不代点**。这里保留停手是因为自动点会扩大到
+        # 没见过的新弹层；要代点请走显式的点击流程（见 docs/RESUME.md 2026-12-10 23:11）。
         # 只在没有关闭键的帧上认（有的弹层角落也有两颗绿按钮，那种先按关闭键走）。
         if kind in ("unknown", "popup", "panel", "ad") and consent_dialog(img):
             _ev = frame_clean(img)
             if not _ev.get("key"):
-                out["error"] = "consent_page（协议框「同意/不同意」，要用户本人点）"
+                out["error"] = ("consent_page（同意/不同意协议框：只有用户已明批的协议确认可代点，"
+                                "其余一律停手）")
                 out["steps"].append("consent")
                 log("  ⛔ 画面上是「同意/不同意」协议框：这个只能本人点，停手")
                 break

@@ -29,10 +29,13 @@ def main():
     ap.add_argument("--pkg", default=PKG)
     ap.add_argument("--port", type=int, default=9339)
     ap.add_argument("--host", default=os.environ.get("FRIDA_HOST", "192.168.31.67:27042"))
+    # hook_sock3.js 只抓密文；hook_g.js 在它基础上多挂 libg+0x1C0DBD4 拿明文。
+    # 要明文就得换脚本，所以别写死。
+    ap.add_argument("--js", default="hook_sock3.js")
     a = ap.parse_args()
 
     dev = frida.get_device_manager().add_remote_device(a.host)
-    js = open(os.path.join(HERE, "hook_sock3.js")).read()
+    js = open(os.path.join(HERE, a.js)).read()
 
     pid = None
     if a.spawn:

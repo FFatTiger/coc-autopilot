@@ -20,7 +20,7 @@ function readPtr(p, n) { try { const ab = Memory.readByteArray(p, n); return ab 
 
 const CONNECTED = new Map();
 const WANT_PORT = 9339;
-const MAXPAYLOAD = 20000;
+const MAXPAYLOAD = 400000;   // 25195 一条就 76KB；20000 会把整条砍掉，洞后面的帧全错位（protocol.md §9 第3条）
 const G_OFF = 0x1C0DBD4;
 const MAXG = 4000;
 let gCount = 0;
