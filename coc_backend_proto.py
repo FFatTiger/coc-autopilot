@@ -213,11 +213,15 @@ def dec_23654(plain):
 
 # ------------------------------------------------------------ 抓包 → 状态
 
-def newest_capture():
-    """挑一份最有用的抓包：按 G hook 记录数排（明文最多的那份），并列取最新。
+def newest_capture(top=8):
+    """挑一份最有用的抓包：按「能挂上明文的帧数」排，并列再看 G 记录数和 mtime。
 
-    G 记录数 = 这份抓包里成功解密的消息条数，是「能不能用」最直接的指标；
-    光按 mtime 取最新会挑到一份只解出 20 多条的。找不到返回 None。
+    光按 G 记录数排会挑错：实测 capA 有 154 条 G，但只有 2 条能挂到帧上
+    （拓包中途错位），而 cap21 有 85 条 G、21 条能挂上。真正决定能不能用的是
+    「挂上明文的帧数」，所以要真的切一遍帧。
+
+    先按 G 行数粗排（便宜的逐行扫），再只对前 top 份做完整切帧，
+    不然三十份抓包全切一遗太慢。都切不出明文就退回 G 最多的那份。
     """
     cands = []
     root = _JOBS_GLOB
@@ -230,17 +234,34 @@ def newest_capture():
         for fn in os.listdir(w):
             if fn.startswith("cap") and fn.endswith(".jsonl"):
                 cands.append(os.path.join(w, fn))
-    best = None
-    for p in cands:
+    if not cands:
+        return None
+
+    def gcount(p):
         try:
-            ng = 0
+            n = 0
             with open(p, "rb") as f:
                 for line in f:
                     if b'"G"' in line:
-                        ng += 1
-            key = (ng, os.path.getmtime(p))
+                        n += 1
+            return n
         except OSError:
-            continue
+            return -1
+
+    rough = sorted(cands, key=lambda p: (gcount(p), os.path.getmtime(p)),
+                   reverse=True)
+    best = None
+    for p in rough[:max(1, top)]:
+        try:
+            streams, gs = cap_frames.load(p)
+            streams.pop(("LOST", ""), None)
+            streams = cap_frames.attach(streams, gs)
+            nplain = sum(1 for info in streams.values()
+                         if isinstance(info, dict)
+                         for fr in info.get("frames", []) if fr.get("plain"))
+        except Exception:
+            nplain = -1
+        key = (nplain, gcount(p), os.path.getmtime(p))
         if best is None or key > best[0]:
             best = (key, p)
     return best[1] if best else None
