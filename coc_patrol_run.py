@@ -7,6 +7,10 @@
 - backend = "memory" 读 /proc/<pid>/mem，模块 coc_backend_mem（需要 root）。
                      一轮由 coc_mem_auto 执行：收资源、数工人、内存枚举建筑、
                      三层面板校验升级。不重开游戏（靠常驻进程保活、地址才长期有效）。
+- backend = "proto"  读 G hook 拓下来的协议报文，模块 coc_backend_proto。
+                     **只换了「数字从哪来」**，UI 动作、升级校验、收尾全部还是
+                     coc_backend_mem 那一套。资源/工人字段在协议侧还没定位到，
+                     这些读数会回退到内存后端并在日志里写明来源。
 
 安全边界（两种后端一样）：
 - 只点收集气泡（内存后端是标定表里的采集点）和「升级」按钮，不盲点坐标；
@@ -25,6 +29,7 @@
   python3 coc_patrol_run.py --dry                  # 只读不点：读数、采集点、升级候选、可研究对象
   python3 coc_patrol_run.py --if-due               # 给 cron 用，没到点就静默退出（仅 OCR 后端）
   python3 coc_patrol_run.py --backend memory --dry # 内存后端空跑一轮（迁代码/验证用）
+  python3 coc_patrol_run.py --backend proto --dry  # 协议后端空跑一轮（资源字段未定位，会回退到 mem）
   python3 coc_patrol_run.py --check-login          # 只查登录态：没进程就静默退出，
                                                    # 只在「应该跑」的窗口里把登录页/遮罩当问题报
 """
@@ -98,7 +103,7 @@ def take_lock(path=LOCK_PATH, probe=False):
 
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="部落冲突巡检（生产入口）")
-    ap.add_argument("--backend", choices=("ocr", "memory"), default=None,
+    ap.add_argument("--backend", choices=("ocr", "memory", "proto"), default=None,
                     help="临时覆盖 config 里的 backend")
     ap.add_argument("--dry", action="store_true", help="只读不点")
     ap.add_argument("--if-due", dest="if_due", action="store_true",
@@ -127,7 +132,7 @@ BACKEND = ARGS.backend or CFG0.get("backend", "ocr")
 
 # 后端只在这一处分叉：两边导出同名函数，下面的流程一个字都不用改。
 _mem = None                                    # memory 后端模块本体（收尾/冷启动要用）
-if BACKEND == "memory":
+if BACKEND in ("memory", "proto"):
     import coc_backend_mem as _mem
     from coc_backend_mem import (sh, grab, enter_village, read_res_vote, read_workers,
                                  read_star, find_bubbles, collect_one, init_capture,
@@ -135,6 +140,23 @@ if BACKEND == "memory":
                                  read_build_list, upgrade_from_list, read_res_until, log,
                                  PKG, ACT, pid_of, screen_kind)
     _mem.set_budgets(CFG0)
+if BACKEND == "proto":
+    # proto 后端 = 把上面这批函数换成 coc_backend_proto 的同名实现。
+    # 后者内部：协议里解得出来的就用协议，解不出来的（资源、工人）回退到 coc_backend_mem。
+    # proto 没自己写的名字（enter_village / find_bubbles / panel_open 这些 UI 动作）
+    # 直接沿用内存后端的，所以这里逐个 getattr 回退，缺一个名字就报错。
+    import coc_backend_proto as _proto
+    for _name in ("sh", "grab", "enter_village", "read_res_vote", "read_workers",
+                  "read_star", "find_bubbles", "collect_one", "init_capture",
+                  "close_capture", "panel_open", "clear_panels", "open_build_list",
+                  "read_build_list", "upgrade_from_list", "read_res_until", "log",
+                  "PKG", "ACT", "pid_of", "screen_kind"):
+        if not hasattr(_proto, _name):
+            setattr(_proto, _name, getattr(_mem, _name))
+        globals()[_name] = getattr(_proto, _name)
+    _proto.set_budgets(CFG0)
+elif BACKEND == "memory":
+    pass
 else:
     from coc_patrol2 import (sh, grab, enter_village, read_res_vote, read_workers, read_star,
                              find_bubbles, collect_one, init_capture, close_capture, panel_open,
@@ -142,7 +164,9 @@ else:
                              read_res_until, log, PKG, ACT, pid_of, screen_kind)
 
 # 每项读数的来源，写进 meta.json 给看板看
-if BACKEND == "memory":
+if BACKEND == "proto":
+    SOURCES = _proto.sources()
+elif BACKEND == "memory":
     SOURCES = {"res": "mem", "workers": "ocr", "star": "ocr",
                "builders": "mem", "upgrade": "mem-panel"}
 else:
@@ -348,7 +372,7 @@ def check_login(cfg):
         return 1 if in_win else 0
 
     # 4) 内存地址：只有内存后端有这回事，失效只在窗口内算问题
-    if BACKEND == "memory" and _mem is not None:
+    if BACKEND in ("memory", "proto") and _mem is not None:
         st = _mem.load_state() or {}
         if not st.get("gold"):
             out.update(state="no_state", alert=in_win,
@@ -382,7 +406,7 @@ def shutdown_round(cfg):
     不管这一轮成功、失败还是被看门狗切断，都走这里。
     """
     out = dict(ok=True)
-    if BACKEND == "memory" and _mem is not None:
+    if BACKEND in ("memory", "proto") and _mem is not None:
         try:
             return _mem.shutdown(do_close=bool(cfg.get("close_game_after_run", True)),
                                  do_lock=bool(cfg.get("lock_screen_after_run", True)))
@@ -634,13 +658,13 @@ def main():
         print(why, flush=True)
         return 0
 
-    if ARGS.if_due and BACKEND != "memory":
+    if ARGS.if_due and BACKEND not in ("memory", "proto"):
         ok, now = coc_config.due_now(cfg)
         if not ok:
             return 0                       # 没到点，静默退出（cron 每小时叫一次）
         log(f"到点执行 {now:%Y-%m-%d %H:%M} (北京时间)")
 
-    if BACKEND == "memory" and _mem is not None:
+    if BACKEND in ("memory", "proto") and _mem is not None:
         _mem.set_budgets(cfg)
 
     run_id = time.strftime("%Y%m%d_%H%M%S")
