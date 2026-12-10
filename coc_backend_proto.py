@@ -406,6 +406,8 @@ def read_res_proto():
     r, why = res_from_capture()
     if not r:
         return None, why
+    _RES_SRC.update({"gold": "proto", "elixir": "proto", "dark": "proto",
+                     "at": r["_cap"], "off": r["_table_off"]})
     return r, None
 
 
