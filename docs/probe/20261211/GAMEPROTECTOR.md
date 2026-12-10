@@ -56,3 +56,27 @@ su -c "cd $T && echo 0 > tracing_on; cat trace"
    - **把 root（或 Magisk）藏干净**，让 GameProtector 判定环境正常；
    - **或者在没有 root 的机器上跑**（但那样 frida 也用不了，协议抓包同样没法做）。
    两条都有代价，得用户拍。
+
+## 2026-12-11 01:15~01:40 又试了一圈，全负
+
+| 试的 | 结果 |
+| --- | --- |
+| **MagiskHide 修好了**（`--disable` 再 `--enable` 让它重读 DB，`--ls` 里游戏和 QQ 都在了） | **照样 4~6 s 死**。从游戏进程内部验证过隐藏确实生效：`/proc/<pid>/mounts` 里 magisk 0 条、`maps` 里 magisk/frida 0 条、`/system/bin/su` 不可见 ⇒ **root 可见性不是死因** |
+| 分辨率降到 1280x720（`wm size`，注意不能套 `su -c`，会报 `Failed transaction`） | 4 s，更快 |
+| 禁用三星 GOS / `com.enhance.gameservice`（已恢复） | 4 s |
+| 断开 adb 后再启动 | 无法判定（`nohup` 那条 monkey 可能压根没跑） |
+| frida 从 spawn 就 attach 并保持（抢在 GameProtector 前面当 tracer） | 6.5 s |
+| 建第二个用户跑（`pm create-user`） | **三星禁止**，`Error: couldn't create User.` |
+
+## 另一条：第一轮失败时的截图不是游戏
+
+`history/20261210_050001/fail.jpg` 打开是**三星相机 App**（动态萌拍/照片/视频/延时拍摄）。
+那轮的 `village_timeout` 不是游戏崩了，是**当时手机被人用着**。所以「12-10 18:00 开始坏」这个断点要打问号，
+真正的最后成功仍是 `20261209_230002`（北京 12-10 12:00）。
+
+## 新抓到的一份 tombstone
+
+`app_crashSight/tomb_1796918745521.txt`（12-11 00:05:45，34796 字节，比之前那几份全）：
+`signal 11 SIGSEGV / code 2 SEGV_ACCERR / fault addr 0x7c4009dfd0`，线程 `ThreadPoolSingl`，
+`r7 = 0x7f7f7f7f7f7f7f7f`（INT64_MAX 形态的哨兵值），`r8 == fault addr`。
+**这份里没有 backtrace 段和 maps 段**，只有寄存器 + 寄存器邻域内存，没解出有用字符串。
