@@ -31,6 +31,7 @@
   python3 coc_backend_proto.py <cap.jsonl> --state    # 只打印解出来的状态（json）
   python3 coc_backend_proto.py --selftest             # 不接设备，跑一遍解码自检
 """
+import base64
 import json
 import os
 import re
@@ -267,6 +268,147 @@ def newest_capture(top=8):
     return best[1] if best else None
 
 
+# ------------------------------------------------- 25195 资源表（2026-12-10 解出）
+#
+# 25195 明文里有**两张** [BE32 条数][BE32 资源id][变长数值]… 表：
+#   · 容量表 —— 各资源上限，值是圆整数，两次抓包逐位相同（静态）
+#   · 当前量表 —— 金币/圣水/暗黑的实时值
+# 判据：当前量一定 <= 容量；两张都在时取「3000001 的值较小」的那张。
+#
+# 数值编码**不是** LEB128：最低位在流里存了两次，所以裸累加恒等于 2*value-g0。
+#
+#     g_k = b_k & 0x7f
+#     value = g0 + (g1 << 6) + (g2 << 13) + (g3 << 20) + …
+#           = (LEB128 裸累加值 + g0) // 2
+#
+# 证据：截图 OCR、capV2、capV3 三份逐位相等（金币 559229 / 圣水 2041326 /
+# 暗黑 93003），见 docs/protocol.md §10.5。工具 tools/decode_res.py 是同一个算法。
+
+RES_IDS = {3000001: "gold", 3000002: "elixir", 3000003: "dark"}
+
+# gems 还没在 25195 里钉死：实测村庄名后面紧跟的一串 BE32 里有
+#   [0xffffffff][100][2558][349][349][0][0][1200][60][0][1986]
+# 两个 349 和截图上的宝石数一致，但只有一个样本，不敢当结论，所以先返回 None，
+# 让调用方退回内存后端去读。等抓到第二份「截图 + 包同一时刻」的样本再钉。
+
+def _res_vint(d, i):
+    """25195 的变长整数，返回 (值, 占用字节数)。"""
+    v = 0
+    sh = 0
+    n = 0
+    while i + n < len(d):
+        x = d[i + n]
+        v += (x & 0x7f) << sh
+        sh += 7
+        n += 1
+        if not (x & 0x80):
+            break
+    if n == 0:
+        return 0, 0
+    return (v + (d[i] & 0x7f)) // 2, n
+
+
+def scan_res_tables(d, space=3000, min_records=3):
+    """扫 [BE32 条数][BE32 id][变长值]* ，要求 id 递增且都落在 space 段里。"""
+    out = []
+    n = len(d)
+    lo, hi = space * 1000, (space + 1) * 1000
+    i = 0
+    while i + 8 < n:
+        cnt = int.from_bytes(d[i:i + 4], "big")
+        if 1 <= cnt <= 400:
+            recs = []
+            j = i + 4
+            ok = True
+            for _ in range(cnt):
+                if j + 5 > n:
+                    ok = False
+                    break
+                rid = int.from_bytes(d[j:j + 4], "big")
+                if not (lo <= rid < hi):
+                    ok = False
+                    break
+                val, nb = _res_vint(d, j + 4)
+                recs.append((rid, val))
+                j += 4 + nb
+            if ok and len(recs) == cnt and cnt >= min_records:
+                ids = [r[0] for r in recs]
+                if all(ids[k] < ids[k + 1] for k in range(len(ids) - 1)):
+                    out.append({"off": i, "count": cnt, "end": j, "recs": recs})
+                    i = j
+                    continue
+        i += 1
+    return out
+
+
+def res_from_plain(d):
+    """从一条 25195 明文里读当前资源，返回 (dict, 失败原因)。"""
+    tabs = [t for t in scan_res_tables(d) if dict(t["recs"]).get(3000001) is not None]
+    if not tabs:
+        return None, "没找到带 3000001 的表"
+    tabs.sort(key=lambda t: dict(t["recs"]).get(3000001, 1 << 62))
+    cur = dict(tabs[0]["recs"])
+    got = {name: cur.get(rid) for rid, name in RES_IDS.items()}
+    if got["gold"] is None or got["elixir"] is None or got["dark"] is None:
+        return None, "当前量表里缺字段：%s" % got
+    if len(tabs) > 1:
+        cap = dict(tabs[-1]["recs"])
+        for rid, name in RES_IDS.items():
+            v, c = cur.get(rid), cap.get(rid)
+            if v is not None and c is not None and v > c:
+                return None, "%s=%d 超过上限 %d，表选错了" % (name, v, c)
+    got["gems"] = None
+    got["_table_off"] = tabs[0]["off"]
+    got["_tables"] = len(tabs)
+    got["_count"] = tabs[0]["count"]
+    return got, None
+
+
+def res_from_capture(cap=None, lo=65000, hi=90000):
+    """从一份抓包里挑 25195 那条 G 记录读资源。取最后一条能解出来的。"""
+    cap = cap or newest_capture()
+    if not cap:
+        return None, "没有抓包文件"
+    best = None
+    try:
+        fh = open(cap, encoding="utf-8", errors="replace")
+    except Exception as e:                       # noqa: BLE001
+        return None, "打不开抓包 %s：%s" % (cap, e)
+    with fh:
+        for line in fh:
+            if '"out"' not in line:
+                continue
+            try:
+                r = json.loads(line)
+            except Exception:                   # noqa: BLE001
+                continue
+            o = r.get("out")
+            if not o:
+                continue
+            try:
+                d = base64.b64decode(o)
+            except Exception:                   # noqa: BLE001
+                continue
+            if not (lo <= len(d) <= hi):
+                continue
+            res, _why = res_from_plain(d)
+            if res:
+                res["_cap"] = os.path.basename(cap)
+                res["_len"] = len(d)
+                best = res
+    if best:
+        return best, None
+    return None, "%s 里没有能解出资源的 25195" % os.path.basename(cap)
+
+
+def read_res_proto():
+    """协议侧读资源：金币/圣水/暗黑来自 25195，宝石还没有。"""
+    r, why = res_from_capture()
+    if not r:
+        return None, why
+    return r, None
+
+
 class ProtoSession:
     """一份抓包 = 一个会话。load() 之后 messages 里是每条消息的明文。"""
 
@@ -359,7 +501,24 @@ def _fallback_res():
 
 
 def read_all(retries=1, allow_locate=True):
-    """{gems, gold, elixir, dark}。协议侧目前一个都没有 → 全部退回内存。"""
+    """{gems, gold, elixir, dark}。金币/圣水/暗黑走 25195，宝石还退回内存。"""
+    r, why = read_res_proto()
+    if r:
+        _RES_SRC.update({"gold": "proto", "elixir": "proto", "dark": "proto",
+                         "at": r["_cap"], "off": r["_table_off"]})
+        out = {"gold": r["gold"], "elixir": r["elixir"], "dark": r["dark"],
+               "gems": None}
+        try:                                     # 宝石目前只能靠内存
+            m = _mem.read_all(retries=retries, allow_locate=allow_locate)
+            out["gems"] = (m or {}).get("gems")
+            _RES_SRC["gems"] = "mem" if out["gems"] is not None else "缺失"
+        except Exception as e:                   # noqa: BLE001
+            _RES_SRC["gems"] = "缺失(%s)" % e
+        log("协议后端：金币/圣水/暗黑来自 25195（%s off=%s），宝石来自 %s"
+            % (r["_cap"], r["_table_off"], _RES_SRC["gems"]))
+        return out
+    log("协议后端：25195 读不出资源（%s），全部退回内存" % why)
+    _RES_SRC.update({"gold": "mem", "elixir": "mem", "dark": "mem", "gems": "mem"})
     return _mem.read_all(retries=retries, allow_locate=allow_locate)
 
 
@@ -369,17 +528,49 @@ def read_res(img=None):
 
 
 def read_res_vote(n=3):
-    r = _mem.read_res_vote(n)
-    log("协议后端：资源字段协议侧未定位，本次全部来自 mem")
-    return r
+    r, why = read_res_proto()
+    if r:
+        _RES_SRC.update({"gold": "proto", "elixir": "proto", "dark": "proto"})
+        return {"gold": r["gold"], "elixir": r["elixir"], "dark": r["dark"],
+                "gems": None}
+    log("协议后端：25195 读不出资源（%s），退回内存" % why)
+    return _mem.read_res_vote(n)
 
 
 def read_res_until(n=3, tries=4, gap=1.2):
-    return _mem.read_res_until(n, tries, gap)
+    """同内存版口径：缺字段就多读几次，先读到的留着。走的是本模块的 read_res_vote。"""
+    best = {"gold": None, "elixir": None, "dark": None}
+    for _ in range(max(1, tries)):
+        r = read_res_vote(n)
+        for k in best:
+            if best[k] is None and r.get(k) is not None:
+                best[k] = r[k]
+        if best["gold"] is not None and best["elixir"] is not None:
+            break
+        time.sleep(gap)
+    return best
 
 
 def read_res_stable(prev=None, tag="_res", tries=3):
-    return _mem.read_res_stable(prev, tag, tries)
+    """同内存版口径：和 prev 比骤降 >20% 就再读几次取最大的。
+
+    协议版的读数来自同一份抓包，理论上不该骤降；真骤降了要么抓包换了、要么
+    服务端真的花掉了，所以只做「别比上次小太多」的兜底，不改语义。
+    """
+    best = read_res_vote(1)
+    if not prev:
+        return best
+    for _ in range(tries):
+        bad = [k for k in best if prev.get(k) and
+               (best[k] is None or best[k] < prev[k] * 0.8)]
+        if not bad:
+            break
+        time.sleep(0.3)
+        alt = read_res_vote(1)
+        for k in bad:
+            if alt.get(k) and (best[k] is None or alt[k] > best[k]):
+                best[k] = alt[k]
+    return best
 
 
 def read_workers(img=None):
@@ -428,7 +619,11 @@ def shutdown(do_close=True, do_lock=True):
 
 def sources():
     """给 meta.json 用：每个读数到底来自哪。"""
-    return {"res": "mem(proto 未定位)", "workers": "ocr", "star": "ocr",
+    if _RES_SRC.get("gold") == "proto":
+        res = "proto(25195 off=%s, gems=%s)" % (_RES_SRC.get("off"), _RES_SRC.get("gems"))
+    else:
+        res = "mem(25195 未解出)"
+    return {"res": res, "workers": "ocr", "star": "ocr",
             "builders": "mem", "upgrade": "mem-panel"}
 
 
@@ -440,6 +635,24 @@ def _human(v):
     if isinstance(v, dict):
         return json.dumps(v, ensure_ascii=False)[:120]
     return v
+
+
+def _mk_vint(value):
+    """把值编成 25195 的变长格式（_res_vint 的逆运算，给自检造数据用）。
+
+    正向：g_k = b_k & 0x7f，value = g0 + (g1<<6) + (g2<<13) + …
+    反过来：令 r = value & 0x3f（g0 的最低位在流里存了两次，只能是 value mod 64），
+    裸 LEB128 累加值 v = 2*value - r，再把 v 按 7 位一组、高位=继续 写出去。
+    """
+    r = value & 0x3f
+    v = 2 * value - r
+    gs = []
+    while True:
+        gs.append(v & 0x7f)
+        v >>= 7
+        if not v:
+            break
+    return bytes((g | (0x80 if k < len(gs) - 1 else 0)) for k, g in enumerate(gs))
 
 
 def selftest():
@@ -494,6 +707,24 @@ def selftest():
     ro = dec_29808(blob)
     print("29808 自检: %s" % ro)
     ok &= len(ro) == 1 and ro[0]["name"] == "测试村" and ro[0]["token"] == tok.decode()
+
+    # 4b) 25195 资源表：手工造两张（容量 + 当前），验证「选较小那张」
+    def _mk(cap, cur):
+        recs = [(3000001, cap[0], cur[0]), (3000002, cap[1], cur[1]),
+                (3000003, cap[2], cur[2])]
+        out = b""
+        for want in (0, 1):          # 0=容量表，1=当前量表
+            body = b""
+            for (rid, cval, vval) in recs:
+                v = cval if want == 0 else vval
+                body += rid.to_bytes(4, "big") + _mk_vint(v)
+            out += (3).to_bytes(4, "big") + body
+        return out
+
+    blob2 = _mk((13000000, 11000000, 200000), (559229, 2041326, 93003))
+    got, why = res_from_plain(blob2)
+    print("25195 资源表自检: %s (%s)" % (got and {k: got[k] for k in ("gold", "elixir", "dark")}, why))
+    ok &= bool(got) and got["gold"] == 559229 and got["elixir"] == 2041326 and got["dark"] == 93003
 
     # 5) 真实抓包（有就用，没有跳过）
     cap = newest_capture()
