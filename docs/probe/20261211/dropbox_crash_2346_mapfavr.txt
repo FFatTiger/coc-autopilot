@@ -1,0 +1,25 @@
+Process: com.tencent.tmgp.supercell.clashofclans
+PID: 22521
+Flags: 0x38a83e44
+Package: com.tencent.tmgp.supercell.clashofclans v191000001 (19.100.1)
+Foreground: No
+Build: samsung/dreamqltezc/dreamqltechn:9/PPR1.180610.011/G9500ZCS6DUD1:user/release-keys
+
+*** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+Build fingerprint: 'samsung/dreamqltezc/dreamqltechn:9/PPR1.180610.011/G9500ZCS6DUD1:user/release-keys'
+Revision: '12'
+ABI: 'arm64'
+pid: 22521, tid: 22521, name: ll.clashofclans  >>> com.tencent.tmgp.supercell.clashofclans <<<
+signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x7c6958c7f4
+    x0  0000000000000000  x1  0000000000001000  x2  0000000000000007  x3  0000000000000000
+    x4  0000007fc2f29c10  x5  0000007c853d41e0  x6  0000000000000000  x7  000000000006f388
+    x8  00000000000000e2  x9  0000007d0b0f9000  x10 0000000000001000  x11 0000007c853cdb48
+    x12 0000000000000000  x13 0000000000000000  x14 0000000000000001  x15 0000000000000000
+    x16 0000007c6a3893a8  x17 0000007d0b158d04  x18 0000000000000008  x19 0000000000000007
+    x20 0000007d0b0f8000  x21 0000000000001000  x22 0000000000000001  x23 0000000000001000
+    x24 0000000000000007  x25 0000007c6a3a8000  x26 0000000000000000  x27 0000000000000001
+    x28 0000007c850da260  x29 0000007fc2f29c80
+    sp  0000007fc2f29c80  lr  0000007c6958c7f4  pc  0000007c6958c7f4
+
+backtrace:
+    #00 pc 0000007c6958c7f4  <unknown>

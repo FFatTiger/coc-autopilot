@@ -1,0 +1,18 @@
+{
+ "round": 10,
+ "t_start": "10:58:52",
+ "wall_start": 1796918332.8,
+ "life": 1.1,
+ "pid": 32591,
+ "survived": false,
+ "died": true,
+ "death_line": "12-10 23:59:02.705   619   619 I Zygote  : Process 32591 exited due to signal (11)",
+ "log_hits": [
+  "12-10 23:59:00.894 32509 32552 E FA      : Missing google_app_id. Firebase Analytics disabled. See https://goo.gl/NAOOOI",
+  "12-10 23:59:02.554 32621 32621 F DEBUG   : Build fingerprint: 'samsung/dreamqltezc/dreamqltechn:9/PPR1.180610.011/G9500ZCS6DUD1:user/release-keys'"
+ ],
+ "ext_kb": 556120,
+ "upd_kb": 81996,
+ "ext_mb": 543.1,
+ "upd_mb": 80.1
+}

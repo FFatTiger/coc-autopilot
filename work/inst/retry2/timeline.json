@@ -1,0 +1,63 @@
+{
+ "tag": "retry2",
+ "frames": [
+  [
+   1.18,
+   "f_000.6.png",
+   1796917697.848
+  ],
+  [
+   1.66,
+   "f_001.6.png",
+   1796917698.369
+  ],
+  [
+   2.17,
+   "f_002.1.png",
+   1796917698.854
+  ],
+  [
+   3.21,
+   "f_002.6.png",
+   1796917702.639
+  ],
+  [
+   7.03,
+   "f_006.4.png",
+   1796917707.481
+  ]
+ ],
+ "maps": [
+  [
+   0.6,
+   "maps_000.6.txt.gz",
+   222759
+  ],
+  [
+   2.62,
+   "maps_002.6.txt.gz",
+   374314
+  ],
+  [
+   6.4,
+   "maps_006.4.txt.gz",
+   431042
+  ]
+ ],
+ "tombs_new": [],
+ "dur": 28.0,
+ "span": null,
+ "tombs_before": [],
+ "launch_wall": 1796917696.24,
+ "launch_iso": "2026-12-10 10:48:16",
+ "pid": 24175,
+ "pid_t": 0.6,
+ "alive_s": 11.24,
+ "death_wall": 1796917707.55,
+ "logcat_death": [
+  "12-10 23:48:24.144   620   620 I Zygote  : Process 20325 exited due to signal (9)",
+  "12-10 23:48:24.365   619   619 I Zygote  : Process 20242 exited due to signal (9)",
+  "12-10 23:48:24.481   619   619 I Zygote  : Process 20210 exited due to signal (9)"
+ ],
+ "tombs_all": []
+}

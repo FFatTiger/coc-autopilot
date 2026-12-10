@@ -1,0 +1,22 @@
+{
+ "round": 5,
+ "t_start": "10:57:01",
+ "wall_start": 1796918221.0,
+ "life": 11.2,
+ "pid": 29468,
+ "survived": false,
+ "died": true,
+ "death_line": "12-10 23:57:21.714   619   619 I Zygote  : Process 29468 exited due to signal (7)",
+ "log_hits": [
+  "12-10 23:57:21.135 29974 29974 D ThreadSmartPoolMonitorConfig: ThreadAioDownloadPool needReportBlock:false",
+  "12-10 23:57:21.190 29917 30070 D HttpEchoTask: WIFI detect, HttpEchoTask 0 try connect http://sqimg.qq.com/qq_product_operations/nettest/index.html?r=53108&mType=netdetect",
+  "12-10 23:57:21.209 29917 30071 D HttpEchoTask: WIFI detect, HttpEchoTask 1 try connect http://sqimg.qq.com/qq_product_operations/nettest/index2.html?r=91236&mType=netdetect",
+  "12-10 23:57:21.317 29974 30043 I RFix.RFixPatchInfo: loadStoreInfo RFixPatchInfo{lastConfigId=0, lastDownloadResult=-100, lastInstallResult=-100, configId=0, configType=0, patchProcess=null, version=null, patchType=null,",
+  "12-10 23:57:21.338 29974 30043 I RFix.PatchLoadEngineBase: tryLoadPatch loadResult=RFixLoadResult{result=LOAD_RESULT_PATCH_INFO_BLANK, subResult=0, timeCost=0, patchInfo=RFixPatchInfo{lastConfigId=0, lastDownloadResult=-",
+  "12-10 23:57:21.408 29917 30070 D HttpEchoTask: WIFI detect, HttpEchoTask 0 connect http://sqimg.qq.com/qq_product_operations/nettest/index.html?r=53108&mType=netdetect redirect to: https://sqimg.qq.com/qq_product_operati"
+ ],
+ "ext_kb": 555784,
+ "upd_kb": 80320,
+ "ext_mb": 542.8,
+ "upd_mb": 78.4
+}

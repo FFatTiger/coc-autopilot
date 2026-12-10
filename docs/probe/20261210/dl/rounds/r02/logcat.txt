@@ -1,0 +1,878 @@
+--------- beginning of system
+12-10 23:56:11.161  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.161  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.161  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: MOBILE_SUPL[], state: DISCONNECTED/DISCONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:11.161  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.161  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.161  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: MOBILE_DUN[], state: DISCONNECTED/DISCONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.162  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: MOBILE_HIPRI[], state: DISCONNECTED/DISCONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.162  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: BLUETOOTH[], state: DISCONNECTED/DISCONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.162  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: ETHERNET[], state: DISCONNECTED/DISCONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.162  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: MOBILE_FOTA[], state: DISCONNECTED/DISCONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.162  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: MOBILE_IMS[], state: DISCONNECTED/DISCONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.162  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: MOBILE_CBS[], state: DISCONNECTED/DISCONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:11.162  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.162  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.163  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: WIFI_P2P[], state: UNKNOWN/IDLE, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:11.163  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.163  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.163  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: MOBILE_IA[], state: DISCONNECTED/DISCONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:11.163  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.163  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.163  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: MOBILE_EMERGENCY[], state: DISCONNECTED/DISCONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:11.163  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862
+12-10 23:56:11.163  1216  1238 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:11.163  1216  1238 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 27862, networkInfo: [type: VPN[], state: DISCONNECTED/DISCONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+--------- beginning of main
+12-10 23:56:11.172 27862 28032 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:11.172 27862 28032 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:11.173   618   628 D EnterpriseController: netId is 0
+12-10 23:56:11.173   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:11.173   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 0
+12-10 23:56:11.275 27862 28034 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:11.276 27862 28034 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:11.277   618   628 D EnterpriseController: netId is 0
+12-10 23:56:11.278   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:11.278   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 0
+12-10 23:56:11.415 27862 28032 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:11.518 27862 28032 I chatty  : uid=10213(com.tencent.tmgp.supercell.clashofclans) identical 2 lines
+12-10 23:56:11.518 27862 28032 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:11.528  1216  2049 D WifiPermissionsUtil: canAccessScanResults: pkgName = android, uid = 1000
+12-10 23:56:11.528  1216  2049 I WifiTrafficPoller: CpuCstateDisable Released.
+12-10 23:56:11.529  1216  2049 D CustomFrequencyManagerService: FrequencyrequestList.getNextCStateDisableRequest, index: 18
+12-10 23:56:11.667  1216  1238 D WifiPermissionsUtil: canAccessScanResults: pkgName = com.sec.android.sdhms, uid = 1000
+12-10 23:56:11.849 11995 12096 D MSF.C.StatReport: try wait to report
+12-10 23:56:11.930  2905  2905 D io_stats: !@   8,0 r 291722 19089356 w 51318 2571532 d 5335 2242904 f 2715 9803 iot 112240 96653 th 102400 102400 86728 pt 600 inp 0 0 3129.733
+12-10 23:56:12.198   727  8144 V APM_AudioPolicyManager: getAudioPolicyConfig: audioParam;outDevice
+12-10 23:56:12.198   727  8144 V APM_AudioPolicyManager: getNewOutputDevice() selected device 0
+12-10 23:56:12.198   727  8144 V APM_AudioPolicyManager: ### curdevice : 2
+12-10 23:56:12.308   618   628 D EnterpriseController: netId is 0
+12-10 23:56:12.308   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:12.308   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 2
+12-10 23:56:12.323   618   628 D EnterpriseController: netId is 0
+12-10 23:56:12.323   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:12.323   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 10
+12-10 23:56:12.327   618   628 D EnterpriseController: netId is 0
+12-10 23:56:12.328   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:12.328   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 10
+12-10 23:56:12.331  1216  1361 D ConnectivityService: filterNetworkStateForUid() uid: 1000, pid: 1216
+12-10 23:56:12.331  1216  1361 D ConnectivityService: filterNetworkStateForUid() uid: 1000, pid: 1216, networkInfo: [type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:12.357  1216  1361 D ConnectivityService: filterNetworkStateForUid() uid: 1000, pid: 1216
+12-10 23:56:12.357  1216  1361 D ConnectivityService: filterNetworkStateForUid() uid: 1000, pid: 1216, networkInfo: [type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:12.526  1216  1216 D CustomFrequencyManagerService: releaseDVFSLockLocked : Getting Lock type frm List : DVFS_MIN_LIMIT  frequency : 1497600  uid : 1000  pid : 1216  tag : WIFI_DCORE@2
+12-10 23:56:12.537  1216  2049 D WifiTrafficPoller: TrafficStats TxPkts=166336 RxPkts=948138 TxBytes=18119909 RxBytes=1326988382 , Foreground uid=10213 pkgName=com.tencent.tmgp.supercell.clashofclans TxPackets=154256 RxPackets=935551 TxBytes=11323996 RxBytes=1323483051
+12-10 23:56:12.537  1216  2049 D WifiPermissionsUtil: canAccessScanResults: pkgName = android, uid = 1000
+12-10 23:56:12.540   618   628 D EnterpriseController: netId is 0
+12-10 23:56:12.540   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:12.540   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 0
+12-10 23:56:12.910 28263 28263 E USB     : [CSSVC	][Connsvc_USB_CheckSupportIoctl:1687	] Open /dev/android_ssusbcon failed Permission denied
+12-10 23:56:12.910 28263 28263 W USB     : [CSSVC	][Connsvc_USB_GetInfo:1293	] Usb Device Speed is 0
+12-10 23:56:12.910 28263 28263 E USB     : [CSSVC	][Connsvc_USB_GetValueFromGadgetAttribute:1352	] read attribute /f_conn_gadget/in_max_packet_size failed
+12-10 23:56:12.910 28263 28263 E USB     : [CSSVC	][Connsvc_USB_GetMaxPacketSize:1379	] Connsvc_USB_GetValueFromGadgetAttribute(in_max_packet_size) failed -12
+12-10 23:56:12.910 28263 28263 W USB     : [CSSVC	][Connsvc_USB_GetInfo:1297	] Usb Device MaxPacketSize is 0
+12-10 23:56:12.910 28263 28263 E USB     : [CSSVC	][Connsvc_USB_GetValueFromGadgetAttribute:1352	] read attribute /f_conn_gadget/out_max_packet_size failed
+12-10 23:56:12.910 28263 28263 E USB     : [CSSVC	][Connsvc_USB_GetMaxPacketSize:1386	] Connsvc_USB_GetValueFromGadgetAttribute(out_max_packet) failed -12
+12-10 23:56:12.910 28263 28263 W USB     : [CSSVC	][Connsvc_USB_GetInfo:1301	] Usb Device MaxPacketSize is 0
+12-10 23:56:12.911 28263 28263 E USB     : [CSSVC	][Connsvc_USB_GetValueFromGadgetAttribute:1352	] read attribute /iSerial failed
+12-10 23:56:12.911 28263 28263 E USB     : [CSSVC	][Connsvc_USB_iSerialNumber:3027	] Connsvc_USB_GetValueFromGadgetAttribute(iSerial) failed -12
+12-10 23:56:12.911 28263 28263 W USB     : [CSSVC	][Connsvc_USB_GetInfo:1305	] Usb Device iSerialNumber is      
+12-10 23:56:12.911 28263 28263 E USB     : [CSSVC	][Connsvc_USB_HandleOpen:2584	] open /dev/android_ssusbcon failed (errno 13 : Permission denied)
+12-10 23:56:12.911 28263 28263 E USB     : [CSSVC	][Connsvc_USB_DeviceCreate:1445	] Connsvc_USB_HandleOpen fail.
+12-10 23:56:12.911 28263 28263 E USB     : [CSSVC	][Connsvc_USB_DeviceCreate:1504	] -- Status -1
+12-10 23:56:12.911 28263 28263 E USB     : [CSSVC	][Connsvc_USB_EnumDevice:217	] Connsvc_USB_DeviceCreate fail, deviceName : /dev/android_ssusbcon
+12-10 23:56:12.911 28263 28263 E General : [CSSVC	][Connsvc_USB_Init:55	]  -- Status : 0xfffffff4
+12-10 23:56:12.911 28263 28263 E General : [CSSVC	][Connsvc_Startup:87	] Connsvc_USB_Init fail. status : -12
+12-10 23:56:12.911 28263 28263 E General : [CSSVC	][main:121	] Connsvc_Startup fail. Status : -12
+12-10 23:56:12.926 28264 28264 I SecureStorage: [INFO]: SPID(0x00000000)Secure Storage Daemon version 1.9.25, release, qsee.
+12-10 23:56:12.927 28264 28264 I SecureStorage: [INFO]: SPID(0x00000000)Secure Storage Daemon is preparing to run
+12-10 23:56:12.927 28264 28264 I SecureStorage: [INFO]: SPID(0x00000000)Secure Storage Daemon successfully binded a socket
+12-10 23:56:12.927 28264 28264 I SecureStorage: [INFO]: SPID(0x00000000)Secure Storage Daemon successfully chmod a socket
+12-10 23:56:12.927 28264 28264 D QSEECOMAPI: QSEECom_get_handle sb_length = 0x19a080
+12-10 23:56:12.929 28264 28264 D QSEECOMAPI: App is not loaded in QSEE
+12-10 23:56:12.930 28264 28264 D QSEECOMAPI: app_arch = 2, total_files = 9
+12-10 23:56:13.033 28264 28264 D QSEECOMAPI: Loaded image: APP id = 44171270
+12-10 23:56:13.036 28264 28264 I SecureStorage: [INFO]: SPID(0x00000000)Secure Storage Daemon successfully connected to TA or driver
+12-10 23:56:13.036 28264 28264 I SecureStorage: [INFO]: SPID(0x00000000)Secure Storage Daemon successfully read the config file
+12-10 23:56:13.036 28264 28264 I SecureStorage: [INFO]: SPID(0x00000000)Secure Storage Daemon is ready to send config to TA/driver
+12-10 23:56:13.078 28264 28264 I SecureStorage: [INFO]: SPID(0x00000000)Secure Storage Daemon sent config to TA/driver
+12-10 23:56:13.078 28264 28264 E SecureStorage: [ERROR]:SPID(0x00000000)
+12-10 23:56:13.078 28264 28264 E SecureStorage: [ERROR]:SPID(0x00000000)
+12-10 23:56:13.078 28264 28264 E SecureStorage: [ERROR]:SPID(0x00000000)===============================================================================
+12-10 23:56:13.078 28264 28264 E SecureStorage: [ERROR]:SPID(0x00000000)The kernel binary has been changed.
+12-10 23:56:13.078 28264 28264 E SecureStorage: [ERROR]:SPID(0x00000000)The platform/kernel binaries should be synchronized for running Secure Storage.
+12-10 23:56:13.078 28264 28264 E SecureStorage: [ERROR]:SPID(0x00000000)Please use the same version of platform/kernel binaries.
+12-10 23:56:13.078 28264 28264 E SecureStorage: [ERROR]:SPID(0x00000000)===============================================================================
+12-10 23:56:13.078 28264 28264 E SecureStorage: [ERROR]:SPID(0x00000000)
+12-10 23:56:13.078 28264 28264 E SecureStorage: [ERROR]:SPID(0x00000000)
+12-10 23:56:13.078 28264 28264 D QSEECOMAPI: QSEECom_dealloc_memory 
+12-10 23:56:13.078 28264 28264 D QSEECOMAPI: QSEECom_shutdown_app, app_id = 44171270
+12-10 23:56:13.082 28264 28264 I SecureStorage: [INFO]: SPID(0x00000000)Secure Storage Daemon stopped
+12-10 23:56:13.086  1216  2050 I WifiVendorHal: getWifiLinkLayerStats(l.2973) before calling iface.getLinkLayerStats
+12-10 23:56:13.094  1216  2050 I WifiVendorHal: getWifiLinkLayerStats(l.2973) after calling iface.getLinkLayerStats
+12-10 23:56:13.103  1216  2050 I WifiStateMachine: checkScoreBasedQuality -  mPreviousScore[0]:99 mPreviousScore[1]:97 mPreviousScore[2]:94 s2Score:91mPrevoiusScoreAverage:96
+12-10 23:56:13.419  3130  3277 D SDHMS:s : SIOP:: AP:260(432,95) BAT:304(304,0) CHG:375(375,0) USB:301(301,0) PA:328(346,0) LRP:0(0,-999) ATC:0(0,-999) BLK:0(0,0) 
+12-10 23:56:13.539  1216  2049 D WifiPermissionsUtil: canAccessScanResults: pkgName = android, uid = 1000
+12-10 23:56:13.539  1216  2049 I WifiTrafficPoller: CpuCstateDisable Acquired.
+12-10 23:56:13.604 27862 27862 I AndroidFlutterBridgeImpl: Message buffer: ptr=0x7c4833ee00, size=1301
+12-10 23:56:13.604 27862 27862 D SupercellId: handleMessage: sign
+12-10 23:56:13.605   618   628 D EnterpriseController: netId is 0
+12-10 23:56:13.605   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:13.605   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 2
+12-10 23:56:13.643  1216  1238 V WindowManager: Relayout Window{50e8444 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}: viewVisibility=0 req=1665x810 {(0,0)(fillxfill) sim={state=unchanged adjust=nothing} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x1030001 preferredDisplayMode=1
+12-10 23:56:13.643  1216  1238 V WindowManager:   fl=LAYOUT_IN_SCREEN FULLSCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED TRANSLUCENT_NAVIGATION
+12-10 23:56:13.643  1216  1238 V WindowManager:   pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND  remains{ 0x1000000 }
+12-10 23:56:13.643  1216  1238 V WindowManager:   vsysui=HIDE_NAVIGATION FULLSCREEN LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN IMMERSIVE_STICKY LIGHT_NAVIGATION_BAR naviIconColor=0}
+12-10 23:56:13.647  1216  1238 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:13.651  1216  1238 D PowerManagerService: [api] release WakeLock SCREEN_BRIGHT_WAKE_LOCK        'WindowManager' ON_AFTER_RELEASE ACQ=-3s437ms (uid=1000 pid=1216 ws=WorkSource{10213}) (0x0)
+12-10 23:56:13.651  1216  1238 D EdgeLightingManager: hideForWakeLock packageName=android
+12-10 23:56:13.651  1216  1238 D EdgeLightingManager: isCallingUserSupported : callingUserId=0, mUserId=0, isDualAppId=false
+12-10 23:56:13.651  1216  1238 D EdgeLightingClientManager: isAvailableEdgeLighting: condition=2 mCondition=0 mIsConnected=false0
+12-10 23:56:13.651  1216  1238 D EdgeLightingManager: hideForWakeLockInternal : return false by isAvailableEdgeLighting.
+12-10 23:56:13.651  1216  1238 D PowerManagerService: [api] applyWakeLockFlagsOnReleaseLocked : userActivityNoUpdateLocked is called : SCREEN_BRIGHT_WAKE_LOCK        'WindowManager' ON_AFTER_RELEASE (uid=1000 pid=1216 ws=WorkSource{10213})
+12-10 23:56:13.659 27862 27862 D ViewRootImpl@cd9afa8[GameAppTencent]: Relayout returned: old=[0,0][1665,810] new=[0,0][1665,810] result=0x1 surface={valid=true 534319456256} changed=false
+12-10 23:56:13.823   942  1071 E storaged: getDiskStats failed with result NOT_SUPPORTED and size 0
+12-10 23:56:13.969  1216  1238 D CustomFrequencyManagerService: releaseDVFSLockLocked : Getting Lock type frm List : DVFS_MIN_LIMIT  frequency : 2361600  uid : 1000  pid : 1216  tag : com.samsung.android.game.gos@1
+12-10 23:56:14.036 27862 27862 I AndroidFlutterBridgeImpl: Message buffer: ptr=0x7c40d14720, size=38
+12-10 23:56:14.036 27862 27862 D SupercellId: handleMessage: acquireGuestAccountResult
+12-10 23:56:14.095   618   628 D EnterpriseController: netId is 0
+12-10 23:56:14.095   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:14.095   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 2
+12-10 23:56:14.504 11995 12165 I SocketReaderNewtrue: SocketReader(926) continue
+12-10 23:56:14.506 11995 12165 I MSF.C.CodecWarpper: nativeClearReceData
+12-10 23:56:14.510 11995 12165 E MSF.C.NetConnTag.true: closeSocket for reason:readError with socket null, socketEngineId:0
+12-10 23:56:14.511 27862 27978 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:14.511 27862 27978 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:14.511 11995 12165 E SocketReaderNewtrue: socketEngine: 0socket hashCode: 0SocketReader(926) errorjava.net.SocketException: Socket is closed
+12-10 23:56:14.511 11995 12165 I MSF.C.CodecWarpper: nativeClearReceData
+12-10 23:56:14.511 11995 12165 I SocketReaderNewtrue: SocketReader(926) wait
+12-10 23:56:14.545  1216  2049 D WifiPermissionsUtil: canAccessScanResults: pkgName = android, uid = 1000
+12-10 23:56:14.545  1216  2049 I WifiTrafficPoller: CpuCstateDisable Released.
+12-10 23:56:14.758  1216  1989 W InputDispatcher: channel '3ccd5c8 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)' ~ Consumer closed input channel or an error occurred.  events=0x9, fd=506
+12-10 23:56:14.758  1216  1989 E InputDispatcher: channel '3ccd5c8 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-10 23:56:14.820  1216  1989 W InputDispatcher: channel '50e8444 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)' ~ Consumer closed input channel or an error occurred.  events=0x9, fd=325
+12-10 23:56:14.820  1216  1989 E InputDispatcher: channel '50e8444 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-10 23:56:14.824   729   729 I SurfaceFlinger: id=793 Removed SurfaceView - com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent@5203266@0[27862]#0 (1/55)
+12-10 23:56:14.824   729   729 I SurfaceFlinger: id=794 Removed Background for -SurfaceView - com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent@5203266@0[27862]#0 (0/54)
+12-10 23:56:14.825  1216  7211 I WindowManager: WIN DEATH: Window{3ccd5c8 u0 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}
+12-10 23:56:14.825  1216  7211 W InputDispatcher: Attempted to unregister already unregistered input channel '3ccd5c8 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)'
+12-10 23:56:14.828   619   619 I Zygote  : Process 27862 exited due to signal (7)
+12-10 23:56:14.830  1216 15235 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=188, [ Transports: CELLULAR|WIFI|ETHERNET|VPN|WIFI_AWARE|LOWPAN Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN Unwanted:  Uid: 10213] ], android.os.BinderProxy@e054ed4)
+12-10 23:56:14.830  1216  1239 I ActivityManager: Process com.tencent.tmgp.supercell.clashofclans (pid 27862) has died: fore TOP (664,1168)
+12-10 23:56:14.830  1216  7211 V WindowManager: Remove Window{3ccd5c8 u0 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}: mSurfaceController=null mAnimatingExit=false mRemoveOnExit=false mHasSurface=false surfaceShowing=false isAnimationSet=false app-animation=false mWillReplaceWindow=false inPendingTransaction=false mDisplayFrozen=false callers=com.android.server.wm.WindowState.access$300:281 com.android.server.wm.WindowState$DeathRecipient.binderDied:3364 android.os.BinderProxy.sendDeathNotice:1211 <bottom of call stack> <bottom of call stack> <bottom of call stack> 
+12-10 23:56:14.832  1216 13791 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=185, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED Unwanted:  Uid: 10213] ], android.os.BinderProxy@3205c27)
+12-10 23:56:14.832  1216  7209 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=187, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ], android.os.BinderProxy@23f587d)
+12-10 23:56:14.832  1216  2078 D ConnectivityService: releasing NetworkRequest [ LISTEN id=188, [ Transports: CELLULAR|WIFI|ETHERNET|VPN|WIFI_AWARE|LOWPAN Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN Unwanted:  Uid: 10213] ] (release request)
+12-10 23:56:14.832  1216  2078 D ConnectivityService: releasing NetworkRequest [ LISTEN id=185, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED Unwanted:  Uid: 10213] ] (release request)
+12-10 23:56:14.833  1216  1328 W libprocessgroup: kill(-27862, 9) failed: No such process
+12-10 23:56:14.833  1216  1328 I libprocessgroup: Successfully killed process cgroup uid 10213 pid 27862 in 5ms
+12-10 23:56:14.833  1216  2078 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=187, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ] (release request)
+12-10 23:56:14.833  1216  2078 D ConnectivityService:  Removing from current network NetworkAgentInfo [WIFI () - 602], leaving 28 requests.
+12-10 23:56:14.833  1216  1238 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=186, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ], android.os.BinderProxy@f9cf372)
+12-10 23:56:14.835   729   729 I Layer   : id=793 onRemoved SurfaceView - com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent@5203266@0[27862]#0 
+12-10 23:56:14.836   729   729 I Layer   : id=794 onRemoved Background for -SurfaceView - com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent@5203266@0[27862]#0 
+12-10 23:56:14.836  1216  3618 D InputTransport: Input channel destroyed: fd=326
+12-10 23:56:14.838  3730  3730 D InputTransport: Input channel destroyed: fd=71
+12-10 23:56:14.839  1216  1239 W ActivityManager: Force removing ActivityRecord{5bfdb7f u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent t748}: app died, no saved state
+12-10 23:56:14.839  1216  2039 D NetSpeedMonitor: fg switch to bg, app uid = 10213 package name = com.tencent.tmgp.supercell.clashofclans
+12-10 23:56:14.839  1216  2039 I NetSpeedMonitor: bg app uid = 10213 packagename com.tencent.tmgp.supercell.clashofclans
+12-10 23:56:14.841   729   729 E HWComposer: presentAndGetReleaseFences: present failed for display 0: NotValidated (7)
+12-10 23:56:14.841   729   729 D SurfaceFlinger: postFramebuffer : visible layers are empty!!
+12-10 23:56:14.841  2421  2451 D ForegroundUtils: could not check pending caller
+12-10 23:56:14.843  1216  7211 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:14.844   729  2003 I SurfaceFlinger: id=799 Removed 3ccd5c8 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent#0 (1/53)
+12-10 23:56:14.845  7686  7686 D GOS:IpmCore: setEnableToTGPA false
+12-10 23:56:14.845  1216  2078 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=186, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ] (release request)
+12-10 23:56:14.845  7686  7686 D GOS:ExternalSdkCore: restoreDefault()
+12-10 23:56:14.845  1216  2078 D ConnectivityService:  Removing from current network NetworkAgentInfo [WIFI () - 602], leaving 27 requests.
+12-10 23:56:14.846  1216  7211 D InputTransport: Input channel destroyed: fd=506
+12-10 23:56:14.847   729   729 I Layer   : id=799 onRemoved 3ccd5c8 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent#0 
+12-10 23:56:14.848  1216  2586 I WindowManager: WIN DEATH: Window{50e8444 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}
+12-10 23:56:14.848  1216  2586 W InputDispatcher: Attempted to unregister already unregistered input channel '50e8444 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)'
+12-10 23:56:14.848  1216  2586 V WindowManager: Remove Window{50e8444 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}: mSurfaceController=Surface(name=com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent[27862])/@0xd693e62 mAnimatingExit=false mRemoveOnExit=false mHasSurface=true surfaceShowing=true isAnimationSet=false app-animation=false mWillReplaceWindow=false inPendingTransaction=false mDisplayFrozen=false callers=com.android.server.wm.WindowState.access$300:281 com.android.server.wm.WindowState$DeathRecipient.binderDied:3364 android.os.BinderProxy.sendDeathNotice:1211 <bottom of call stack> <bottom of call stack> <bottom of call stack> 
+12-10 23:56:14.849  1216  2586 I WindowManager: Destroying surface Surface(name=com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent[27862])/@0xd693e62 called by com.android.server.wm.WindowStateAnimator.destroySurface:1880 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:838 com.android.server.wm.WindowState.removeImmediately:2730 com.android.server.wm.WindowState.removeIfPossible:2880 com.android.server.wm.WindowState.access$300:281 com.android.server.wm.WindowState$DeathRecipient.binderDied:3364 android.os.BinderProxy.sendDeathNotice:1211 <bottom of call stack> 
+12-10 23:56:14.850   729  2003 I SurfaceFlinger: id=792 Removed com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent[27862]#0 (0/52)
+12-10 23:56:14.850   729   729 E HWComposer: presentAndGetReleaseFences: present failed for display 0: NotValidated (7)
+12-10 23:56:14.850   729   729 D SurfaceFlinger: postFramebuffer : visible layers are empty!!
+12-10 23:56:14.853  1216  2586 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:14.854   729  2003 I SurfaceFlinger: id=791 Removed 50e8444 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent#0 (0/51)
+12-10 23:56:14.855  1216  2586 D InputDispatcher: Focus left window (27862): 50e8444 0
+12-10 23:56:14.855  1216  2586 D InputTransport: Input channel destroyed: fd=325
+12-10 23:56:14.857  1216  2586 V WindowManager: Changing focus from Window{50e8444 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent} to null Callers=com.android.server.wm.WindowState.removeIfPossible:2886 com.android.server.wm.WindowState.access$300:281 com.android.server.wm.WindowState$DeathRecipient.binderDied:3364 android.os.BinderProxy.sendDeathNotice:1211 
+12-10 23:56:14.859  1216  1364 D InputManager-JNI: setVirtualDisplayViewports: return because there is no change
+12-10 23:56:14.860  1216  1216 D Telecom:SamsungPrebindingServiceImpl: onTopActivityChanged : ComponentInfo{com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}
+12-10 23:56:14.861  1216  1239 I WindowManager: Cancelling animation restarting=false, leash=null, surface=Surface(name=AppWindowToken{df58395 token=Token{acb574c ActivityRecord{5bfdb7f u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent t748}}})/@0x86a14e, parent=Surface(name=Task=748)/@0x7d28440
+12-10 23:56:14.861  1216  1239 D InputDispatcher: Focused application released
+12-10 23:56:14.864  1216  1239 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:14.865   729   785 I SurfaceFlinger: id=782 Removed Task=748#0 (1/50)
+12-10 23:56:14.865   729   785 W SurfaceFlinger: Attempting to destroy on removed layer: AppWindowToken{df58395 token=Token{acb574c ActivityRecord{5bfdb7f u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent t748}}}#0
+12-10 23:56:14.869   729   729 I Layer   : id=782 onRemoved Task=748#0 
+12-10 23:56:14.869   729   729 I Layer   : id=783 onRemoved AppWindowToken{df58395 token=Token{acb574c ActivityRecord{5bfdb7f u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent t748}}}#0 
+12-10 23:56:14.869   729   729 I Layer   : id=791 onRemoved 50e8444 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent#0 
+12-10 23:56:14.869   729   729 I Layer   : id=792 onRemoved com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent[27862]#0 
+12-10 23:56:14.872   729   729 E HWComposer: presentAndGetReleaseFences: present failed for display 0: NotValidated (7)
+12-10 23:56:14.873   729   729 D SurfaceFlinger: postFramebuffer : visible layers are empty!!
+12-10 23:56:14.876   729   785 I SurfaceFlinger: id=781 Removed animation background stackId=24#0 (0/48)
+12-10 23:56:14.868  1216  1239 I chatty  : uid=1000(system) Binder:1216_2 identical 1 line
+12-10 23:56:14.874  1216  1239 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:14.878  1216  1741 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:14.879   729   785 I SurfaceFlinger: id=780 Removed Stack=24#0 (4/47)
+12-10 23:56:14.881  1216  1239 D CustomFrequencyManagerService: acquireDVFSLockLocked : type : DVFS_MIN_LIMIT  frequency : 2361600  uid : 1000  pid : 1216  pkgName : AMS_APP_HOME@CPU_MIN@49
+12-10 23:56:14.881  1216  1239 D ActivityManagerPerformance: AMP_acquire() HOME
+12-10 23:56:14.882  1216  1239 V WindowManager: Setting visibility of Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}: true, caller=com.android.server.wm.WindowContainer.sendAppVisibilityToClients:623 com.android.server.wm.AppWindowToken.setClientHidden:460 com.android.server.wm.AppWindowContainerController.setVisibility:440 com.android.server.am.ActivityRecord.setVisibility:1894 com.android.server.am.ActivityStack.resumeTopActivityInnerLocked:3077 
+12-10 23:56:14.883  1216  1239 D InputDispatcher: Focused application set to: 79d84fc
+12-10 23:56:14.885   729   729 I Layer   : id=780 onRemoved Stack=24#0 
+12-10 23:56:14.885   729   729 I Layer   : id=781 onRemoved animation background stackId=24#0 
+12-10 23:56:14.886  3333  3333 I Launcher: onWindowVisibilityChanged : false
+12-10 23:56:14.887  1216  1239 V WindowOrientationListener: getProposedRotation :-1
+12-10 23:56:14.887  1216  1239 V WindowManager: rotationForOrientationLw(orient=5, last=1); user=0  sensorRotation=-1 mLidState=-1 mDockMode=0 mHdmiPlugged=false
+12-10 23:56:14.887  1216  1239 D SamsungPhoneWindowManager: setRotationLw: rotation=0
+12-10 23:56:14.887  1216  1239 D SamsungPhoneWindowManager: sRotationBooster.acquire()
+12-10 23:56:14.888  1216  1239 D CustomFrequencyManagerService: acquireDVFSLockLocked : type : DVFS_MIN_LIMIT  frequency : 2361600  uid : 1000  pid : 1216  pkgName : PWM_ROTATION@CPU_MIN@62
+12-10 23:56:14.888   729   729 E HWComposer: presentAndGetReleaseFences: present failed for display 0: NotValidated (7)
+12-10 23:56:14.888   729   729 D SurfaceFlinger: postFramebuffer : visible layers are empty!!
+12-10 23:56:14.889  1216 28289 D TspStateManagerInternal: update cmd=set_grip_data,1,40,10,10,0
+12-10 23:56:14.889  1216  1239 D InputDispatcher: setInputDispatchMode: enabled=1, frozen=1
+12-10 23:56:14.890   729   729 I SurfaceFlinger: id=801 createSurf (1080x2220),2 flag=4, ScreenshotSurface#0
+12-10 23:56:14.891   727  1495 V APM_AudioPolicyManager: stopOutput() output 29, stream 3, session 217
+12-10 23:56:14.891   727  1495 V APM_AudioPolicyManager: setLoggingHwData() type(1) device(0x2) time(10) volume(0)
+12-10 23:56:14.891   727  1495 V APM_AudioPolicyManager: setBeaconMute(1) mBeaconMuteRefCount=0 mBeaconPlayingRefCount=0
+12-10 23:56:14.891   727  1495 V APM_AudioPolicyManager: getNewOutputDevice() selected device 0
+12-10 23:56:14.891   727  1495 V APM_AudioPolicyManager: setOutputDevice() device 0000 delayMs 100
+12-10 23:56:14.891   727  1495 V APM_AudioPolicyManager: setOutputDevice() prevDevice 0x0002
+12-10 23:56:14.891   727  1495 V APM_AudioPolicyManager: setOutputDevice() setting same device 0x0000 or null device
+12-10 23:56:14.892   727  1495 V APM_AudioPolicyManager: selectOutputForMusicEffects selected output 13
+12-10 23:56:14.892   727  1495 V APM_AudioPolicyManager: releaseOutput() 29
+12-10 23:56:14.903   729   729 E HWComposer: presentAndGetReleaseFences: present failed for display 0: NotValidated (7)
+12-10 23:56:14.903   729   729 D SurfaceFlinger: postFramebuffer : visible layers are empty!!
+12-10 23:56:14.908  1216  1239 I SamsungPhoneWindowManager: setInitialDefaultDisplaySize: width=1080, height=2220, density=480, initWidth=1440, initHeight=2960, initDensity=640
+12-10 23:56:14.908  1216  1239 D TspStateManagerInternal: updateDefaultValue customSetting=null
+12-10 23:56:14.912  1216  1239 I ActivityManager: Config changes=20000480 {1.0 ?mcc?mnc [zh_CN_#Hans] ldltr sw360dp w360dp h668dp 480dpi nrml long hdr port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=Rect(0, 0 - 1080, 2076) mWindowingMode=fullscreen mActivityType=undefined} s.48 mkbd/h desktop/dshowBtnShape = 0  themeSeq=0 0 0  ?dc}
+12-10 23:56:14.924   729   729 I SurfaceFlinger: Display 0 HWC layers:
+12-10 23:56:14.924   729   729 I SurfaceFlinger:     type    |    handle    | flag |  format   |   source crop (l,t,r,b)    |         frame       | name 
+12-10 23:56:14.924   729   729 I SurfaceFlinger: ------------+--------------+------+-----------+----------------------------+---------------------+------
+12-10 23:56:14.924   729   729 I SurfaceFlinger:      Device | 0x7794222000 | 0000 | RGBA_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | ScreenshotSurface#0
+12-10 23:56:14.924   729   729 I SurfaceFlinger: 
+12-10 23:56:14.930  1216  1239 I ActivityManager: Override config changes=20000480 {1.0 ?mcc?mnc [zh_CN_#Hans] ldltr sw360dp w360dp h668dp 480dpi nrml long hdr port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2076, 1080) mAppBounds=Rect(0, 0 - 1080, 2076) mWindowingMode=fullscreen mActivityType=undefined} s.48 mkbd/h desktop/dshowBtnShape = 0  themeSeq=0 0 0  ?dc} for displayId=0
+12-10 23:56:14.931  1216  1239 I MultiDisplayManager: onConfigurationChangedLocked: display#0, configChanges=0x20000480
+12-10 23:56:14.942  1216  1239 I SamsungPhoneWindowManager: setInitialDefaultDisplaySize: width=1080, height=2220, density=480, initWidth=1440, initHeight=2960, initDensity=640
+12-10 23:56:14.942  1216  1239 D TspStateManagerInternal: updateDefaultValue customSetting=null
+12-10 23:56:14.942  1216  1239 I chatty  : uid=1000(system) Binder:1216_2 identical 1 line
+12-10 23:56:14.946  1216  1239 I SamsungPhoneWindowManager: setInitialDefaultDisplaySize: width=1080, height=2220, density=480, initWidth=1440, initHeight=2960, initDensity=640
+12-10 23:56:14.946  3154  3154 D SecUISvc: onConfigurationChanged, old dpi=480, new dpi=480
+12-10 23:56:14.950  2210  2622 D PipManager: [Pip] onMovementBoundsChanged
+12-10 23:56:14.953  3307  3307 D MediaProjectionService: onConfigurationChanged: width: 1080 height: 2220
+12-10 23:56:14.942  1216  1239 I chatty  : uid=1000(system) Binder:1216_2 identical 1 line
+12-10 23:56:14.946  1216  1239 D TspStateManagerInternal: updateDefaultValue customSetting=null
+12-10 23:56:14.955  1216  2586 V WindowManager: Relayout Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}: viewVisibility=4 req=1080x2220 {(0,0)(fillxfill) sim={adjust=nothing} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSPARENT wanim=0x10302ec
+12-10 23:56:14.955  1216  2586 V WindowManager:   fl=LAYOUT_IN_SCREEN FULLSCREEN FORCE_NOT_FULLSCREEN LAYOUT_INSET_DECOR SHOW_WALLPAPER SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+12-10 23:56:14.955  1216  2586 V WindowManager:   pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND
+12-10 23:56:14.955  1216  2586 V WindowManager:   vsysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN naviIconColor=0}
+12-10 23:56:14.957  1216  2586 V WindowManager: Resize reasons for w=Window{7239289 u0 NavigationBar}:  contentInsetsChanged=false [0,0][0,0] visibleInsetsChanged=false [0,0][0,0] stableInsetsChanged=false [0,0][0,0] outsetsChanged=false [0,0][0,0] surfaceResized=false configChanged=true dragResizingChanged=false reportOrientationChanged=true displayCutoutChanged=false nextForceRelayoutToClient=false
+12-10 23:56:14.957  1216  2586 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:14.957  1216  2586 I WindowManager: Cancelling animation restarting=false, leash=null, surface=Surface(name=5c64c7 StatusBar)/@0x7de3cd0, parent=Surface(name=WindowToken{73d1606 android.os.BinderProxy@91ed8e1})/@0x90774c9
+12-10 23:56:14.957  1216  2586 V WindowManager: performShowLocked: mDrawState=HAS_DRAWN in Window{5c64c7 u0 StatusBar}
+12-10 23:56:14.957  1216  2586 V WindowManager: Resize reasons for w=Window{5c64c7 u0 StatusBar}:  contentInsetsChanged=true [0,0][0,0] visibleInsetsChanged=true [0,0][0,0] stableInsetsChanged=true [0,0][0,0] outsetsChanged=false [0,0][0,0] surfaceResized=false configChanged=true dragResizingChanged=false reportOrientationChanged=true displayCutoutChanged=false nextForceRelayoutToClient=false
+12-10 23:56:14.958  3307  3307 W Defaults: /storage/emulated/0/Android/data/net.christianbeier.droidvnc_ng/files/defaults.json (No such file or directory)
+12-10 23:56:14.962  3307  3307 W Defaults: /storage/emulated/0/Android/data/net.christianbeier.droidvnc_ng/files/defaults.json (No such file or directory)
+12-10 23:56:14.966 11995 11995 D LocaleManager: BaseApplicationImpl onConfigurationChanged called, localeInfo1:
+12-10 23:56:14.966 11995 11995 D LocaleManager: newConfig#Locale:zh_CN_#Hans
+12-10 23:56:14.966 11995 11995 D LocaleManager: sApplication#Locale pre:zh_CN_#Hans
+12-10 23:56:14.966 11995 11995 D LocaleManager: sMobileQQ#Locale pre:zh_CN_#Hans
+12-10 23:56:14.967 11995 11995 D FontSettingHelper: [isSystemFontScaleChanged] currentFontScale: 1.0, previousFontScale: 1.0
+12-10 23:56:14.967 11995 11995 D FontSettingHelper: [checkConfigurationChangeAndUpdate] system font size not changed
+12-10 23:56:14.967 11995 11995 D BaseApplicationImpl: BaseApplicationImpl onConfigurationChanged: newConfig fontScale=: 1.0
+12-10 23:56:14.968 11995 11995 I GlobalDisplayMetricsManager: getBaseWidth is 400
+12-10 23:56:14.969 11995 11995 I GlobalDisplayMetricsManager: getBaseWidth is 400
+12-10 23:56:14.973  2210  2210 D Navbar.ImmersiveControllerAdapter: onButtonStatusChanged - true,true,true
+12-10 23:56:14.973  2210  2210 I Navbar.ImmersiveController: handleEvent - IMMERSIVE, FLOATING_BUTTON_VISIBILITY_CHANGED
+12-10 23:56:14.973  2210  2210 D Navbar.SecNavigationBarView: updateNavButtonIcons showImeButton : false mShowRestartButton : false
+12-10 23:56:14.973  3333  3333 D ViewRootImpl@f4a1d38[LauncherActivity]: Relayout returned: old=[0,0][1080,2220] new=[0,0][1080,2220] result=0x1 surface={valid=false 0} changed=false
+12-10 23:56:14.973  2210  2210 D Navbar.ImmersiveControllerAdapter: onOrientationChanged - 0
+12-10 23:56:14.973  2210  2210 I Navbar.ImmersiveController: handleEvent - IMMERSIVE, ORIENTATION_CHANGED
+12-10 23:56:14.973  1216  1239 D GamePkgDataHelper: getSosPolicy(). com.sec.android.app.launcher
+12-10 23:56:14.974  2210  2210 D Navbar.NavBarGestureDetector: setKeyInjectionInfos
+12-10 23:56:14.974  1216  1239 D GameManagerService: noteResumeComponent(), resumeComponent: com.sec.android.app.launcher
+12-10 23:56:14.974  1216  2184 D GameManagerService: handleForegroundChange(). pkgName: com.sec.android.app.launcher, clsName: com.android.launcher3.infra.activity.Launcher,FgActivityName:com.sec.android.app.launcher/com.android.launcher3.infra.activity.Launcher,userID:0
+12-10 23:56:14.974  1216  2184 D GameManagerService:   handleForegroundChange(). set mFgApp: com.sec.android.app.launcher
+12-10 23:56:14.974  1216  1239 D MARsPolicyManager: onPackageResumedFG pkgName = com.sec.android.app.launcher, userId = 0
+12-10 23:56:14.974  1216  1239 V MARsPolicyManager: Current Home Package com.sec.android.app.launcher Resumed
+12-10 23:56:14.975  1216  2184 D GameManagerService: notifyResumePause(). pkg: com.tencent.tmgp.supercell.clashofclans, type: 1, isMinimized: false, isTunableApp: false
+12-10 23:56:14.975  1216  2184 I AudioService: onGamePause
+12-10 23:56:14.975 11995 11995 D LocaleManager: BaseApplicationImpl onConfigurationChanged called, localeInfo2:
+12-10 23:56:14.975 11995 11995 D LocaleManager: sApplication#Locale end:zh_CN_#Hans
+12-10 23:56:14.975 11995 11995 D LocaleManager: sMobileQQ#Locale end:zh_CN_#Hans
+12-10 23:56:14.975 11995 11995 I GlobalDisplayMetricsManager: [checkChangeOfSysDensity]: codeStart not finish, return
+12-10 23:56:14.976  3730  3730 I SKBD    : SamsungKeypad onConfigurationChanged1
+12-10 23:56:14.978  1216  1238 D GamePkgDataHelper: getGamePkgDataIncServer(). com.sec.android.app.launcher
+12-10 23:56:14.978  1216  1326 W Looper  : Slow dispatch took 139ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=32
+12-10 23:56:14.978 23433 23454 I SAMSUNGPAY.C.Enabler.Hint_ProcessStatusChange: invoke foreground activities changed - onProcessDied pid:27862 uid : 10213
+12-10 23:56:14.979  7686  7686 D GOS:IpmCore: setProfile to 2
+12-10 23:56:14.980  7686  7686 D GOS:IpmCore: LoadingBoost - Adjusting CPU GAP
+12-10 23:56:14.980  7686  7686 D GOS:IpmCore: setCpuGap
+12-10 23:56:14.980  7686  7686 D GOS:IpmCore: SPA IPM SpaControl - Setting Type:0
+12-10 23:56:14.980  7686  7686 D GOS:IpmCore: setProfile to 2
+12-10 23:56:14.981  1216 15235 D GameManagerService: identifyGamePackage. null, mCurrentUserId: 0, callerUserId: 0
+12-10 23:56:14.981  1216  1216 D CS_HdrController: updateMultiWindowState : 0
+12-10 23:56:14.981  1216  1216 D GameManagerService: MultiWindowEventListener.onFocusStackChanged(), state=0, top=ComponentInfo{com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}
+12-10 23:56:14.982  3730  3730 I SKBD    : bja Update SetupWizard State : complete
+12-10 23:56:14.982  3730  3730 I SKBD    : aoq theme : current Theme index :  285212672
+12-10 23:56:14.982  3730  3730 I SKBD    : aoq update KeyboardTheme themeIndex : 0x 11000000  theme :  浅色
+12-10 23:56:14.984  3730  3730 I SKBD    : cpt isFloating : false, isTabletMode : false, isDexMode : false
+12-10 23:56:14.984  3730  3730 I SKBD    : cpt Phone normal size data is created.
+12-10 23:56:14.985  3730  3730 I SKBD    : bkn DisplayId is  0
+12-10 23:56:14.985  3730  3730 I SKBD    : bkn getDisplaySize width is  1080
+12-10 23:56:14.985  3730  3730 I SKBD    : bkn getDisplaySize height is  2076
+12-10 23:56:14.985  3730  3730 I SKBD    : bkn isOrientationLandscape()  false
+12-10 23:56:14.985  3730  3730 I SKBD    : cpt getVirtualWidth: modifying virtualWidth as it is greater than deviceWidth
+12-10 23:56:14.986   729   729 D DisplayDevice: [MultiResolution] Input Value : o = 0, v = (1080x2220), f = (1440x2960), pre-mScaledDisplay = (1080x2220), mDisplay = (1440x2960)
+12-10 23:56:14.986   729   729 D DisplayDevice: [MultiResolution] Input Value : o = 0, v = (1080x2220), f = (175x360), pre-mScaledDisplay = (740x360), mDisplay = (740x360)
+12-10 23:56:14.989  3333  3333 D ViewRootImpl@f4a1d38[LauncherActivity]: setWindowStopped(false) old=true
+12-10 23:56:14.989  3333  3333 D TrayManager: TrayManagerImp:resetMoving() mMoved: false
+12-10 23:56:14.989  3333  3333 D TrayManager: TrayManagerImp:setTrayTranslationY() current: Overground dest: Underground
+12-10 23:56:14.989  3307  3331 E BufferQueueProducer: [ImageReader-740x360f1m2-3307-43] dequeueBuffer: BufferQueue has been abandoned
+12-10 23:56:14.989   729   729 I Adreno  : DequeueBuffer: dequeueBuffer failed
+12-10 23:56:14.989  3333  3333 D TrayManager: send changed offset. sender: Overground current: Overground dest: Underground
+12-10 23:56:14.990  3333  3333 D HomeContainer: setAlpha : 1.0 visibility : 0
+12-10 23:56:14.990   729   729 E SurfaceFlinger: eglSwapBuffers(0x1, 0x7791a1d880) failed with 0x0000300d
+12-10 23:56:14.992  3730  3730 D InputMethodService: checkDisplayOfStartInputAndUpdateKeyboard display Id 0last 0
+12-10 23:56:14.992  3730  3730 I SKBD    : bcc getDefaultInputRange : UNKNOWN
+12-10 23:56:14.992  3730  3730 I SKBD    : bcc [EditorInputType]setPrivateImeOptionsToTable privateImeOptions ( null )
+12-10 23:56:14.993  1216  1362 D TetheringConfiguration: NAP is enabled by CSCfeature
+12-10 23:56:14.994  2210  2548 D vol.VolumeDialogControl: onReceive ACTION_CONFIGURATION_CHANGED
+12-10 23:56:14.994   727 12794 V APM_AudioPolicyManager: AudioPolicyManager:setRecordSilenced(uid:10213, silenced:1)
+12-10 23:56:14.994  2421  2421 I DecorView: createDecorCaptionView >> DecorView@5b9c882[], isFloating: false, isApplication: true, hasWindowDecorCaption: false, hasWindowControllerCallback: false
+12-10 23:56:14.995  3730  3730 I SKBD_Performance: [IIManager] [PF_OP][onStartInput] 3483177
+12-10 23:56:14.996  1216  1216 D MdnieScenarioControlService: MultiWindowState : false
+12-10 23:56:14.996  1216  1216 W Looper  : Slow dispatch took 130ms main h=com.android.server.am.MultiWindowManagerService$H c=null m=201
+12-10 23:56:14.996  1216  1216 W Looper  : Slow system_server main looper dispatch took 130ms  h=com.android.server.am.MultiWindowManagerService$H c=null m=201
+12-10 23:56:14.997  1216  1216 I Telecom:SamsungTelecomServiceProvider: onConfigurationChanged : {1.0 ?mcc?mnc [zh_CN_#Hans] ldltr sw360dp w360dp h668dp 480dpi nrml long hdr port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=Rect(0, 0 - 1080, 2076) mWindowingMode=fullscreen mActivityType=undefined} as.2 s.48 mkbd/h desktop/dshowBtnShape = 0  themeSeq=0 0 0  ?dc}
+12-10 23:56:14.997  1216  1216 D FreeformController: Fail to invalid task id :  -1
+12-10 23:56:14.997  3333  3333 D ViewRootImpl@f4a1d38[LauncherActivity]: setWindowStopped(false) old=false
+12-10 23:56:14.997  3333  3333 V Launcher: Launcher.onResume()
+12-10 23:56:14.997  3333  3333 D Launcher: !@Boot_DEBUG: Launcher.onResume()
+12-10 23:56:14.997  1216  1216 D FreeformController: Fail to invalid task id :  -1
+12-10 23:56:14.998  1216  2184 D GameManagerService:   notifyResumePause(). after send intent to GameIntentService
+12-10 23:56:14.998  1216  1364 D WindowManager: reportFocusChangedSerialized, focused=false, inTouchMode=true, win=Window{50e8444 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}
+12-10 23:56:14.998  1216  1326 D CodecSolution: isMaxAspectPackageEx: com.sec.android.app.launcher : true(2)
+12-10 23:56:14.998  1216  1364 E WindowManager: RemoteException occurs on reporting focusChanged, w=Window{50e8444 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}
+12-10 23:56:14.998  1216  1364 E WindowManager: android.os.DeadObjectException
+12-10 23:56:14.998  1216  1364 E WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-10 23:56:14.998  1216  1364 E WindowManager: 	at android.os.BinderProxy.transact(Binder.java:1145)
+12-10 23:56:14.998  1216  1364 E WindowManager: 	at android.view.IWindow$Stub$Proxy.windowFocusChanged(IWindow.java:500)
+12-10 23:56:14.998  1216  1364 E WindowManager: 	at com.android.server.wm.WindowState.reportFocusChangedSerialized(WindowState.java:3951)
+12-10 23:56:14.998  1216  1364 E WindowManager: 	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5502)
+12-10 23:56:14.998  1216  1364 E WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-10 23:56:14.998  1216  1364 E WindowManager: 	at android.os.Looper.loop(Looper.java:214)
+12-10 23:56:14.998  1216  1364 E WindowManager: 	at android.os.HandlerThread.run(HandlerThread.java:65)
+12-10 23:56:14.998  1216  1364 E WindowManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:44)
+12-10 23:56:14.998  1216  1364 W ActivityManager: setHasOverlayUi called on unknown pid: 27862
+12-10 23:56:14.999 23433 23454 I SAMSUNGPAY.C.Enabler.Hint_ProcessStatusChange: fg Change, pid : 3333 , isNotify : true , isForeground : true , fg list : [3333]
+12-10 23:56:14.999  3307  3307 D MainService: onStartCommand: handle media projection result
+12-10 23:56:14.999  1216  1216 D WifiP2pService: OnReceive - ACTION_CONFIGURATION_CHANGED
+12-10 23:56:14.999  1216  2039 I NetSpeedMonitor: bg app uid = 10213 packagename com.tencent.tmgp.supercell.clashofclans
+12-10 23:56:15.000  2210  8182 D vol.VolumeDialogControl.VC: setLayoutDirection
+12-10 23:56:15.001  1216  1910 I CAE     : handleMessage(CaPowerManager.java:189) - AP_WAKEUP_Already_Delivered
+12-10 23:56:15.001  1216  1910 I CAE     : handleMessage(CaPowerManager.java:199) - SCREEN_ON_Already_Delivered
+12-10 23:56:15.002  1216  2034 D GamePkgDataHelper: getSosPolicy(). com.sec.android.app.launcher
+12-10 23:56:15.003  2421  2451 D ForegroundUtils: could not check pending caller
+12-10 23:56:15.004  1216  1216 D GameManagerService: onDisplayChanged. displyId: 0, state: 2
+12-10 23:56:15.005  1216  1216 D GameManagerService: dpi: 480, longPixel: 2076, shortPixel: 1080
+12-10 23:56:15.005  1216  1216 I MagnificationGestureHandler: Screen On :: Magnification Gesture started again.
+12-10 23:56:15.005  2421  2421 I NfcP2pEventManager: changeConfiguration() in NfcService
+12-10 23:56:15.007  1216  1238 D ApplicationPolicy: isStatusBarNotificationAllowedAsUser: packageName = net.christianbeier.droidvnc_ng,userId = 0
+12-10 23:56:15.007  1216  1238 D API test: getContainerInfo: value is 
+12-10 23:56:15.007  1216  2034 V WindowManager: Relayout Window{7239289 u0 NavigationBar}: viewVisibility=0 req=144x1080 {(0,0)(fillxfill) sim={adjust=pan} ty=NAVIGATION_BAR fmt=TRANSLUCENT
+12-10 23:56:15.007  1216  2034 V WindowManager:   fl=NOT_FOCUSABLE NOT_TOUCH_MODAL TOUCHABLE_WHEN_WAKING WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED FLAG_SLIPPERY naviIconColor=0}
+12-10 23:56:15.007  7686 28293 D GOS:GameIntentService: onHandleIntent. begin
+12-10 23:56:15.008  7686 28293 D GOS:GameIntentService: onHandleIntent. GameIntentService. type 1
+12-10 23:56:15.008  1216 15235 D GameManagerService: identifyGamePackage. com.sec.android.app.launcher, mCurrentUserId: 0, callerUserId: 0
+12-10 23:56:15.008  1216 15235 D GamePkgDataHelper: getGamePkgData(). com.sec.android.app.launcher
+12-10 23:56:15.008  7686 28293 D GOS:GameAppReactor: onGamePause. : com.tencent.tmgp.supercell.clashofclans
+12-10 23:56:15.008  7686 28293 D GOS:PackageDAO: getPkgData(), begin
+12-10 23:56:15.015  7686 28293 D GOS:PkgData: PkgData(), pkgName: com.tencent.tmgp.supercell.clashofclans
+12-10 23:56:15.015  7686 28293 D GOS:PkgData: setCustomFeatureFlag, pkgName: com.tencent.tmgp.supercell.clashofclans, old featureFlag: 342277969730895875, new featureFlag: 342277969730895875
+12-10 23:56:15.016  7686 28293 D GOS:PkgData: getEnabledFeatureFlagsWithGlobal(), global feature flag : 342277969730895875
+12-10 23:56:15.016  7686 28293 D GOS:PkgData: getEnabledFeatureFlagsWithGlobal(), final, feature flag : 343413765243469827
+12-10 23:56:15.016  7686 28293 D GOS:TemperatureReactor: onPause
+12-10 23:56:15.016  7686  7686 D GOS:DfsFeature: handleMessage
+12-10 23:56:15.016  7686  7686 D GOS:DfsFeature: MSG_DFS_END
+12-10 23:56:15.016  7686  7686 D GOS:DfsCore: restoreDefault()
+12-10 23:56:15.017  1216  8778 D GameManagerService: setTargetFrameRate(), mCurrentUserId: 0, callerUserId: 0
+12-10 23:56:15.017  7686 28293 I GOS:TemperatureReactor: resetControls old level=L0
+12-10 23:56:15.017   729  2003 I SurfaceFlinger: DFS = 60 
+12-10 23:56:15.018  7686 28293 D GOS:ResumeBoostCore: releaseBoost()
+12-10 23:56:15.018  7686 28293 D GOS:ResumeBoostCore: cstateDisable.release()
+12-10 23:56:15.018  7686 28293 D GOS:VolumeControl: onPause(). com.tencent.tmgp.supercell.clashofclans
+12-10 23:56:15.019  7686 28293 D GOS:VolumeControl: enableVolumeLimit invoke semSetVolumeLimitEnabled(), 10213, false
+12-10 23:56:15.019  7686 28293 D AudioManager: setMaxLimitedSpkVolume, uid=10213, state=false
+12-10 23:56:15.021  1216  2034 V WindowManager: Resize reasons for w=Window{7239289 u0 NavigationBar}:  contentInsetsChanged=false [0,0][0,0] visibleInsetsChanged=false [0,0][0,0] stableInsetsChanged=false [0,0][0,0] outsetsChanged=false [0,0][0,0] surfaceResized=true configChanged=false dragResizingChanged=false reportOrientationChanged=false displayCutoutChanged=false nextForceRelayoutToClient=false
+12-10 23:56:15.021   727   727 V APM_AudioPolicyManager: getAudioPolicyConfig: audioParam;volume_for_overheat
+12-10 23:56:15.022   727   727 D AudioFlinger: setAppVolume() uid 10213, volume 1.000000
+12-10 23:56:15.022   667   667 D audio_hw_primary: adev_set_parameters: enter: appvol_uid=10213;appvol_value=1.0
+12-10 23:56:15.023   667   667 V msm8974_platform: platform_set_parameters: enter: appvol_uid=10213;appvol_value=1.0
+12-10 23:56:15.023   667   667 V audio_hw_sec: factory_set_parameters: enter: appvol_uid=10213;appvol_value=1.0
+12-10 23:56:15.024  2210  2210 D ViewRootImpl@3f03c19[NavigationBar]: Relayout returned: old=[2076,0][2220,1080] new=[0,2076][1080,2220] result=0x23 surface={valid=true 534200836096} changed=false
+12-10 23:56:15.024  1216  1364 I SamsungPhoneWindowManager: setInitialDefaultDisplaySize: width=1080, height=2220, density=480, initWidth=1440, initHeight=2960, initDensity=640
+12-10 23:56:15.024  1216  1364 D TspStateManagerInternal: updateDefaultValue customSetting=null
+12-10 23:56:15.024  1216  1364 I chatty  : uid=1000(system) android.display identical 1 line
+12-10 23:56:15.026  1216  1364 I SamsungPhoneWindowManager: setInitialDefaultDisplaySize: width=1080, height=2220, density=480, initWidth=1440, initHeight=2960, initDensity=640
+12-10 23:56:15.028  2210  8182 D PipManager: [Pip] onMovementBoundsChanged
+12-10 23:56:15.030   727   727 V MultiRecordManager: setParameters(): io 0, keyvalue appvol_uid=10213;appvol_value=1.0, calling pid 1216
+12-10 23:56:15.030  7686 28293 D GOS:CmhStopCore: before send intent to CMH. intent:Intent { act=com.samsung.cmh.action.CMH_EXECUTE cmp=com.samsung.cmh/.service.CMHService (has extras) }
+12-10 23:56:15.024  1216  1364 I chatty  : uid=1000(system) android.display identical 1 line
+12-10 23:56:15.026  1216  1364 D TspStateManagerInternal: updateDefaultValue customSetting=null
+12-10 23:56:15.031  1216  3618 W ActivityManager: Unable to start service Intent { act=com.android.launcher3.WINDOW_OVERLAY dat=app://com.sec.android.app.launcher:10089?v=0 pkg=com.google.android.googlequicksearchbox } U=0: not found
+12-10 23:56:15.031  1216  1364 D PointerController: mLocked.displayWidth 1080, mLocked.displayHeight 2220
+12-10 23:56:15.031  1216  1326 D WindowManager: setSystemUiVisibility: vis= 0x970e, fullscreenVis= 0x0, dockedVis= 0x0, win=Window{50e8444 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}
+12-10 23:56:15.031  1216  1238 D ApplicationPolicy: isStatusBarNotificationAllowedAsUser: packageName = net.christianbeier.droidvnc_ng,userId = 0
+12-10 23:56:15.031  1216  1238 D API test: getContainerInfo: value is 
+12-10 23:56:15.031  1216  1364 D InputManager-JNI: setVirtualDisplayViewports: return because there is no change
+12-10 23:56:15.031  3333  3333 D ExternalMethodQueue: Getting and clearing EXTERNAL_METHOD_LIST: null
+12-10 23:56:15.031  1216  1364 I DisplayManagerService: Display device changed: DisplayDeviceInfo{"droidVNC-NG": uniqueId="virtual:net.christianbeier.droidvnc_ng,10217,droidVNC-NG,0", 360 x 740, modeId 48, defaultModeId 48, supportedModes [{id=48, width=360, height=740, fps=60.0}], colorMode 0, supportedColorModes [0], HdrCapabilities null, density 480, 480.0 x 480.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, fixedOrientation -1, type VIRTUAL, state ON, owner net.christianbeier.droidvnc_ng (uid 10217), FLAG_PRIVATE, FLAG_PRESENTATION}
+12-10 23:56:15.033  1216  1990 D InputReader: externalDisplayId 0 W 1080 H 2220
+12-10 23:56:15.033  1216  1990 I InputReader: Reconfiguring input devices.  changes=0x00000004
+12-10 23:56:15.033  1216  1990 I InputReader: Device reconfigured: id=5, name='sec_touchpad', size 1080x2220, orientation 0, mode 4, display id 0
+12-10 23:56:15.033  1216  1990 I InputReader: support feature by TSP : 0x2
+12-10 23:56:15.033  3333  3333 D Launcher.HomeStage: onResume HomeContainer current alpha = 1.0
+12-10 23:56:15.034  1216  1990 I InputReader: Device reconfigured: id=11, name='sec_touchscreen', size 1080x2220, orientation 0, mode 1, display id 0
+12-10 23:56:15.034  3333  3333 D StageManager: onResume. topStage: com.android.launcher3.infra.stage.HomeStage@b419d9e alpha: 1.0 visibility: 0
+12-10 23:56:15.034  1216  1216 D GameManagerService: onDisplayChanged. displyId: 3, state: 2
+12-10 23:56:15.034  1216  1216 I MagnificationGestureHandler: Screen On :: Magnification Gesture started again.
+12-10 23:56:15.034  3333  3333 D WallpaperScrollUtils: setupWallpaperScroller
+12-10 23:56:15.035  3333  3333 D WallpaperScrollUtils: WallpaperTiltSettingEnabled : false
+12-10 23:56:15.035  3333  3333 D Notification.Badge: setNotificationsChangedListener
+12-10 23:56:15.036  1216  1364 D InputManager-JNI: setVirtualDisplayViewports: return because there is no change
+12-10 23:56:15.036  7686 28293 D GOS:CmhStopCore: after send intent to CMH. componentName:ComponentInfo{com.samsung.cmh/com.samsung.cmh.service.CMHService}
+12-10 23:56:15.036  7686 28293 D GOS:GlobalDAO: isCollectingAgreedByUser(), samsung_errorlog_agree: 0
+12-10 23:56:15.036  7686 28293 D GOS:MicroGameBenchFeature: onPause. com.tencent.tmgp.supercell.clashofclans, allowed: false
+12-10 23:56:15.036  7686 28293 D GOS:IpmFeature: onPause. com.tencent.tmgp.supercell.clashofclans
+12-10 23:56:15.037  4060  4060 I CMHService: [#CMH#] onCreate() 
+12-10 23:56:15.037  4060 28294 I CMHService: [#CMH#] Intent from game manager,type: 1
+12-10 23:56:15.038  1216  1216 D EdgeLightingManager: isCallingUserSupported : callingUserId=0, mUserId=0, isDualAppId=false
+12-10 23:56:15.039  1216  1216 D EdgeLightingManager: showForNotification : isInteractive=true, isHeadUp=false, color=0, sbn = StatusBarNotification(pkg=net.christianbeier.droidvnc_ng user=UserHandle{0} id=11 tag=null key=0|net.christianbeier.droidvnc_ng|11|null|10217: Notification(channel=net.christianbeier.droidvnc_ng pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 groupKey=silent vis=PRIVATE semFlags=0x0 semPriority=0 semMissedCount=0))
+12-10 23:56:15.039  1216  1216 D EdgeLightingClientManager: isAvailableEdgeLighting: condition=1 mCondition=0 mIsConnected=false0
+12-10 23:56:15.039  1216  1216 D EdgeLightingManager: showForNotificationScreenOn : return false by isAvailableEdgeLighting.
+12-10 23:56:15.039  1216  3618 D GameManagerService: identifyGamePackage. com.sec.android.app.launcher, mCurrentUserId: 0, callerUserId: 0
+12-10 23:56:15.039  1216  3618 D GamePkgDataHelper: getGamePkgData(). com.sec.android.app.launcher
+12-10 23:56:15.040  1216  1216 D GameManagerService: onDisplayChanged. displyId: 3, state: 2
+12-10 23:56:15.040  1216  1216 I MagnificationGestureHandler: Screen On :: Magnification Gesture started again.
+12-10 23:56:15.040  3130  4482 W System.err: java.lang.NullPointerException: Attempt to read from field 'java.lang.String aF.q.mPackageName' on a null object reference
+12-10 23:56:15.040  3130  4482 W System.err: 	at aF.f.a(Unknown Source:134)
+12-10 23:56:15.040  3130  4482 W System.err: 	at aF.M.a(Unknown Source:350)
+12-10 23:56:15.040  3130  4482 W System.err: 	at aF.M.a(Unknown Source:2)
+12-10 23:56:15.040  3130  4482 W System.err: 	at com.sec.android.sdhms.common.o.y(Unknown Source:22)
+12-10 23:56:15.040  3130  4482 W System.err: 	at k.d.noteResumeComponent(Unknown Source:33)
+12-10 23:56:15.040  3130  4482 W System.err: 	at com.samsung.android.app.usage.IUsageStatsWatcher$Stub.onTransact(IUsageStatsWatcher.java:67)
+12-10 23:56:15.040  3130  4482 W System.err: 	at android.os.Binder.execTransact(Binder.java:739)
+12-10 23:56:15.043  1216  1364 I ActivityManager: Override config changes=20000480 {0.0 ?mcc?mnc ?localeList ?layoutDir sw120dp w120dp h246dp 480dpi smll port ?uimode ?night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 360, 740) mAppBounds=Rect(0, 0 - 360, 740) mWindowingMode=fullscreen mActivityType=undefined} mkbd/h desktop/dshowBtnShape = 0  themeSeq=0 0 0  ?dc} for displayId=3
+12-10 23:56:15.043  1216  1364 I MultiDisplayManager: onConfigurationChangedLocked: display#3, configChanges=0x20000480
+12-10 23:56:15.044  3333  3396 D RecentsTaskLoadPlan: lastReportedWindowingMode is not exist.
+12-10 23:56:15.044  3333  3333 D Notification.Badge: [filtered] check channel for special filtering [channel : NotificationChannel{mId='net.christianbeier.droidvnc_ng', mName=Foreground Service Channel, mDescription=, mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x0 tags= bundle=null, mBlockableSystem=false}]
+12-10 23:56:15.044  3333  3333 D Notification.Badge: [filtered] check channel for special filtering [channel : NotificationChannel{mId='spamFilter_1', mName=垃圾电话/消息过滤器, mDescription=, mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x0 tags= bundle=null, mBlockableSystem=false}]
+12-10 23:56:15.044  3333  3333 D Notification.Badge: [filtered] check channel for special filtering [channel : NotificationChannel{mId='PNL CHANNEL', mName=通知, mDescription=, mImportance=1, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x0 tags= bundle=null, mBlockableSystem=false}]
+12-10 23:56:15.044  3333  3333 D Notification.Badge: [filtered] shouldBeFilteredOut().mTempRanking.canShowBadge[false], [sbn : StatusBarNotification(pkg=android user=UserHandle{-1} id=32 tag=null key=-1|android|32|null|1000: Notification(channel=USB pri=0 contentView=null vibrate=null sound=null tick defaults=0x0 flags=0x2 color=0xff607d8b vis=PUBLIC semFlags=0x0 semPriority=0 semMissedCount=0))]
+12-10 23:56:15.044  3333  3477 D Notification.Badge: LauncherModel:onNotificationFullRefresh() : [3], IconType : [0]
+12-10 23:56:15.045  3333  3477 D Notification.Badge: [filtered] check channel for special filtering [channel : NotificationChannel{mId='net.christianbeier.droidvnc_ng', mName=Foreground Service Channel, mDescription=, mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x0 tags= bundle=null, mBlockableSystem=false}]
+12-10 23:56:15.045  3333  3477 D Notification.Badge: notificationKey : 0|net.christianbeier.droidvnc_ng|11|null|10217, count : 0, this.count : 1
+12-10 23:56:15.045  3333  3477 D Notification.Badge: notificationKey : 0|net.christianbeier.droidvnc_ng|11|null|10217, count : 1, mTotalCount : 1
+12-10 23:56:15.045  3333  3477 D Notification.Badge: [filtered] check channel for special filtering [channel : NotificationChannel{mId='spamFilter_1', mName=垃圾电话/消息过滤器, mDescription=, mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x0 tags= bundle=null, mBlockableSystem=false}]
+12-10 23:56:15.045  3333  3477 D Notification.Badge: notificationKey : 0|com.sec.android.app.firewall|1|null|10031, count : 0, this.count : 1
+12-10 23:56:15.045  3333  3477 D Notification.Badge: notificationKey : 0|com.sec.android.app.firewall|1|null|10031, count : 1, mTotalCount : 1
+12-10 23:56:15.045  3333  3477 D Notification.Badge: [filtered] check channel for special filtering [channel : NotificationChannel{mId='PNL CHANNEL', mName=通知, mDescription=, mImportance=1, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x0 tags= bundle=null, mBlockableSystem=false}]
+12-10 23:56:15.045  3333  3477 D Notification.Badge: notificationKey : 0|com.samsung.android.app.telephonyui|23|null|1001, count : 0, this.count : 1
+12-10 23:56:15.045  3333  3477 D Notification.Badge: notificationKey : 0|com.samsung.android.app.telephonyui|23|null|1001, count : 1, mTotalCount : 1
+12-10 23:56:15.045  3333  3396 D RecentsTaskLoadPlan: lastReportedWindowingMode is not exist.
+12-10 23:56:15.045  3333  3477 D Notification.Badge: LauncherModel:onNotificationFullRefresh() not need to update, updatedBadges.remove[com.samsung.android.app.telephonyui], count : [1]
+12-10 23:56:15.045  3333  3477 D Notification.Badge: LauncherModel:onNotificationFullRefresh() not need to update, updatedBadges.remove[net.christianbeier.droidvnc_ng], count : [1]
+12-10 23:56:15.045  3333  3477 D Notification.Badge: LauncherModel:onNotificationFullRefresh() not need to update, updatedBadges.remove[com.sec.android.app.firewall], count : [1]
+12-10 23:56:15.048  3333  3333 D MultiSelectPanel: updateTextViewPosition() isLandDisplay[false], isWrapContent[false]
+12-10 23:56:15.048  1216  1216 D GameManagerService: onDisplayChanged. displyId: 3, state: 2
+12-10 23:56:15.048  1216  1216 I MagnificationGestureHandler: Screen On :: Magnification Gesture started again.
+12-10 23:56:15.049  3333  3333 D MultiSelectPanel: updateTextViewPosition() isLandDisplay[false], isWrapContent[false]
+12-10 23:56:15.049  1216  1364 D InputManager-JNI: setVirtualDisplayViewports: return because there is no change
+12-10 23:56:15.049  4060  4060 I CMHService: [#CMH#] onDestroy() 
+12-10 23:56:15.049  7686 28293 D GOS:IpmCore: stopNative
+12-10 23:56:15.049  3333  3396 D RecentsTaskLoadPlan: lastReportedWindowingMode is not exist.
+12-10 23:56:15.049  7686 28293 D GOS:IpmRevertSiopWithTemp: Stopping thermal control
+12-10 23:56:15.050  7686 28293 D GOS:IpmFeature: stop(), restoreJSONpolicy
+12-10 23:56:15.050  7686 28293 D GOS:IpmRevertSiopWithTemp: Changed offset limit to 54
+12-10 23:56:15.050  7686 28293 D GOS:IpmRevertSiopWithTemp: Changed offset unlimit to 50
+12-10 23:56:15.050  7686 28293 D GOS:IpmCore: setCpuGap
+12-10 23:56:15.052  3333  3333 I Launcher: onWindowVisibilityChanged : true
+12-10 23:56:15.052  3333  3396 D RecentsTaskLoadPlan: lastReportedWindowingMode is not exist.
+12-10 23:56:15.052  3333  3396 D RecentsTaskLoadPlan: lastReportedWindowingMode is not exist.
+12-10 23:56:15.053  3333  3333 D DragLayer: DragLayer onMeasure, mIsNaviBarPositionChanged = false, mWillOrientationChange = false
+12-10 23:56:15.054   729   729 E HWComposer: getHdrCapabilities failed for display -1: Invalid display
+12-10 23:56:15.056  1216 15235 D PackageManager: getComponentMetadataForIconTray : com.supercell.titan.tencent.GameAppTencent does not exist in mServices
+12-10 23:56:15.056  1216 15235 D PackageManager: getComponentMetadataForIconTray : com.supercell.titan.tencent.GameAppTencent does not exist in mProviders
+12-10 23:56:15.056  1216 15235 D PackageManager: getComponentMetadataForIconTray : com.supercell.titan.tencent.GameAppTencent does not exist in mReceivers
+12-10 23:56:15.056   729   729 E HWComposer: getSupportedPerFrameMetadata failed for display -1: Invalid display
+12-10 23:56:15.056   729   729 D DisplayDevice: [MultiResolution] Input Value : o = 0, v = (-1x-1), f = (-1x-1), pre-mScaledDisplay = (0x0), mDisplay = (360x740)
+12-10 23:56:15.056   729   729 D DisplayDevice: [MultiResolution] Input Value : o = 0, v = (1080x2220), f = (360x740), pre-mScaledDisplay = (360x740), mDisplay = (360x740)
+12-10 23:56:15.056  3333  3396 I AppIconSolution: load=com.tencent.tmgp.supercell.clashofclans, bg=144-144, dr=144-144, forDefault=true, density=0
+12-10 23:56:15.057  3333  3396 I AppIconSolution: scaled rate=201.0, size=144, alpha=0, hold=102
+12-10 23:56:15.058  3333  3396 I AppIconSolution: load=com.tencent.tmgp.supercell.clashofclans-crop, bg=144-144, dr=144-144
+12-10 23:56:15.059  1216  8778 V WindowManager: Relayout Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}: viewVisibility=0 req=1080x2220 {(0,0)(fillxfill) sim={adjust=nothing} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSPARENT wanim=0x10302ec
+12-10 23:56:15.059  1216  8778 V WindowManager:   fl=LAYOUT_IN_SCREEN FULLSCREEN FORCE_NOT_FULLSCREEN LAYOUT_INSET_DECOR SHOW_WALLPAPER SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+12-10 23:56:15.059  1216  8778 V WindowManager:   pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND
+12-10 23:56:15.059  1216  8778 V WindowManager:   vsysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN screenDimDuration=200000 naviIconColor=0}
+12-10 23:56:15.060  1216  8778 V WindowManager: Resize reasons for w=Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}:  contentInsetsChanged=false [0,0][0,144] visibleInsetsChanged=false [0,0][0,144] stableInsetsChanged=false [0,72][0,144] outsetsChanged=false [0,0][0,0] surfaceResized=false configChanged=true dragResizingChanged=false reportOrientationChanged=true displayCutoutChanged=false nextForceRelayoutToClient=false
+12-10 23:56:15.064  7686 28293 D GOS:StatusCollector: stopCollecting
+12-10 23:56:15.064  7686 28293 D GOS:PackageDAO: getPackageRO(), begin
+12-10 23:56:15.065  1216 13791 D GameManagerService: setTargetFrameRate(), mCurrentUserId: 0, callerUserId: 0
+12-10 23:56:15.065   729   785 I SurfaceFlinger: DFS = 60 
+12-10 23:56:15.065   729   729 I SurfaceFlinger: id=802 createSurf (1080x2220),1 flag=4, com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity[3333]#0
+12-10 23:56:15.066  1216  8778 D WindowManager: makeSurface duration=4 name=com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity[3333]
+12-10 23:56:15.066  1216  8778 V WindowManager: Changing focus from null to Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity} Callers=com.android.server.wm.WindowManagerService.relayoutWindow:2566 com.android.server.wm.Session.relayoutForTranslate:302 android.view.IWindowSession$Stub.onTransact:518 com.android.server.wm.Session.onTransact:186 
+12-10 23:56:15.066  1216  8778 D StatusBarManagerService: notifyRequestedSystemKey recent=false home=false
+12-10 23:56:15.067  3307  3307 I droidvnc-ng (native): vncNewFramebuffer: allocated new framebuffer, 360x740
+12-10 23:56:15.067  1216  8778 D SamsungPhoneWindowManager: isPreloadInstallComplete = true
+12-10 23:56:15.068  1216  1326 D WindowManager: setSystemUiVisibility: vis= 0x8708, fullscreenVis= 0x0, dockedVis= 0x0, win=Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}
+12-10 23:56:15.068  1216  8778 D InputDispatcher: Focus entered window (3333): f9ab0a5 0
+12-10 23:56:15.068  7686 28293 D GOS:EventSubscriptionDAO: getSubscriberListOfEvent(GAME_PAUSED)
+12-10 23:56:15.069  1216  1364 D WindowManager: reportFocusChangedSerialized, focused=true, inTouchMode=true, win=Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}
+12-10 23:56:15.069  2210  2210 D Navbar.ImmersiveControllerAdapter: onConfigurationChanged
+12-10 23:56:15.069  2210  2210 I Navbar.ImmersiveController: handleEvent - IMMERSIVE, CONFIGURATION_CHANGED
+12-10 23:56:15.069  3333  3333 D ViewRootImpl@f4a1d38[LauncherActivity]: Relayout returned: old=[0,0][1080,2220] new=[0,0][1080,2220] result=0x7 surface={valid=true 533964763136} changed=true
+12-10 23:56:15.070  2210  2210 D Navbar.NavBarGestureDetector: setKeyInjectionInfos
+12-10 23:56:15.072  2210  2619 D OpenGLRenderer: eglDestroySurface = 0x7c60ee7f00, 0x7c60d9e000
+12-10 23:56:15.072  2210  2210 D Navbar.ImmersiveControllerAdapter: onButtonStatusChanged - true,true,true
+12-10 23:56:15.072  2210  2210 I Navbar.ImmersiveController: handleEvent - IMMERSIVE, FLOATING_BUTTON_VISIBILITY_CHANGED
+12-10 23:56:15.072  2210  2210 D Navbar.SecNavigationBarView: updateNavButtonIcons showImeButton : false mShowRestartButton : false
+12-10 23:56:15.072  2210  2210 D Navbar.ImmersiveControllerAdapter: onOrientationChanged - 0
+12-10 23:56:15.072  2210  2210 I Navbar.ImmersiveController: handleEvent - IMMERSIVE, ORIENTATION_CHANGED
+12-10 23:56:15.072  2210  2619 D OpenGLRenderer: eglCreateWindowSurface = 0x7c60ee7f00, 0x7c60d9e010
+12-10 23:56:15.073  2210  2210 D Navbar.NavBarGestureDetector: setKeyInjectionInfos
+12-10 23:56:15.078  3333  3333 D DragLayer: DragLayer onMeasure, mIsNaviBarPositionChanged = false, mWillOrientationChange = false
+12-10 23:56:15.079  7686 28293 D GOS:EventPublisher: publishEvent()-(type=GAME_PAUSED, pkgName=com.tencent.tmgp.supercell.clashofclans) to (subscriberInfo={})
+12-10 23:56:15.079  3333  3333 D Notification.Badge: [valid] onNotificationPosted : StatusBarNotification(pkg=net.christianbeier.droidvnc_ng user=UserHandle{0} id=11 tag=null key=0|net.christianbeier.droidvnc_ng|11|null|10217: Notification(channel=net.christianbeier.droidvnc_ng pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 groupKey=silent vis=PRIVATE semFlags=0x0 semPriority=0 semMissedCount=0))
+12-10 23:56:15.079  3333  3333 D Notification.Badge: notificationKey : 0|net.christianbeier.droidvnc_ng|11|null|10217, count : 0, this.count : 1
+12-10 23:56:15.079  3333  3333 D Notification.Badge: [filtered] check channel for special filtering [channel : NotificationChannel{mId='net.christianbeier.droidvnc_ng', mName=Foreground Service Channel, mDescription=, mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x0 tags= bundle=null, mBlockableSystem=false}]
+12-10 23:56:15.080  3333  3333 D ViewRootImpl@f4a1d38[LauncherActivity]: MSG_RESIZED_REPORT: frame=Rect(0, 0 - 1080, 2220) ci=Rect(0, 0 - 0, 144) vi=Rect(0, 0 - 0, 144) or=1
+12-10 23:56:15.080  3333  3333 D ViewRootImpl@f4a1d38[LauncherActivity]: MSG_WINDOW_FOCUS_CHANGED 1 1
+12-10 23:56:15.080  3333  3477 D Notification.Badge: LauncherModel:onNotificationPosted() : net.christianbeier.droidvnc_ng, count : [0], shouldBeFilteredOut : [false]
+12-10 23:56:15.080  3333  3694 D OpenGLRenderer: eglCreateWindowSurface = 0x7c4f4f4300, 0x7c52c7b010
+12-10 23:56:15.080  3333  3333 D InputMethodManager: prepareNavigationBarInfo() DecorView@b684d15[LauncherActivity]
+12-10 23:56:15.080  3333  3333 D InputMethodManager: getNavigationBarColor() 0
+12-10 23:56:15.083  3333  3333 D InputMethodManager: prepareNavigationBarInfo() DecorView@b684d15[LauncherActivity]
+12-10 23:56:15.083  3333  3333 D InputMethodManager: getNavigationBarColor() 0
+12-10 23:56:15.083  3333  3333 V InputMethodManager: Starting input: tba=com.sec.android.app.launcher ic=null mNaviBarColor 0 mIsGetNaviBarColorSuccess true , NavVisible : true , NavTrans : false
+12-10 23:56:15.083  3333  3333 D InputMethodManager: startInputInner - Id : 0
+12-10 23:56:15.083  3333  3333 I InputMethodManager: startInputInner - mService.startInputOrWindowGainedFocus
+12-10 23:56:15.083  1216 15235 D InputMethodManagerService: startInputOrWindowGainedFocus : windowGainedFocus 
+12-10 23:56:15.084  1216 15235 D InputMethodManagerService: windowGainedFocus: destinationUserId (getCallingUid) = 0
+12-10 23:56:15.084  1216 15235 D InputMethodManagerService: windowGainedFocus: currentUserId=0
+12-10 23:56:15.084  1216 15235 D InputMethodManagerService: windowGainedFocus: mCurrentFocusedUserId=0
+12-10 23:56:15.084  1216 15235 D InputMethodManagerService: windowGainedFocus : lock - currentUserId = 0 destinationUserId = 0
+12-10 23:56:15.084  1216 15235 D InputMethodManagerService: windowGainedFocus : mCurrentFocusedUserId - 0 and mSecureKeypadEnabled - false, userSwitched - false
+12-10 23:56:15.084  1216 15235 V InputMethodManagerService: windowGainedFocus : reason=WINDOW_FOCUS_GAIN client=android.os.BinderProxy@848c958 inputContext=null missingMethods= attribute=android.view.inputmethod.EditorInfo@fd37eca nm = com.sec.android.app.launcher controlFlags=#104 softInputMode=#30 windowFlags=#81910d00
+12-10 23:56:15.084  1216 15235 V InputMethodManagerService: hideCurrentInputLocked : shouldHideSoftInput is false
+12-10 23:56:15.084  1216 15235 D InputMethodManagerService: checkDisplayOfStartInputAndUpdateKeyboard display Id 0last 0
+12-10 23:56:15.084  1216 15235 D InputMethodManagerService: setCurrentInputInfo - inputContext : null eidtorInfo : android.view.inputmethod.EditorInfo@fd37eca missingMethods : 0
+12-10 23:56:15.085  1216 15235 D InputTransport: Input channel constructed: fd=325
+12-10 23:56:15.085  1216 15235 D InputTransport: Input channel destroyed: fd=325
+12-10 23:56:15.085  3333  3333 D InputTransport: Input channel constructed: fd=91
+12-10 23:56:15.085  3730  3730 I InputMethodWrapper:  call dispatchStartInputWithToken
+12-10 23:56:15.085  3730  3730 I InputMethodService: dispatchStartInputWithToken
+12-10 23:56:15.085  1216  1239 D WindowManager: finishDrawingWindow: Window{7239289 u0 NavigationBar} mDrawState=DRAW_PENDING
+12-10 23:56:15.087  3730  3730 I SKBD_Performance: [IIManager] [PF_CL][onFinishInput] 1415209
+12-10 23:56:15.087  3730  3730 D InputMethodService: checkDisplayOfStartInputAndUpdateKeyboard display Id 0last 0
+12-10 23:56:15.087  3730  3730 I SKBD    : SamsungKeypad [IMI] onStartInput - caller pid : 3333, caller uid : 10089
+12-10 23:56:15.089  1216  1239 V WindowManager: Relayout Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}: viewVisibility=0 req=1080x2220 {(0,0)(fillxfill) sim={adjust=nothing} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSPARENT wanim=0x10302ec
+12-10 23:56:15.089  1216  1239 V WindowManager:   fl=LAYOUT_IN_SCREEN FULLSCREEN FORCE_NOT_FULLSCREEN LAYOUT_INSET_DECOR SHOW_WALLPAPER SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+12-10 23:56:15.089  1216  1239 V WindowManager:   pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND
+12-10 23:56:15.089  1216  1239 V WindowManager:   vsysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN screenDimDuration=200000 naviIconColor=0}
+12-10 23:56:15.091  1216  1239 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=NavigationBar[2210])/@0x73641dd
+12-10 23:56:15.091  1216  1239 I WindowManager: Cancelling animation restarting=false, leash=null, surface=Surface(name=7239289 NavigationBar)/@0x8199152, parent=Surface(name=WindowToken{b6e8c53 android.os.BinderProxy@be03442})/@0x4960c23
+12-10 23:56:15.091  1216  1239 V WindowManager: performShowLocked: mDrawState=HAS_DRAWN in Window{7239289 u0 NavigationBar}
+12-10 23:56:15.094  3333  3333 D ViewRootImpl@f4a1d38[LauncherActivity]: Relayout returned: old=[0,0][1080,2220] new=[0,0][1080,2220] result=0x3 surface={valid=true 533964763136} changed=false
+12-10 23:56:15.094  3333  3694 D OpenGLRenderer: eglDestroySurface = 0x7c4f4f4300, 0x7c52c7b000
+12-10 23:56:15.095  3333  3694 D OpenGLRenderer: eglCreateWindowSurface = 0x7c4f4f4300, 0x7c52c7b010
+12-10 23:56:15.095  3333  3333 D DragLayer: DragLayer dispatchDraw, mIsNaviBarPositionChanged = false, mWillOrientationChange = false
+12-10 23:56:15.095   729   729 I SurfaceFlinger: id=803 createSurf (5920x5920),2 flag=4, WindowToken{412bd96 android.os.BinderProxy@14b24b1}#0
+12-10 23:56:15.096  1216 15235 D InputTransport: Input channel constructed: fd=325
+12-10 23:56:15.096  1216 15235 D InputTransport: Input channel constructed: fd=326
+12-10 23:56:15.097  1216  1357 V MARsPolicyManager: handelAlertToastWindowStarted pkgName = com.android.systemui, userId = 0
+12-10 23:56:15.098   729   729 I SurfaceFlinger: id=804 createSurf (5920x5920),2 flag=4, 9c29d17 AssistPreviewPanel#0
+12-10 23:56:15.098  1216 15235 D InputTransport: Input channel destroyed: fd=326
+12-10 23:56:15.099  2210  2210 D InputTransport: Input channel constructed: fd=113
+12-10 23:56:15.099  2210  2210 D ViewRootImpl@ea2a168[AssistPreviewPanel]: setView = com.android.systemui.assist.AssistOrbContainer{6dc9981 G.E...... ......I. 0,0-0,0} TM=true MM=false
+12-10 23:56:15.100  2210  2210 D QSScreenGridResource: Displaysize Height: 2220 Width: 1080 portrait? true
+12-10 23:56:15.103  2210  2210 D StatusBar: disable<e i a s b h r c s k > disable2<q i n g o >
+12-10 23:56:15.104  2210  2210 D CollapsedStatusBarFragment: disable<i s c >
+12-10 23:56:15.104  2210  2388 D NetworkController.MobileSignalController(0/-2): getMobileIconGroup(): 0
+12-10 23:56:15.104  2210  2388 D NetworkController.MobileSignalController(0/-2): updateCMCCSimplifiedMobileIconGroup(): 0
+12-10 23:56:15.104  2210  2388 D NetworkController.MobileSignalController(0/-2): updateSimplifiedMobileIconGroup(): 0
+12-10 23:56:15.104  2210  2388 D NetworkController: updateCarrierText : 仅限紧急呼叫, slotId = 0 numberOfSim = 0 airplane = false
+12-10 23:56:15.104  2210  2388 D NetworkController: updateCarrierText final  : 仅限紧急呼叫
+12-10 23:56:15.105  2210  2210 D TilesUpdate: night mode 2
+12-10 23:56:15.105  2210  2210 D TilesUpdate: updateResources
+12-10 23:56:15.106  1216 15235 D WindowManager: finishDrawingWindow: Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity} mDrawState=DRAW_PENDING
+12-10 23:56:15.106  2210  2210 D QSScreenGridResource: displaySize height: 2220 width: 1080 panelHeight: 1359 height_ratio: 7.1 width_ratio: 4.5 iconsize_ratio: 2.46 isLandscape? false
+12-10 23:56:15.106  2210  2210 D QSScreenGridResource: displaySize height: 2220 width: 1080 panelHeight: 1359 height_ratio: 7.1 width_ratio: 4.5 iconsize_ratio: 2.46 isLandscape? false
+12-10 23:56:15.106  2210  2210 D StatusBar: loadDimens
+12-10 23:56:15.106  2210  2210 D StatusBar: loadDimens oldBarHeight = 72 mNaturalBarHeight = 72
+12-10 23:56:15.107  2210  2388 D NetworkController: updateCarrierText : 仅限紧急呼叫, slotId = 0 numberOfSim = 0 airplane = false
+12-10 23:56:15.107  2210  2388 D NetworkController: updateCarrierText final  : 仅限紧急呼叫
+12-10 23:56:15.107  2298  2322 D WallpaperService: dispatchAppVisibility onVisibilityChanged(): true
+12-10 23:56:15.107  2210  2210 D StatusBar: updateStatusBarHeight - newHeight = 72 mNaturalBarHeight = 72
+12-10 23:56:15.107  2210  2210 D PhoneStatusBarView: updateSidePadding - startPadding = 72 endPadding = 72 mLeftCutOutPadding = 0 mRightCutOutPadding = 0
+12-10 23:56:15.107  2210  2210 D [QuickStar]PhoneStatusBarClockManager: updateResources() mGrandParentView is null ? false, mIsChangedClockPosition:false, mClockPosition:NONE
+12-10 23:56:15.108  1216  1741 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity[3333])/@0xa841504
+12-10 23:56:15.108   729   729 I SurfaceFlinger: Display 0 HWC layers:
+12-10 23:56:15.108   729   729 I SurfaceFlinger:     type    |    handle    | flag |  format   |   source crop (l,t,r,b)    |         frame       | name 
+12-10 23:56:15.108   729   729 I SurfaceFlinger: ------------+--------------+------+-----------+----------------------------+---------------------+------
+12-10 23:56:15.108   729   729 I SurfaceFlinger:      Device | 0x7794222400 | 0000 | RGBA_8888 |   0.0    0.0 1080.0  144.0 |    0 2076 1080 2220 | NavigationBar[2210]#0
+12-10 23:56:15.108   729   729 I SurfaceFlinger:      Device | 0x7794222000 | 0000 | RGBA_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | ScreenshotSurface#0
+12-10 23:56:15.108   729   729 I SurfaceFlinger: 
+12-10 23:56:15.108  1216  1741 V WindowManager: Resize reasons for w=Window{7eadc1 u0 com.android.systemui.infinity.InfinityWallpaperBlack}:  contentInsetsChanged=false [0,0][0,0] visibleInsetsChanged=false [0,0][0,0] stableInsetsChanged=false [0,0][0,144] outsetsChanged=false [0,0][0,0] surfaceResized=false configChanged=true dragResizingChanged=false reportOrientationChanged=true displayCutoutChanged=false nextForceRelayoutToClient=false
+12-10 23:56:15.108  2298  2298 D GLAnimatorManager: doFrame
+12-10 23:56:15.108  2298  2298 D WallpaperService: updateSurface forceRelayout=false forceReport=false redrawNeeded=false myWidth=-1 myHeight=-1 fixedSize=false x = 0 y = 0 mWidth=-1 mHeight=-1 mIsSleepMode=false
+12-10 23:56:15.108  2298  2298 D GalaxyWallpaper: onVisibilityChanged = true, mCurrentMode = HOME
+12-10 23:56:15.108  2298  2298 D GyroRender: beginSensing currentMode = HOME
+12-10 23:56:15.109  1216  8778 I SensorService: createSensorEventConnection package name com.android.systemui.infinity.GalaxyRenderer
+12-10 23:56:15.110  1216  8778 D SensorService: Calling batch handle==20 flags=0 rate=200000000 timeout== 0
+12-10 23:56:15.110  2298  2638 D GalaxyWallpaper: onSurfaceChanged()
+12-10 23:56:15.110  1216  1741 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity[3333])/@0xa841504
+12-10 23:56:15.110  1216  1741 I WindowManager: Cancelling animation restarting=false, leash=null, surface=Surface(name=f9ab0a5 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity)/@0x6f15e52, parent=Surface(name=AppWindowToken{79d84fc token=Token{8cc71ef ActivityRecord{96dfece u0 com.sec.android.app.launcher/.activities.LauncherActivity t2}}})/@0x42454ce
+12-10 23:56:15.110  1216  1741 V WindowManager: performShowLocked: mDrawState=HAS_DRAWN in Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}
+12-10 23:56:15.110   681  1747 I qti_sensors_hal: batch:sensor(com.samsung.sensor.interrupt_gyro) handle:77 flags:0x0 period_ns:200000000 timeout:0
+12-10 23:56:15.111   681  1747 I qti_sensors_hal: batch: current sample rate, report rate & buffering are equal to requested (5.000000,0,0)
+12-10 23:56:15.112   681  1177 I qti_sensors_hal: processResp: handle=77, msg_hdr->msg_id=2
+12-10 23:56:15.113  2298  2298 D SensorManager: registerListener :: 20, Gyro Interrupt, 200000, 0,  
+12-10 23:56:15.113  2298  2298 D GyroRender: beginSensing SENSOR_DELAY_NORMAL
+12-10 23:56:15.113  2298  2298 D WallpaperService: reportVisibility onVisibilityChanged visible: true
+12-10 23:56:15.113  2298  2298 D WallpaperService: updateSurface forceRelayout=true forceReport=false redrawNeeded=true myWidth=-1 myHeight=-1 fixedSize=false x = 0 y = 0 mWidth=-1 mHeight=-1 mIsSleepMode=false
+12-10 23:56:15.120  1216  1239 V WindowManager: Relayout Window{7eadc1 u0 com.android.systemui.infinity.InfinityWallpaperBlack}: viewVisibility=0 req=-1x-1 {(0,0)(fillxfill) gr=TOP START CENTER layoutInDisplayCutoutMode=always ty=WALLPAPER fmt=RGBX_8888 wanim=0x103030f
+12-10 23:56:15.120  1216  1239 V WindowManager:   fl=NOT_FOCUSABLE NOT_TOUCHABLE LAYOUT_IN_SCREEN LAYOUT_NO_LIMITS LAYOUT_INSET_DECOR
+12-10 23:56:15.120  1216  1239 V WindowManager:   pfl=WANTS_OFFSET_NOTIFICATIONS naviIconColor=0
+12-10 23:56:15.120  1216  1239 V WindowManager:   sfl= remains{ 0x8 }}
+12-10 23:56:15.123  2298  2298 D WallpaperService: updateSurface redrawNeeded=true didSurface=false
+12-10 23:56:15.123  2298  2298 D WallpaperService: updateSurface : finish redrawing
+12-10 23:56:15.124  1216 15235 D WindowManager: finishDrawingWindow: Window{7eadc1 u0 com.android.systemui.infinity.InfinityWallpaperBlack} mDrawState=DRAW_PENDING
+12-10 23:56:15.125  1216  1741 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:15.125  1216  1741 I WindowManager: Cancelling animation restarting=false, leash=null, surface=Surface(name=7eadc1 com.android.systemui.infinity.InfinityWallpaperBlack)/@0xf3eb443, parent=Surface(name=WallpaperWindowToken{a142be token=android.os.Binder@3a96579})/@0x7715ac0
+12-10 23:56:15.125  1216  1741 V WindowManager: performShowLocked: mDrawState=HAS_DRAWN in Window{7eadc1 u0 com.android.systemui.infinity.InfinityWallpaperBlack}
+12-10 23:56:15.125  2298  2298 D GLAnimatorManager: doFrame
+12-10 23:56:15.125   729   729 I SurfaceFlinger: Display 0 HWC layers:
+12-10 23:56:15.125   729   729 I SurfaceFlinger:     type    |    handle    | flag |  format   |   source crop (l,t,r,b)    |         frame       | name 
+12-10 23:56:15.125   729   729 I SurfaceFlinger: ------------+--------------+------+-----------+----------------------------+---------------------+------
+12-10 23:56:15.125   729   729 I SurfaceFlinger:      Device | 0x7794222300 | 0000 | RGBA_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | com.sec.android.app.launcher/com.sec[...].activities.LauncherActivity[3333]#0
+12-10 23:56:15.125   729   729 I SurfaceFlinger:      Device | 0x7794222400 | 0000 | RGBA_8888 |   0.0    0.0 1080.0  144.0 |    0 2076 1080 2220 | NavigationBar[2210]#0
+12-10 23:56:15.125   729   729 I SurfaceFlinger:      Device | 0x7794222000 | 0000 | RGBA_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | ScreenshotSurface#0
+12-10 23:56:15.125   729   729 I SurfaceFlinger: 
+12-10 23:56:15.126  1216  1216 D FreeformController: Fail to invalid task id :  -1
+12-10 23:56:15.126  1216  1216 D FreeformController: Fail to invalid task id :  -1
+12-10 23:56:15.129  1216  2391 D MdnieScenarioControlService:  packageName : com.sec.android.app.launcher    className : com.sec.android.app.launcher.activities.LauncherActivity
+12-10 23:56:15.129  1216  2391 V MdnieScenarioControlService: setUIMode from UI function(2)
+12-10 23:56:15.131   729   729 I SurfaceFlinger: id=805 createSurf (5920x5920),2 flag=4, WindowToken{8c9f3b3 android.os.BinderProxy@d351d22}#0
+12-10 23:56:15.132  1216  1239 D InputTransport: Input channel constructed: fd=326
+12-10 23:56:15.132  1216  1239 D InputTransport: Input channel constructed: fd=532
+12-10 23:56:15.132  1216  1357 V MARsPolicyManager: handelAlertToastWindowStarted pkgName = com.android.systemui, userId = 0
+12-10 23:56:15.133   729   729 I SurfaceFlinger: id=806 createSurf (5920x5920),2 flag=4, 5af7d70 DockedStackDivider#0
+12-10 23:56:15.133  1216  1239 D InputTransport: Input channel destroyed: fd=532
+12-10 23:56:15.133  2210  2210 D InputTransport: Input channel constructed: fd=117
+12-10 23:56:15.134  2210  2210 D ViewRootImpl@8872b2[DockedStackDivider]: setView = com.android.systemui.stackdivider.DividerView{4b74203 I.E...... ......I. 0,0-0,0} TM=true MM=false
+12-10 23:56:15.134  2210  2210 D SystemUITipPopUp: updateTipPopUp()
+12-10 23:56:15.135  2210  2210 D ViewRootImpl@3f03c19[NavigationBar]: MSG_RESIZED_REPORT: frame=Rect(0, 2076 - 1080, 2220) ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=1
+12-10 23:56:15.135  2210  2210 D ViewRootImpl@a2f7c64[StatusBar]: MSG_RESIZED_REPORT: frame=Rect(0, 0 - 1080, 72) ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=1
+12-10 23:56:15.136  7686 27903 D IPM     : Stopped
+12-10 23:56:15.138  2210  2210 D KeyguardServiceBoxContainer: onConfigurationChanged()
+12-10 23:56:15.138  2210  2210 D KeyguardServiceBoxContainer: initDimens
+12-10 23:56:15.138  2210  2210 D KeyguardServiceBoxAttribute: loadDimens
+12-10 23:56:15.143   729   729 I SurfaceFlinger: Display 0 HWC layers:
+12-10 23:56:15.143   729   729 I SurfaceFlinger:     type    |    handle    | flag |  format   |   source crop (l,t,r,b)    |         frame       | name 
+12-10 23:56:15.143   729   729 I SurfaceFlinger: ------------+--------------+------+-----------+----------------------------+---------------------+------
+12-10 23:56:15.143   729   729 I SurfaceFlinger:      Device | 0x7794222480 | 0002 | RGBx_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | com.android.systemui.infinity.InfinityWallpaperBlack[2298]#0
+12-10 23:56:15.143   729   729 I SurfaceFlinger:      Device | 0x7794222300 | 0000 | RGBA_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | com.sec.android.app.launcher/com.sec[...].activities.LauncherActivity[3333]#0
+12-10 23:56:15.143   729   729 I SurfaceFlinger:      Device | 0x7794222400 | 0000 | RGBA_8888 |   0.0    0.0 1080.0  144.0 |    0 2076 1080 2220 | NavigationBar[2210]#0
+12-10 23:56:15.143   729   729 I SurfaceFlinger:      Device | 0x7794222000 | 0000 | RGBA_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | ScreenshotSurface#0
+12-10 23:56:15.143   729   729 I SurfaceFlinger: 
+12-10 23:56:15.143  2210  2210 D QSContainerImpl: getDisplayHeight portrait? true  mSizePoint.y= 2220
+12-10 23:56:15.144  1216  1239 D SecContentProvider: query(), uri = 17 selection = isSettingsChangesAllowed
+12-10 23:56:15.144  1216  1239 D SecContentProvider: called from android.uid.systemui:10046
+12-10 23:56:15.144  1216  1239 D RestrictionPolicy: isSettingsChangesAllowedAsUser, userId 0 : true
+12-10 23:56:15.146  1216  1239 D SecContentProvider: called from android.uid.systemui:10046
+12-10 23:56:15.146  1216  1239 D RestrictionPolicy: isSettingsChangesAllowedAsUser, userId 0 : true
+12-10 23:56:15.146  1216  1239 D SecContentProvider: query(), uri = 17 selection = isSettingsChangesAllowed
+12-10 23:56:15.147  2210  2210 D QSScreenGridResource: displaySize height: 2220 width: 1080 panelHeight: 1359 height_ratio: 7.1 width_ratio: 4.5 iconsize_ratio: 2.46 isLandscape? false
+12-10 23:56:15.147  2210  2210 D QSScreenGridResource: displaySize height: 2220 width: 1080 panelHeight: 1359 height_ratio: 7.1 width_ratio: 4.5 iconsize_ratio: 2.46 isLandscape? false
+12-10 23:56:15.154  2210  2210 D SecQuickStatusBarHeader: updateResources: startPadding = 72 endPadding = 72
+12-10 23:56:15.158  1216 15235 D SecContentProvider: query(), uri = 17 selection = isSettingsChangesAllowed
+12-10 23:56:15.158  1216 15235 D SecContentProvider: called from android.uid.systemui:10046
+12-10 23:56:15.159  1216 15235 D RestrictionPolicy: isSettingsChangesAllowedAsUser, userId 0 : true
+12-10 23:56:15.160  2210  2210 D QSScreenGridResource: displaySize height: 2220 width: 1080 panelHeight: 1359 height_ratio: 7.1 width_ratio: 4.5 iconsize_ratio: 2.46 isLandscape? false
+12-10 23:56:15.161  2210  2210 I chatty  : uid=10046(com.samsung.android.app.aodservice) com.android.systemui identical 1 line
+12-10 23:56:15.161  2210  2210 D QSScreenGridResource: displaySize height: 2220 width: 1080 panelHeight: 1359 height_ratio: 7.1 width_ratio: 4.5 iconsize_ratio: 2.46 isLandscape? false
+12-10 23:56:15.161  2210  2388 D Tile.MobileDataTile: handleUpdateState : state false
+12-10 23:56:15.161  2210  2388 D Tile.BluetoothTile:  handleUpdateState enabled = false connected = false connecting = false changedState =false bluetoothState = 10 enabledChanging = false state = BooleanState[,icon=null,iconSupplier=null,label=null,secondaryLabel=null,contentDescription=null,dualLabelContentDescription=null,expandedAccessibilityClassName=null,disabledByPolicy=false,dualTarget=false,isTransient=false,state=2,slash="null",isCustomTile=false,tileClassName=null,value=false]
+12-10 23:56:15.165  2210  2210 I NotificationShelf: show backgroud: :false
+12-10 23:56:15.165  2210  2210 D KeyguardStatusBarView: onConfigurationChanged - dc = null height = 0
+12-10 23:56:15.167  2210  2210 D KeyguardUpdateMonitor: received broadcast android.intent.action.CONFIGURATION_CHANGED
+12-10 23:56:15.167  2210  2210 D QSClockBellTower: He is ready to ring the bell. (((timeText:23:56, skipUpdateForDemo:false, dateText:12月10日, 周四)))
+12-10 23:56:15.167  2210  2210 D QSClock : status_bar_clock notifyTimeChanged(currentTime:23:56) mClockVisibleByPolicy:true, mClockVisibleByUser:true, visible?true, parent:android.widget.LinearLayout{bd71c3d V.E...... ......ID 0,0-123,72 #7f0a02de app:id/left_clock_container}
+12-10 23:56:15.167  2210  2210 D QSClockBellTower: Everyone heard the bell. run(currentTime:1796918175167,   getTime():Thu Dec 10 23:56:15 GMT+08:00 2026,   getTimeZone():libcore.util.ZoneInfo[id="Asia/Shanghai",mRawOffset=28800000,mEarliestRawOffset=28800000,mUseDst=false,mDstSavings=0,transitions=28])
+12-10 23:56:15.169  2210  2210 D ViewRootImpl@3f03c19[NavigationBar]: MSG_RESIZED_REPORT: frame=Rect(0, 2076 - 1080, 2220) ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=1
+12-10 23:56:15.170  2210  2210 D ViewRootImpl@3f03c19[NavigationBar]: MSG_RESIZED_REPORT: frame=Rect(0, 2076 - 1080, 2220) ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=1
+12-10 23:56:15.170  2210  2210 D ViewRootImpl@a2f7c64[StatusBar]: MSG_RESIZED_REPORT: frame=Rect(0, 0 - 1080, 72) ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=1
+12-10 23:56:15.170  1216 15235 D SamsungPhoneWindowManager: adjustSystemUiVisibilityLw: vis=0x970e
+12-10 23:56:15.170  2210  2210 D BarTransitions.SecNavigationBarView: MODE_TRANSLUCENT -> MODE_TRANSPARENT animate=false
+12-10 23:56:15.170  1216 15235 D InputManager-JNI: setSystemUiVisibility dexmode: false changed: true displayid: 0 visibility: 0x970e DD: 0x970e OD: 0x0
+12-10 23:56:15.170  2210  2210 D Navbar.ImmersiveControllerAdapter: onSystemUiVisibilityChanged - 38670,4
+12-10 23:56:15.170  2210  2210 I Navbar.ImmersiveController: handleEvent - IMMERSIVE, BAR_MODE_CHANGED
+12-10 23:56:15.171  2210  2210 D LightBarController: onNavigationVisibilityChanged : vis = 970e, nbModeChanged = true navigationBarMode = 4
+12-10 23:56:15.172  2210  2210 D LightBarController: onNavigationVisibilityChanged : vis = 8708, nbModeChanged = false navigationBarMode = 4
+12-10 23:56:15.172  1216  1239 D SamsungPhoneWindowManager: adjustSystemUiVisibilityLw: vis=0x8708
+12-10 23:56:15.172  1216  1239 D InputManager-JNI: setSystemUiVisibility dexmode: false changed: true displayid: 0 visibility: 0x8708 DD: 0x8708 OD: 0x0
+12-10 23:56:15.174  2210  2210 D ViewRootImpl@ea2a168[AssistPreviewPanel]: dispatchAttachedToWindow
+12-10 23:56:15.177  1216  1239 V WindowManager: Relayout Window{9c29d17 u0 AssistPreviewPanel}: viewVisibility=8 req=1080x750 {(0,0)(fillx750) gr=BOTTOM START CENTER sim={state=unchanged adjust=nothing} ty=VOICE_INTERACTION_STARTING fmt=TRANSLUCENT
+12-10 23:56:15.177  1216  1239 V WindowManager:   fl=NOT_FOCUSABLE NOT_TOUCHABLE LAYOUT_IN_SCREEN HARDWARE_ACCELERATED
+12-10 23:56:15.177  1216  1239 V WindowManager:   vsysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN naviIconColor=0}
+12-10 23:56:15.180  2210  2210 D ViewRootImpl@ea2a168[AssistPreviewPanel]: Relayout returned: old=[0,0][1080,2220] new=[0,2220][1080,2220] result=0x1 surface={valid=false 0} changed=false
+12-10 23:56:15.189  2210  2210 W StaticLayout: maxLineHeight should not be -1.  maxLines:1 lineCount:1
+12-10 23:56:15.194  1216  1239 V WindowManager: Relayout Window{5c64c7 u0 StatusBar}: viewVisibility=0 req=1080x72 {(0,0)(fillx72) gr=TOP CENTER_VERTICAL sim={adjust=resize} layoutInDisplayCutoutMode=always ty=STATUS_BAR fmt=TRANSLUCENT
+12-10 23:56:15.194  1216  1239 V WindowManager:   fl=NOT_FOCUSABLE TOUCHABLE_WHEN_WAKING WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS naviIconColor=0
+12-10 23:56:15.194  1216  1239 V WindowManager:   sfl=DOZE_MODE}
+12-10 23:56:15.204  1216  1239 V WindowManager: Resize reasons for w=Window{5c64c7 u0 StatusBar}:  contentInsetsChanged=false [0,0][0,0] visibleInsetsChanged=false [0,0][0,0] stableInsetsChanged=false [0,0][0,0] outsetsChanged=false [0,0][0,0] surfaceResized=true configChanged=false dragResizingChanged=false reportOrientationChanged=false displayCutoutChanged=false nextForceRelayoutToClient=false
+12-10 23:56:15.190  2210  2210 I chatty  : uid=10046(com.samsung.android.app.aodservice) com.android.systemui identical 3 lines
+12-10 23:56:15.190  2210  2210 W StaticLayout: maxLineHeight should not be -1.  maxLines:1 lineCount:1
+12-10 23:56:15.206  2210  2210 D ViewRootImpl@a2f7c64[StatusBar]: Relayout returned: old=[0,0][1080,72] new=[0,0][1080,72] result=0x23 surface={valid=true 534263066624} changed=false
+12-10 23:56:15.206  2210  2210 D NotificationPanelViewCarrierLabelManager: mInsetNavigationBarBottomHeight:45
+12-10 23:56:15.206  2210  2210 V PanelView: MirroView margin was set. :: leftMargin : 0 rightMargin = 0
+12-10 23:56:15.206  2210  2210 V PanelView: Cutout margin was set. :: leftMargin : 0 rightMargin = 0
+12-10 23:56:15.207  2210  2210 D SecQuickStatusBarHeader: updateResources: startPadding = 72 endPadding = 72
+12-10 23:56:15.207  2210  2210 D KeyguardCutout: getSidePadding 0
+12-10 23:56:15.207  2210  2210 D KeyguardBottomAreaShortcutView: mIndicationArea margin start : 177, end : 177, bottom : 150
+12-10 23:56:15.208  2210  2210 D LockIcon: mCurrentState = 5, mLastState = 5, mDeviceInteractive = true, mLastDeviceInteractive = true, mScreenOn = true, mLastScreenOn = true,  force = true
+12-10 23:56:15.209  2210  2619 D OpenGLRenderer: eglDestroySurface = 0x7c61f65780, 0x7c648f7000
+12-10 23:56:15.210  2210  2619 D OpenGLRenderer: eglCreateWindowSurface = 0x7c61f65780, 0x7c648f7010
+12-10 23:56:15.211  2210  2210 W StaticLayout: maxLineHeight should not be -1.  maxLines:1 lineCount:1
+12-10 23:56:15.212  2210  2210 I chatty  : uid=10046(com.samsung.android.app.aodservice) com.android.systemui identical 1 line
+12-10 23:56:15.212  2210  2210 W StaticLayout: maxLineHeight should not be -1.  maxLines:1 lineCount:1
+12-10 23:56:15.215  2210  2210 D ScrollView:  onsize change changed 
+12-10 23:56:15.218  2210  2210 D StatusIconContainer: setMaxWidth requestLayout : 693
+12-10 23:56:15.218  2210  2210 I StackScroller: ADJUST STACK.TRANSLATION
+12-10 23:56:15.219  2210  2210 I chatty  : uid=10046(com.samsung.android.app.aodservice) com.android.systemui identical 1 line
+12-10 23:56:15.220  2210  2210 I StackScroller: ADJUST STACK.TRANSLATION
+12-10 23:56:15.220  2210  2210 W View    : requestLayout() improperly called by com.android.internal.widget.NotificationExpandButton{b90624a VFED..C.. ......ID 274,30-346,102 #10202ae android:id/expand_button} during layout: running second layout pass
+12-10 23:56:15.220  2210  2210 I ViewRootImpl@a2f7c64[StatusBar]: requestLayout is already in process
+12-10 23:56:15.220  2210  2210 W View    : requestLayout() improperly called by com.android.internal.widget.NotificationExpandButton{72b4b89 VFED..C.. ......ID 274,30-346,102 #10202ae android:id/expand_button} during layout: running second layout pass
+12-10 23:56:15.220  2210  2210 W View    : requestLayout() improperly called by com.android.internal.widget.NotificationExpandButton{2e36eb4 VFED..C.. ......ID 274,30-346,102 #10202ae android:id/expand_button} during layout: running second layout pass
+12-10 23:56:15.220  2210  2210 W View    : requestLayout() improperly called by com.android.systemui.statusbar.phone.StatusIconContainer{ea425cd V.E...... ......ID 0,0-108,72 #7f0a0578 app:id/statusIcons} during layout: running second layout pass
+12-10 23:56:15.220  2210  2210 W View    : requestLayout() improperly called by com.android.systemui.simpleindicator.SimpleIndicatorTextView{4ab08f6 V.ED..... ......ID 0,-87-2076,72 #7f0a0399 app:id/notification_panel_carrier_label} during layout: running second layout pass
+12-10 23:56:15.221  2210  2210 I StackScroller: ADJUST STACK.TRANSLATION
+12-10 23:56:15.221  2210  2210 I chatty  : uid=10046(com.samsung.android.app.aodservice) com.android.systemui identical 1 line
+12-10 23:56:15.221  2210  2210 I StackScroller: ADJUST STACK.TRANSLATION
+12-10 23:56:15.230  2210  2210 D ViewRootImpl@8872b2[DockedStackDivider]: dispatchAttachedToWindow
+12-10 23:56:15.234  1216  1239 V WindowManager: Relayout Window{5af7d70 u0 DockedStackDivider}: viewVisibility=4 req=1080x144 {(0,0)(fillx144) sim={adjust=pan} layoutInDisplayCutoutMode=always ty=DOCK_DIVIDER fmt=TRANSLUCENT
+12-10 23:56:15.234  1216  1239 V WindowManager:   fl=NOT_FOCUSABLE NOT_TOUCH_MODAL WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED FLAG_SLIPPERY
+12-10 23:56:15.234  1216  1239 V WindowManager:   pfl=NO_MOVE_ANIMATION
+12-10 23:56:15.234  1216  1239 V WindowManager:   vsysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN naviIconColor=0}
+12-10 23:56:15.236  2210  2210 D ViewRootImpl@8872b2[DockedStackDivider]: Relayout returned: old=[0,72][1080,2076] new=[0,0][0,0] result=0x1 surface={valid=false 0} changed=false
+12-10 23:56:15.237  2210  2210 W View    : requestLayout() improperly called by com.android.systemui.stackdivider.KnoxBadgeView{ca1f7b9 I.ED..... ......I. 0,0-0,0 #7f0a02b2 app:id/knox_badge_view} during layout: running second layout pass
+12-10 23:56:15.237  2210  2210 I ViewRootImpl@8872b2[DockedStackDivider]: requestLayout is already in process
+12-10 23:56:15.239  1216 15235 D WindowManager: finishDrawingWindow: Window{7239289 u0 NavigationBar} mDrawState=HAS_DRAWN
+12-10 23:56:15.239  1216 15235 D WindowManager: finishDrawingWindow: Window{5c64c7 u0 StatusBar} mDrawState=DRAW_PENDING
+12-10 23:56:15.240  1216  1741 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:15.240  1216  1741 I WindowManager: Cancelling animation restarting=false, leash=null, surface=Surface(name=5c64c7 StatusBar)/@0x7de3cd0, parent=Surface(name=WindowToken{73d1606 android.os.BinderProxy@91ed8e1})/@0x90774c9
+12-10 23:56:15.240  1216  1741 V WindowManager: performShowLocked: mDrawState=HAS_DRAWN in Window{5c64c7 u0 StatusBar}
+12-10 23:56:15.243  2210  2210 D Navbar.ImmersiveControllerAdapter: onButtonStatusChanged - true,true,true
+12-10 23:56:15.243  2210  2210 I Navbar.ImmersiveController: handleEvent - IMMERSIVE, FLOATING_BUTTON_VISIBILITY_CHANGED
+12-10 23:56:15.243  2210  2210 D Navbar.SecNavigationBarView: updateNavButtonIcons showImeButton : false mShowRestartButton : false
+12-10 23:56:15.243  2210  2210 D Navbar.ImmersiveControllerAdapter: onOrientationChanged - 0
+12-10 23:56:15.243  2210  2210 I Navbar.ImmersiveController: handleEvent - IMMERSIVE, ORIENTATION_CHANGED
+12-10 23:56:15.244  2210  2210 D Navbar.NavBarGestureDetector: setKeyInjectionInfos
+12-10 23:56:15.245  2210  2210 D ViewRootImpl@bf623[AssistPreviewPanel]: dispatchDetachedFromWindow
+12-10 23:56:15.245  2210  2210 D ViewRootImpl@bf623[AssistPreviewPanel]: Surface release. android.view.ViewRootImpl.doDie:7998 android.view.ViewRootImpl$ViewRootHandler.handleMessage:4989 android.os.Handler.dispatchMessage:106 android.os.Looper.loop:214 android.app.ActivityThread.main:7050 java.lang.reflect.Method.invoke:-2 com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run:494 com.android.internal.os.ZygoteInit.main:965 
+12-10 23:56:15.246  1216 15235 V WindowManager: Remove Window{72af68b u0 AssistPreviewPanel}: mSurfaceController=null mAnimatingExit=false mRemoveOnExit=false mHasSurface=false surfaceShowing=false isAnimationSet=false app-animation=false mWillReplaceWindow=false inPendingTransaction=false mDisplayFrozen=true callers=com.android.server.wm.WindowState.removeIfPossible:2751 com.android.server.wm.WindowManagerService.removeWindow:1975 com.android.server.wm.Session.remove:268 android.view.IWindowSession$Stub.onTransact:347 com.android.server.wm.Session.onTransact:186 android.os.Binder.execTransact:739 
+12-10 23:56:15.247   729   788 I SurfaceFlinger: id=787 Removed WindowToken{52f845a android.os.BinderProxy@7bf7c05}#0 (2/52)
+12-10 23:56:15.247   729   788 W SurfaceFlinger: Attempting to destroy on removed layer: 72af68b AssistPreviewPanel#0
+12-10 23:56:15.248  1216 15235 D InputTransport: Input channel destroyed: fd=504
+12-10 23:56:15.248  2210  2210 D InputTransport: Input channel destroyed: fd=112
+12-10 23:56:15.248  2210  2210 D Navbar.ImmersiveControllerAdapter: onSetNavBarWindowState - 0
+12-10 23:56:15.248  2210  2210 I Navbar.ImmersiveController: handleEvent - IMMERSIVE, WINDOW_STATE_CHANGED
+12-10 23:56:15.248  2210  2210 I Navbar.ImmersiveController: setState - VISIBLE
+12-10 23:56:15.248  2210  2210 D Navbar.NavBarGestureDetector: setVIEnabled: false
+12-10 23:56:15.248  2210  2210 D Navbar.NavBarGestureDetector: setGestureEnabled: false
+12-10 23:56:15.248  2210  2210 D Navbar.NavBarGestureDetector: setEnableRestoreTouchEvents - false
+12-10 23:56:15.248  2210  2210 D KeyguardUpdateMonitor: updateCarrierTextInfo
+12-10 23:56:15.248  2210  2210 D KeyguardUpdateMonitor: updateCarrierTextInfo
+12-10 23:56:15.249  2210  2210 D ViewRootImpl@d7b6995[DockedStackDivider]: dispatchDetachedFromWindow
+12-10 23:56:15.249  2210  2210 D ViewRootImpl@d7b6995[DockedStackDivider]: Surface release. android.view.ViewRootImpl.doDie:7998 android.view.ViewRootImpl$ViewRootHandler.handleMessage:4989 android.os.Handler.dispatchMessage:106 android.os.Looper.loop:214 android.app.ActivityThread.main:7050 java.lang.reflect.Method.invoke:-2 com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run:494 com.android.internal.os.ZygoteInit.main:965 
+12-10 23:56:15.249  1216 15235 V WindowManager: Remove Window{52626bd u0 DockedStackDivider}: mSurfaceController=null mAnimatingExit=false mRemoveOnExit=false mHasSurface=false surfaceShowing=false isAnimationSet=false app-animation=false mWillReplaceWindow=false inPendingTransaction=false mDisplayFrozen=true callers=com.android.server.wm.WindowState.removeIfPossible:2751 com.android.server.wm.WindowManagerService.removeWindow:1975 com.android.server.wm.Session.remove:268 android.view.IWindowSession$Stub.onTransact:347 com.android.server.wm.Session.onTransact:186 android.os.Binder.execTransact:739 
+12-10 23:56:15.251   729   788 I SurfaceFlinger: id=790 Removed 52626bd DockedStackDivider#0 (0/50)
+12-10 23:56:15.251   729   788 I SurfaceFlinger: id=789 Removed WindowToken{ea96e14 android.os.BinderProxy@1d07067}#0 (0/49)
+12-10 23:56:15.251  1216 15235 D InputTransport: Input channel destroyed: fd=523
+12-10 23:56:15.251  2210  2210 D InputTransport: Input channel destroyed: fd=118
+12-10 23:56:15.252  2210  2210 D PagedTileLayout: onTuningChanged() key = qs_tile_column, newValue = 4
+12-10 23:56:15.252  2210  2210 D PagedTileLayout: onTuningChanged() key = qs_tile_row, newValue = 3
+12-10 23:56:15.253   729   729 I Layer   : id=789 onRemoved WindowToken{ea96e14 android.os.BinderProxy@1d07067}#0 
+12-10 23:56:15.253   729   729 I Layer   : id=790 onRemoved 52626bd DockedStackDivider#0 
+12-10 23:56:15.253   729   729 I Layer   : id=787 onRemoved WindowToken{52f845a android.os.BinderProxy@7bf7c05}#0 
+12-10 23:56:15.253   729   729 I Layer   : id=788 onRemoved 72af68b AssistPreviewPanel#0 
+12-10 23:56:15.254  2210  2210 D KeyguardUpdateMonitor: handleConfigurationChanged
+12-10 23:56:15.254  1216  1741 D InputDispatcher: setInputDispatchMode: enabled=1, frozen=0
+12-10 23:56:15.254  1216  1741 I WindowManager: Screen frozen for +366ms due to Window{5c64c7 u0 StatusBar}
+12-10 23:56:15.260  2210  2210 I StackScroller: ADJUST STACK.TRANSLATION
+12-10 23:56:15.261   729   729 I SurfaceFlinger: Display 0 HWC layers:
+12-10 23:56:15.261   729   729 I SurfaceFlinger:     type    |    handle    | flag |  format   |   source crop (l,t,r,b)    |         frame       | name 
+12-10 23:56:15.261   729   729 I SurfaceFlinger: ------------+--------------+------+-----------+----------------------------+---------------------+------
+12-10 23:56:15.261   729   729 I SurfaceFlinger:      Device | 0x7794222480 | 0002 | RGBx_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | com.android.systemui.infinity.InfinityWallpaperBlack[2298]#0
+12-10 23:56:15.261   729   729 I SurfaceFlinger:      Device | 0x7794222300 | 0000 | RGBA_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | com.sec.android.app.launcher/com.sec[...].activities.LauncherActivity[3333]#0
+12-10 23:56:15.261   729   729 I SurfaceFlinger:      Device | 0x7791a4e400 | 0000 | RGBA_8888 |   0.0    0.0 1080.0   72.0 |    0    0 1080   72 | StatusBar[2210]#0
+12-10 23:56:15.261   729   729 I SurfaceFlinger:      Device | 0x7791f71800 | 0000 | RGBA_8888 |   0.0    0.0 1080.0  144.0 |    0 2076 1080 2220 | NavigationBar[2210]#0
+12-10 23:56:15.261   729   729 I SurfaceFlinger:      Device | 0x7794222000 | 0000 | RGBA_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | ScreenshotSurface#0
+12-10 23:56:15.261   729   729 I SurfaceFlinger: 
+12-10 23:56:15.261  2210  2210 I StackScroller: ADJUST STACK.TRANSLATION
+12-10 23:56:15.261  2210  2210 I StackScroller: ADJUST STACK.TRANSLATION
+12-10 23:56:15.261   729   729 I SurfaceFlinger: id=807 createSurf (4440x1080),-1 flag=20004, BlackSurface#0
+12-10 23:56:15.262   729   729 I SurfaceFlinger: id=808 createSurf (2220x2160),-1 flag=20004, BlackSurface#0
+12-10 23:56:15.263   729   729 I SurfaceFlinger: id=809 createSurf (4440x1080),-1 flag=20004, BlackSurface#0
+12-10 23:56:15.263   729   729 I SurfaceFlinger: id=810 createSurf (2220x2160),-1 flag=20004, BlackSurface#0
+12-10 23:56:15.264   667   667 D audio_hw_primary: adev_set_parameters: enter: display_rotation=0
+12-10 23:56:15.264   667   667 V msm8974_platform: platform_set_parameters: enter: display_rotation=0
+12-10 23:56:15.264   667   667 V audio_hw_sec: factory_set_parameters: enter: display_rotation=0
+12-10 23:56:15.264   727   727 V MultiRecordManager: setParameters(): io 0, keyvalue display_rotation=0, calling pid 1216
+12-10 23:56:15.265  1216  1364 D PowerManagerService: [api] setScreenDimDurationOverrideFromWindowManagerInternal: timeoutMillis: 200000
+12-10 23:56:15.267  1216 15235 V WindowManager: Relayout Window{7239289 u0 NavigationBar}: viewVisibility=0 req=1080x144 {(0,0)(fillxfill) sim={adjust=pan} ty=NAVIGATION_BAR fmt=TRANSLUCENT
+12-10 23:56:15.267  1216 15235 V WindowManager:   fl=NOT_FOCUSABLE NOT_TOUCH_MODAL TOUCHABLE_WHEN_WAKING WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED FLAG_SLIPPERY naviIconColor=0}
+12-10 23:56:15.270  2210  2210 D ViewRootImpl@3f03c19[NavigationBar]: Relayout returned: old=[0,2076][1080,2220] new=[0,2076][1080,2220] result=0x1 surface={valid=true 534200836096} changed=false
+12-10 23:56:15.270  2210  2210 D ViewRootImpl@a2f7c64[StatusBar]: MSG_RESIZED_REPORT: frame=Rect(0, 0 - 1080, 72) ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=1
+12-10 23:56:15.271  2210  2210 D CarrierText: updateCarrierText(): 0
+12-10 23:56:15.272  2210  2210 D CarrierText: Getting plmn/spn/subId sticky brdcst  plmn : 没有网络连接, spn : , subId :-3
+12-10 23:56:15.272  2210  2210 D CarrierText: plmn Of NetworkController Impl : 仅限紧急呼叫
+12-10 23:56:15.272  2210  2210 D CarrierText: setText : 无 SIM 卡 — 仅限紧急呼叫
+12-10 23:56:15.274  2210  2210 I StackScroller: ADJUST STACK.TRANSLATION
+12-10 23:56:15.278  1216 15235 D WindowManager: finishDrawingWindow: Window{5c64c7 u0 StatusBar} mDrawState=HAS_DRAWN
+12-10 23:56:15.274  2210  2210 I chatty  : uid=10046(com.samsung.android.app.aodservice) com.android.systemui identical 1 line
+12-10 23:56:15.274  2210  2210 I StackScroller: ADJUST STACK.TRANSLATION
+12-10 23:56:15.286   729   788 I SurfaceFlinger: id=801 Removed ScreenshotSurface#0 (0/52)
+12-10 23:56:15.287   729  2003 I SurfaceFlinger: id=807 Removed BlackSurface#0 (2/51)
+12-10 23:56:15.287   729  2003 I SurfaceFlinger: id=808 Removed BlackSurface#0 (2/50)
+12-10 23:56:15.287   729  2003 I SurfaceFlinger: id=809 Removed BlackSurface#0 (2/49)
+12-10 23:56:15.287   729  2003 I SurfaceFlinger: id=810 Removed BlackSurface#0 (2/48)
+12-10 23:56:15.289  1216  1741 V WindowOrientationListener: getProposedRotation :-1
+12-10 23:56:15.289  1216  1741 V WindowManager: rotationForOrientationLw(orient=5, last=0); user=0  sensorRotation=-1 mLidState=-1 mDockMode=0 mHdmiPlugged=false
+12-10 23:56:15.290  2210  2210 I StackScroller: ADJUST STACK.TRANSLATION
+12-10 23:56:15.290  2210  2210 I chatty  : uid=10046(com.samsung.android.app.aodservice) com.android.systemui identical 1 line
+12-10 23:56:15.291  2210  2210 I StackScroller: ADJUST STACK.TRANSLATION
+12-10 23:56:15.292   729   729 I SurfaceFlinger: Display 0 HWC layers:
+12-10 23:56:15.292   729   729 I SurfaceFlinger:     type    |    handle    | flag |  format   |   source crop (l,t,r,b)    |         frame       | name 
+12-10 23:56:15.292   729   729 I SurfaceFlinger: ------------+--------------+------+-----------+----------------------------+---------------------+------
+12-10 23:56:15.292   729   729 I SurfaceFlinger:      Device | 0x7794222480 | 0002 | RGBx_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | com.android.systemui.infinity.InfinityWallpaperBlack[2298]#0
+12-10 23:56:15.292   729   729 I SurfaceFlinger:      Device | 0x7794222300 | 0000 | RGBA_8888 |   0.0    0.0 1078.0 2218.0 |    0    0 1080 2220 | com.sec.android.app.launcher/com.sec[...].activities.LauncherActivity[3333]#0
+12-10 23:56:15.292   729   729 I SurfaceFlinger:      Device | 0x77923d5200 | 0000 | RGBA_8888 |   0.0    0.0 1078.0   72.0 |    0    0 1080   74 | StatusBar[2210]#0
+12-10 23:56:15.292   729   729 I SurfaceFlinger:      Device | 0x7794222400 | 0000 | RGBA_8888 |   0.0    0.0 1078.0  142.0 |    0 2076 1080 2220 | NavigationBar[2210]#0
+12-10 23:56:15.292   729   729 I SurfaceFlinger: 

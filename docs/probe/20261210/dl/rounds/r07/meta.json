@@ -1,0 +1,15 @@
+{
+ "round": 7,
+ "t_start": "10:57:45",
+ "wall_start": 1796918265.6,
+ "life": 11.5,
+ "pid": 30960,
+ "survived": false,
+ "died": true,
+ "death_line": "12-10 23:58:06.351   619   619 I Zygote  : Process 30960 exited due to signal (11)",
+ "log_hits": [],
+ "ext_kb": 555948,
+ "upd_kb": 80320,
+ "ext_mb": 542.9,
+ "upd_mb": 78.4
+}

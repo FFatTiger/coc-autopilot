@@ -1,0 +1,31 @@
+{
+ "tag": "restored",
+ "frames": [
+  [
+   1.09,
+   "f_000.5.png",
+   1796917602.099
+  ]
+ ],
+ "maps": [
+  [
+   0.53,
+   "maps_000.5.txt.gz",
+   212957
+  ]
+ ],
+ "tombs_new": [],
+ "dur": 45.0,
+ "span": null,
+ "tombs_before": [],
+ "launch_wall": 1796917600.59,
+ "launch_iso": "2026-12-10 10:46:40",
+ "pid": 22521,
+ "pid_t": 0.53,
+ "alive_s": 1.51,
+ "death_wall": 1796917602.15,
+ "logcat_death": [
+  "12-10 23:46:40.661   619   619 I Zygote  : Process 22521 exited due to signal (11)"
+ ],
+ "tombs_all": []
+}

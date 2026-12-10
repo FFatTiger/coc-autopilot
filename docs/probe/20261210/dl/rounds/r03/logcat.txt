@@ -1,0 +1,834 @@
+--------- beginning of main
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.<init>(android.content.Context) (WebView.java:564)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.m0() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:13)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.C0(com.supercell.titan.GameApp, com.supercell.titan.TitanWebView, boolean) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:80)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.s(com.supercell.titan.TitanWebView, com.supercell.titan.GameApp, com.supercell.titan.TitanWebView, boolean) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.supercell.titan.r3.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:8)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.PacProcessor" on path: DexPathList[[zip file "/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk"],nativeLibraryDirectories=[/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/lib/arm64, /data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk!/lib/arm64-v8a, /system/lib64, /system/vendor/lib64]]
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:134)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:176)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at java.lang.Class android.webkit.WebViewFactory.getProviderClass() (WebViewFactory.java:459)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at android.webkit.WebViewFactoryProvider android.webkit.WebViewFactory.getProvider() (WebViewFactory.java:251)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at android.webkit.WebViewFactoryProvider android.webkit.WebView.getFactory() (WebView.java:2681)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.ensureProviderCreated() (WebView.java:2676)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.setOverScrollMode(int) (WebView.java:2741)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.view.View.<init>(android.content.Context) (View.java:5207)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int) (View.java:5401)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.view.ViewGroup.<init>(android.content.Context, android.util.AttributeSet, int, int) (ViewGroup.java:660)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.widget.AbsoluteLayout.<init>(android.content.Context, android.util.AttributeSet, int, int) (AbsoluteLayout.java:58)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int, java.util.Map, boolean) (WebView.java:659)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int) (WebView.java:604)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int) (WebView.java:587)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet) (WebView.java:574)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.<init>(android.content.Context) (WebView.java:564)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.m0() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:13)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.C0(com.supercell.titan.GameApp, com.supercell.titan.TitanWebView, boolean) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:80)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.s(com.supercell.titan.TitanWebView, com.supercell.titan.GameApp, com.supercell.titan.TitanWebView, boolean) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.supercell.titan.r3.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:8)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:33.763 28383 28383 I ll.clashofclan: 
+12-10 23:56:33.883 28383 28383 I cr_WVCFactoryProvider: version=138.0.7204.179 (720417901) minSdkVersion=26 isBundle=false multiprocess=true packageId=2
+12-10 23:56:33.922   728   728 I lmkd    : cached 0, sandbox(not0) 0
+12-10 23:56:33.923   728   728 I lmkd    : Reclaim Mem 'com.sec.android.app.sbrowser' (20497), uid 10118, oom_adj 904, state 18 to free 47108kB
+12-10 23:56:33.923   728   728 I lmkd    : Killing to reclaim 43304kB, reclaimed 47108kB at oom_adj 900
+12-10 23:56:33.934 28383 28569 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:33.934 28383 28569 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:33.957 28383 28383 W ll.clashofclan: Unknown chunk type '200'.
+12-10 23:56:33.961 28383 28773 I chromium: [1210/235633.946746:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+--------- beginning of system
+12-10 23:56:33.984  1216 14254 I ActivityManager: Process com.sec.android.app.sbrowser (pid 20497) has died: cch+4CEM (28,1249)
+12-10 23:56:33.984  1216  1328 W libprocessgroup: kill(-20497, 9) failed: No such process
+12-10 23:56:33.984  1216  1328 I libprocessgroup: Successfully killed process cgroup uid 10118 pid 20497 in 0ms
+12-10 23:56:33.984   620   620 I Zygote  : Process 20497 exited due to signal (9)
+12-10 23:56:33.986  2421  2463 D ForegroundUtils: could not check pending caller
+12-10 23:56:33.988  1216 14254 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:33.988  1216 14254 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:34.008   728   728 I lmkd    : 9(delay),32(swap) memory pressure events were skipped after a kill!
+12-10 23:56:34.013 28383 28383 I cr_LibraryLoader: Successfully loaded native library
+12-10 23:56:34.013 11995 11995 D RFWLayoutPreLoader: clearPagePreLoaders onTrimMemory:10
+12-10 23:56:34.019 28383 28383 I cr_CachingUmaRecorder: Flushed 7 samples from 7 histograms, 0 samples were dropped.
+12-10 23:56:34.031 28383 28569 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:34.032 28383 28569 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:34.054 28383 28383 I cr_CombinedPProvider: #registerProvider() provider:WV.u9@89e72f isPolicyCacheEnabled:false policyProvidersSize:0
+12-10 23:56:34.055 28383 28383 I cr_PolicyProvider: #setManagerAndSource() 0
+12-10 23:56:34.141  1216 14254 E PackageManager: Failed to find package; permName: android.permission.INTERNET, uid: 99016, caller: 1000
+12-10 23:56:34.143  1216 14254 I ApplicationPolicy: isApplicationExternalStorageWhitelisted:com.tencent.tmgp.supercell.clashofclans user:0
+12-10 23:56:34.143  1216 14254 D ApplicationPolicy: isApplicationExternalStorageWhitelisted: DO is not enabled on user 0. Allowed.
+12-10 23:56:34.143  1216 14254 D ActivityManager: package  com.tencent.tmgp.supercell.clashofclans, user - 0 is SDcard whitelisted
+12-10 23:56:34.143  1216 14254 I ApplicationPolicy: isApplicationExternalStorageBlacklisted:com.tencent.tmgp.supercell.clashofclans user:0
+12-10 23:56:34.143  1216 14254 D ApplicationPolicy: isApplicationExternalStorageBlacklisted: DO is not enabled on user 0. Allowed.
+12-10 23:56:34.143  1216 14254 I ApplicationPolicy: isApplicationExternalStorageBlacklisted:com.tencent.tmgp.supercell.clashofclans user:0
+12-10 23:56:34.143  1216 14254 D ApplicationPolicy: isApplicationExternalStorageBlacklisted: DO is not enabled on user 0. Allowed.
+12-10 23:56:34.143  1216  1327 I ActivityManager: SA, print process name forked by webview_zygote : com.google.android.webview:sandboxed_process0
+12-10 23:56:34.188  2628  2628 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.safetynet.service.START pkg=com.google.android.gms }
+12-10 23:56:34.188  2628  2628 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.safetynet.service.START pkg=com.google.android.gms }
+12-10 23:56:34.195  1216  1327 W ActivityManager: Slow operation: 52ms so far, now at startProcess: returned from zygote!
+12-10 23:56:34.195  1216  1327 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating battery stats
+12-10 23:56:34.196  1216  1327 W ActivityManager: Slow operation: 53ms so far, now at startProcess: building log message
+12-10 23:56:34.196  1216  1327 I ActivityManager: Start proc 28781:com.google.android.webview:sandboxed_process0/u0i16 for webview_service com.tencent.tmgp.supercell.clashofclans/org.chromium.content.app.SandboxedProcessService0
+12-10 23:56:34.196  1216  1327 W ActivityManager: Slow operation: 53ms so far, now at startProcess: starting to update pids map
+12-10 23:56:34.196  1216  1327 W ActivityManager: Slow operation: 53ms so far, now at startProcess: done updating pids map
+12-10 23:56:34.196 28781 28781 E Zygote  : accessInfo : 0
+12-10 23:56:34.200 28383 28383 I cr_CombinedPProvider: #linkNativeInternal() 1
+12-10 23:56:34.202 28383 28383 I cr_AppResProvider: #getApplicationRestrictionsFromUserManager() Bundle[EMPTY_PARCEL]
+12-10 23:56:34.202 28383 28383 I cr_PolicyProvider: #notifySettingsAvailable() 0
+12-10 23:56:34.202 28383 28383 I cr_CombinedPProvider: #onSettingsAvailable() 0
+12-10 23:56:34.202 28383 28383 I cr_CombinedPProvider: #flushPolicies()
+12-10 23:56:34.211 28781 28781 E dboxed_process: Not starting debugger since process cannot load the jdwp agent.
+12-10 23:56:34.275  1216 13423 I ActivityManager: DSS on for com.tencent.tmgp.supercell.clashofclans and scale is 0.75
+12-10 23:56:34.276  1216 13423 D MultiDisplayManager: init process display: set packageProcessId, displayId=0, same_package_proc=ProcessRecord{34b218cd0 28383:com.tencent.tmgp.supercell.clashofclans/u0a213}, app=ProcessRecord{6ce55ecd0 28781:com.google.android.webview:sandboxed_process0/u0a213i16}
+12-10 23:56:34.283   727   727 V APM_AudioPolicyManager: AudioPolicyManager:setRecordSilenced(uid:99016, silenced:0)
+12-10 23:56:34.294 28383 28397 I ll.clashofclan: Background concurrent copying GC freed 104550(6MB) AllocSpace objects, 60(1808KB) LOS objects, 50% free, 7MB/14MB, paused 942us total 260.677ms
+12-10 23:56:34.309 28383 28395 W System  : A resource failed to call close. 
+12-10 23:56:34.325  1216 13423 D ConnectivityService: Vpn: getActiveNetworkForUidInternal: 10213, false, false, DISCONNECTED
+12-10 23:56:34.326  1216 13423 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.329 28781 28781 W dboxed_process: Unknown chunk type '200'.
+12-10 23:56:34.355 28383 28383 W chromium: [WARNING:android_webview/browser/network_service/net_helpers.cc:143] HTTP Cache size is: 100454936
+12-10 23:56:34.360  1216 13423 D ActivityManager: The following uid has registered to recieve broadcast for proxy related updates 10213
+12-10 23:56:34.360  1216 13423 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcast:1082 com.android.server.am.ActivityManagerService.requestKnoxVpnToSendProxyBroadcast:32417 com.android.server.am.ActivityManagerService.registerReceiver:25426 android.app.IActivityManager$Stub.onTransact$registerReceiver$:10897 android.app.IActivityManager$Stub.onTransact:126 
+12-10 23:56:34.370 28781 28781 I cr_WebViewApkApp: version=138.0.7204.179 (720417901) minSdkVersion=26 isBundle=false processName=com.google.android.webview:sandboxed_process0
+12-10 23:56:34.381 28781 28781 I LoadedApk: No resource references to update in package com.google.android.webview_translations
+12-10 23:56:34.382  1216 14254 D ConnectivityService: Vpn: getActiveNetworkForUidInternal: 10213, false, false, DISCONNECTED
+12-10 23:56:34.382  1216 14254 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.382  1216  2314 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383
+12-10 23:56:34.382  1216  2314 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.382  1216  2314 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383, networkInfo: [type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:34.384  1216 14254 D ConnectivityService: Vpn: getActiveNetworkForUidInternal: 10213, false, false, DISCONNECTED
+12-10 23:56:34.384  1216 14254 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.386 28781 28781 I cr_ChildProcessService: Creating new ChildProcessService pid=28781
+12-10 23:56:34.438  2628  2628 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.safebrowsing.SafeBrowsingService.START dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsApiService }
+12-10 23:56:34.438  2628  2628 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.safebrowsing.SafeBrowsingService.START dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsApiService }
+12-10 23:56:34.514  1216 14254 D ConnectivityService: Vpn: getActiveNetworkForUidInternal: 10213, false, false, DISCONNECTED
+12-10 23:56:34.514  1216 14254 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.515  1216 14254 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383
+12-10 23:56:34.515  1216 14254 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.515  1216 14254 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383, networkInfo: [type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:34.515 28383 28383 D ConnectivityManager: requestNetwork; CallingUid : 10213, CallingPid : 28383
+12-10 23:56:34.516  1216 14254 D ConnectivityService: requestNetwork for uid/pid:10213/28383 NetworkRequest [ TRACK_DEFAULT id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ]
+12-10 23:56:34.518  1216  2078 D ConnectivityService: rematching NetworkAgentInfo [WIFI () - 602]
+12-10 23:56:34.518  1216  2078 D ConnectivityService:  network has: [ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED Unwanted:  LinkUpBandwidth>=1048576Kbps LinkDnBandwidth>=1048576Kbps SignalStrength: -33 SSID: "Waibibabo"]
+12-10 23:56:34.518  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 191. No change.
+12-10 23:56:34.518  1216 14254 D ConnectivityService: listenForNetwork for uid/pid:10213/28383 NetworkRequest [ LISTEN id=196, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ]
+12-10 23:56:34.518  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 29. No change.
+12-10 23:56:34.518  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 25. No change.
+12-10 23:56:34.518  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 23. No change.
+12-10 23:56:34.518  1216  2078 D ConnectivityService:   checking if request is : NetworkRequest [ TRACK_DEFAULT id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ], satisfies : true
+12-10 23:56:34.518  1216  2078 D ConnectivityService: currentScore = 0, newScore = 60
+12-10 23:56:34.518  1216  2078 D ConnectivityService: rematch for NetworkAgentInfo [WIFI () - 602]
+12-10 23:56:34.518  1216  2078 D ConnectivityService:    accepting network in place of null
+12-10 23:56:34.518  1216  2078 D ConnectivityService: sending new Min Network Score(60): NetworkRequest [ TRACK_DEFAULT id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ]
+12-10 23:56:34.518 28383 28383 D ConnectivityManager: requestNetwork; CallingUid : 10213, CallingPid : 28383
+12-10 23:56:34.518  1216  2050 D WIFI    : got request NetworkRequest [ TRACK_DEFAULT id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ] with score 60
+12-10 23:56:34.518  1216  2050 D WIFI    :   my score=60, my filter=[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_ROAMING&NOT_CONGESTED Unwanted:  LinkUpBandwidth>=1048576Kbps LinkDnBandwidth>=1048576Kbps]
+12-10 23:56:34.519  1216  2050 D WIFI    : evalRequest
+12-10 23:56:34.518  1216  2172 D Ethernet: got request NetworkRequest [ TRACK_DEFAULT id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ] with score 60
+12-10 23:56:34.519  1216  2050 D WIFI    :   needNetworkFor
+12-10 23:56:34.519  1216  2172 D Ethernet:   my score=110, my filter=[ Transports: ETHERNET LinkUpBandwidth>=100000Kbps LinkDnBandwidth>=100000Kbps]
+12-10 23:56:34.519  1216  2172 D Ethernet: evalRequest
+12-10 23:56:34.519  1216  2172 D Ethernet:   done
+12-10 23:56:34.519  1216  2077 D WIFI_P2P: got request NetworkRequest [ TRACK_DEFAULT id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ] with score 60
+12-10 23:56:34.519  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 1. No change.
+12-10 23:56:34.519  1216  2077 D WIFI_P2P:   my score=60, my filter=[ Transports: WIFI Capabilities: WIFI_P2P&NOT_RESTRICTED&TRUSTED&NOT_VPN Unwanted:  LinkUpBandwidth>=1048576Kbps LinkDnBandwidth>=1048576Kbps]
+12-10 23:56:34.519  1216  2077 D WIFI_P2P: evalRequest
+12-10 23:56:34.519  1216  2077 D WIFI_P2P:   done
+12-10 23:56:34.519  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 18. No change.
+12-10 23:56:34.519  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 11. No change.
+12-10 23:56:34.519  1216  2050 D WIFI_UT : got request NetworkRequest [ TRACK_DEFAULT id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ] with score 60
+12-10 23:56:34.519  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 192. No change.
+12-10 23:56:34.519  1216  2050 D WIFI_UT :   my score=2147483647, my filter=[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_ROAMING&NOT_CONGESTED Unwanted:  LinkUpBandwidth>=1048576Kbps LinkDnBandwidth>=1048576Kbps]
+12-10 23:56:34.519  1216  2050 D WIFI_UT : evalRequest
+12-10 23:56:34.519  1216  2050 D WIFI_UT :   needNetworkFor
+12-10 23:56:34.519  2471  2471 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ] with score 60
+12-10 23:56:34.521  2471  2471 D PhoneSwitcherNetworkRequstListener:   my score=101, my filter=[ Transports: CELLULAR Capabilities: MMS&SUPL&DUN&FOTA&IMS&CBS&IA&RCS&XCAP&EIMS&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&ENT1&FOC&MCX Unwanted:  Specifier: <android.net.MatchAllNetworkSpecifier@0>]
+12-10 23:56:34.521  2471  2471 D PhoneSwitcherNetworkRequstListener: evalRequest
+12-10 23:56:34.521  2471  2471 D PhoneSwitcherNetworkRequstListener:   needNetworkFor
+12-10 23:56:34.523  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 28. No change.
+12-10 23:56:34.523  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 33. No change.
+12-10 23:56:34.523  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 8. No change.
+12-10 23:56:34.523  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 17. No change.
+12-10 23:56:34.523  1216  2078 D ConnectivityService: sending notification CALLBACK_AVAILABLE for NetworkRequest [ TRACK_DEFAULT id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ]
+12-10 23:56:34.524  1216  2078 D ConnectivityService: rematching NetworkAgentInfo [WIFI () - 602]
+12-10 23:56:34.524  1216  2078 D ConnectivityService:  network has: [ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED Unwanted:  LinkUpBandwidth>=1048576Kbps LinkDnBandwidth>=1048576Kbps SignalStrength: -33 SSID: "Waibibabo"]
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 191. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 29. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 25. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 23. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 195. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 1. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 18. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 11. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 192. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 28. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 33. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 8. No change.
+12-10 23:56:34.524  1216  2078 D ConnectivityService: Network NetworkAgentInfo [WIFI () - 602] was already satisfying request 17. No change.
+12-10 23:56:34.525  1216  2078 D ConnectivityService: sending notification CALLBACK_AVAILABLE for NetworkRequest [ LISTEN id=196, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ]
+12-10 23:56:34.530  1216  2050 I WifiVendorHal: getWifiLinkLayerStats(l.2973) before calling iface.getLinkLayerStats
+12-10 23:56:34.538  1216  2050 I WifiVendorHal: getWifiLinkLayerStats(l.2973) after calling iface.getLinkLayerStats
+12-10 23:56:34.553  1216  2050 I WifiStateMachine: checkScoreBasedQuality -  mPreviousScore[0]:99 mPreviousScore[1]:96 mPreviousScore[2]:92 s2Score:93mPrevoiusScoreAverage:95
+12-10 23:56:34.634 28383 28804 W cr_media: getBluetoothAdapter() requires BLUETOOTH permission
+12-10 23:56:34.634 28383 28804 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-10 23:56:34.640  1216  2049 D WifiPermissionsUtil: canAccessScanResults: pkgName = android, uid = 1000
+12-10 23:56:34.648 28383 28819 I CameraManagerGlobal: Connecting to camera service
+12-10 23:56:34.652 28383 28819 D VendorTagDescriptor: addVendorDescriptor: vendor tag id 3854507339 added
+12-10 23:56:34.655 28383 28383 I ll.clashofclan: Rejecting re-init on previously-failed class java.lang.Class<WV.Qb0>: java.lang.NoClassDefFoundError: Failed resolution of: Landroidx/window/extensions/core/util/function/Consumer;
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan: Caused by: java.lang.ClassNotFoundException: Didn't find class "androidx.window.extensions.core.util.function.Consumer" on path: DexPathList[[zip file "/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk"],nativeLibraryDirectories=[/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/lib/arm64, /data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk!/lib/arm64-v8a, /system/lib64, /system/vendor/lib64]]
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:134)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan: 
+12-10 23:56:34.655 28383 28383 I ll.clashofclan: Rejecting re-init on previously-failed class java.lang.Class<WV.Qb0>: java.lang.NoClassDefFoundError: Failed resolution of: Landroidx/window/extensions/core/util/function/Consumer;
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.655 28383 28383 I ll.clashofclan: Caused by: java.lang.ClassNotFoundException: Didn't find class "androidx.window.extensions.core.util.function.Consumer" on path: DexPathList[[zip file "/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk"],nativeLibraryDirectories=[/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/lib/arm64, /data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk!/lib/arm64-v8a, /system/lib64, /system/vendor/lib64]]
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:134)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.656 28383 28383 I ll.clashofclan: 
+12-10 23:56:34.657 28383 28383 I ll.clashofclan: Rejecting re-init on previously-failed class java.lang.Class<WV.Qb0>: java.lang.NoClassDefFoundError: Failed resolution of: Landroidx/window/extensions/core/util/function/Consumer;
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan: Caused by: java.lang.ClassNotFoundException: Didn't find class "androidx.window.extensions.core.util.function.Consumer" on path: DexPathList[[zip file "/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk"],nativeLibraryDirectories=[/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/lib/arm64, /data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk!/lib/arm64-v8a, /system/lib64, /system/vendor/lib64]]
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:134)
+12-10 23:56:34.657 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.658 28383 28383 I ll.clashofclan: 
+12-10 23:56:34.659 28383 28383 I ll.clashofclan: Rejecting re-init on previously-failed class java.lang.Class<WV.Qb0>: java.lang.NoClassDefFoundError: Failed resolution of: Landroidx/window/extensions/core/util/function/Consumer;
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan: Caused by: java.lang.ClassNotFoundException: Didn't find class "androidx.window.extensions.core.util.function.Consumer" on path: DexPathList[[zip file "/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk"],nativeLibraryDirectories=[/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/lib/arm64, /data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk!/lib/arm64-v8a, /system/lib64, /system/vendor/lib64]]
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:134)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan: 
+12-10 23:56:34.660 28383 28383 I ll.clashofclan: Rejecting re-init on previously-failed class java.lang.Class<WV.Qb0>: java.lang.NoClassDefFoundError: Failed resolution of: Landroidx/window/extensions/core/util/function/Consumer;
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan: Caused by: java.lang.ClassNotFoundException: Didn't find class "androidx.window.extensions.core.util.function.Consumer" on path: DexPathList[[zip file "/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk"],nativeLibraryDirectories=[/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/lib/arm64, /data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk!/lib/arm64-v8a, /system/lib64, /system/vendor/lib64]]
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:134)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.660 28383 28383 I ll.clashofclan: 
+12-10 23:56:34.661 28383 28383 I ll.clashofclan: Rejecting re-init on previously-failed class java.lang.Class<WV.Qb0>: java.lang.NoClassDefFoundError: Failed resolution of: Landroidx/window/extensions/core/util/function/Consumer;
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan: Caused by: java.lang.ClassNotFoundException: Didn't find class "androidx.window.extensions.core.util.function.Consumer" on path: DexPathList[[zip file "/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk"],nativeLibraryDirectories=[/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/lib/arm64, /data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk!/lib/arm64-v8a, /system/lib64, /system/vendor/lib64]]
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:134)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan: 
+12-10 23:56:34.661 28383 28383 I ll.clashofclan: Rejecting re-init on previously-failed class java.lang.Class<WV.Qb0>: java.lang.NoClassDefFoundError: Failed resolution of: Landroidx/window/extensions/core/util/function/Consumer;
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan: Caused by: java.lang.ClassNotFoundException: Didn't find class "androidx.window.extensions.core.util.function.Consumer" on path: DexPathList[[zip file "/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk"],nativeLibraryDirectories=[/data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/lib/arm64, /data/app/com.google.android.webview-UIbYGQWLnf8vtE5cG71nEw==/base.apk!/lib/arm64-v8a, /system/lib64, /system/vendor/lib64]]
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:134)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void J.N.VJOO(int, long, java.lang.Object, java.lang.Object) (chromium-SystemWebViewGoogle.aab-stable-720417901:-2)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void org.chromium.content.browser.webcontents.WebContentsImpl.g(java.lang.String, WV.d7) (chromium-SystemWebViewGoogle.aab-stable-720417901:14)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void org.chromium.android_webview.AwContents.l(java.lang.String, WV.td) (chromium-SystemWebViewGoogle.aab-stable-720417901:22)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.webview.chromium.WebViewChromium.evaluateJavaScript(java.lang.String, android.webkit.ValueCallback) (chromium-SystemWebViewGoogle.aab-stable-720417901:46)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.webkit.WebView.evaluateJavascript(java.lang.String, android.webkit.ValueCallback) (WebView.java:1113)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.K0(java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:41)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.TitanWebView.E(com.supercell.titan.TitanWebView, java.lang.String) (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:1)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.supercell.titan.m2.run() (r8-map-id-6b4adfc85bf51e05b4941b8dd69360ac528c6a19680ee464ae673a928ebd1cf0:4)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.os.Looper.loop() (Looper.java:214)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:7050)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:494)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:965)
+12-10 23:56:34.661 28383 28383 I ll.clashofclan: 
+12-10 23:56:34.702 28383 28383 I Choreographer: Skipped 79 frames!  The application may be doing too much work on its main thread.
+12-10 23:56:34.714 28383 28464 I OpenGLRenderer: Davey! duration=1342ms; Flags=0, IntendedVsync=3151175499104, Vsync=3152492165718, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=3152506390359, AnimationStart=3152506542547, PerformTraversalsStart=3152506964682, DrawStart=3152508712807, SyncQueued=3152509122130, SyncStart=3152509231297, IssueDrawCommandsStart=3152510204578, SwapBuffers=3152511800984, FrameCompleted=3152518135411, DequeueBufferDuration=296000, QueueBufferDuration=354000, 
+12-10 23:56:34.720 28781 28812 I cr_LibraryLoader: Successfully loaded native library
+12-10 23:56:34.738  1216 13423 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383
+12-10 23:56:34.738  1216 13423 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.738  1216 13423 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383, networkInfo: [type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:34.739  1216 13423 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383
+12-10 23:56:34.739  1216 13423 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.739  1216 13423 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383, networkInfo: [type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:34.740  1216 13423 D ConnectivityService: Vpn: getActiveNetworkForUidInternal: 10213, false, false, DISCONNECTED
+12-10 23:56:34.740  1216 13423 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.740  1216 14254 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383
+12-10 23:56:34.740  1216 14254 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.740  1216 14254 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383, networkInfo: [type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:34.741  1216 14254 D ConnectivityService: Vpn: getActiveNetworkForUidInternal: 10213, false, false, DISCONNECTED
+12-10 23:56:34.741  1216 14254 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.741  1216 13423 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383
+12-10 23:56:34.741  1216 13423 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:34.742  1216 13423 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383, networkInfo: [type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:34.748 28781 28812 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms, 0 samples were dropped.
+12-10 23:56:34.759   618   628 D EnterpriseController: netId is 0
+12-10 23:56:34.759   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:34.760   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 0
+12-10 23:56:34.784 28383 28383 D InputMethodManager: HSIFW - flag : 0 Pid : 28383
+12-10 23:56:34.784  1216 13423 V InputMethodManagerService: Client requesting input be hidden, flags : 0
+12-10 23:56:34.785  1216 13423 V InputMethodManagerService: hideCurrentInputLocked : shouldHideSoftInput is false
+12-10 23:56:34.796  1216  2314 V WindowManager: Relayout Window{c219d2c u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}: viewVisibility=0 req=1665x810 {(0,0)(fillxfill) sim={state=unchanged adjust=nothing} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x1030001 preferredDisplayMode=1
+12-10 23:56:34.796  1216  2314 V WindowManager:   fl=KEEP_SCREEN_ON LAYOUT_IN_SCREEN FULLSCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED TRANSLUCENT_NAVIGATION
+12-10 23:56:34.796  1216  2314 V WindowManager:   pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND  remains{ 0x1000000 }
+12-10 23:56:34.796  1216  2314 V WindowManager:   vsysui=HIDE_NAVIGATION FULLSCREEN LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN IMMERSIVE_STICKY LIGHT_NAVIGATION_BAR naviIconColor=0}
+12-10 23:56:34.798  1216  2314 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:34.798  1216  2314 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:34.802 28383 28383 D ViewRootImpl@252ac1[GameAppTencent]: Relayout returned: old=[0,0][1665,810] new=[0,0][1665,810] result=0x1 surface={valid=true 534714515456} changed=false
+12-10 23:56:34.803 28383 28383 D InputMethodManager: HSIFW - flag : 0 Pid : 28383
+12-10 23:56:34.803  1216  2314 V InputMethodManagerService: Client requesting input be hidden, flags : 0
+12-10 23:56:34.803  1216  2314 V InputMethodManagerService: hideCurrentInputLocked : shouldHideSoftInput is false
+12-10 23:56:34.818  1216  2314 D ActivityManager: setRequestedOrientation(6) from com.tencent.tmgp.supercell.clashofclans
+12-10 23:56:34.825  1216 13423 V WindowManager: Relayout Window{c219d2c u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}: viewVisibility=0 req=1665x810 {(0,0)(fillxfill) sim={state=unchanged adjust=nothing} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x1030001 preferredDisplayMode=1
+12-10 23:56:34.825  1216 13423 V WindowManager:   fl=KEEP_SCREEN_ON LAYOUT_IN_SCREEN FULLSCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED TRANSLUCENT_NAVIGATION
+12-10 23:56:34.825  1216 13423 V WindowManager:   pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND  remains{ 0x1000000 }
+12-10 23:56:34.825  1216 13423 V WindowManager:   vsysui=HIDE_NAVIGATION FULLSCREEN LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN IMMERSIVE_STICKY LIGHT_NAVIGATION_BAR naviIconColor=0}
+12-10 23:56:34.827  1216 13423 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:34.827  1216 13423 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:34.834 28383 28383 D ViewRootImpl@252ac1[GameAppTencent]: Relayout returned: old=[0,0][1665,810] new=[0,0][1665,810] result=0x1 surface={valid=true 534714515456} changed=false
+12-10 23:56:34.930 28781 28812 W chromium: [WARNING:content/child/runtime_features.cc:556] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-10 23:56:34.930 28781 28812 W chromium: [WARNING:content/child/runtime_features.cc:581] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-10 23:56:34.930 28781 28812 W chromium: [WARNING:content/child/runtime_features.cc:602] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-10 23:56:34.971  2628  5783 I FontLog : (REDACTED) Received query %s, URI %s
+12-10 23:56:34.972  2628  5783 I FontLog : (REDACTED) Query [%s] resolved to %s
+12-10 23:56:34.985  2628  5783 I FontLog : (REDACTED) Font PFD returned from cache for %s
+12-10 23:56:34.986  2628  5783 I FontLog : (REDACTED) Fetch %s end status %s
+12-10 23:56:35.004  2628  2628 D BoundBrokerSvc: onRebind: Intent { act=com.google.android.gms.auth.aang.events.services.START dat=chimera-action: cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-10 23:56:35.015  2628  5311 I FontLog : (REDACTED) Pulling font file for id = %d, cache size = %d
+12-10 23:56:35.025  2628  5311 I FontLog : (REDACTED) Received query %s, URI %s
+12-10 23:56:35.025  2628  5311 I FontLog : (REDACTED) Query [%s] resolved to %s
+12-10 23:56:35.029  2628  5311 I FontLog : (REDACTED) Fetch %s end status %s
+12-10 23:56:35.033  2628  5311 I FontLog : (REDACTED) Pulling font file for id = %d, cache size = %d
+12-10 23:56:35.044  2628  5311 I FontLog : (REDACTED) Received query %s, URI %s
+12-10 23:56:35.045  2628  5311 I FontLog : (REDACTED) Query [%s] resolved to %s
+12-10 23:56:35.048  2628  5311 I FontLog : (REDACTED) Font PFD returned from cache for %s
+12-10 23:56:35.049  2628  5311 I FontLog : (REDACTED) Fetch %s end status %s
+12-10 23:56:35.075  2628  5783 I FontLog : (REDACTED) Pulling font file for id = %d, cache size = %d
+12-10 23:56:35.087  2628  5783 I FontLog : (REDACTED) Received query %s, URI %s
+12-10 23:56:35.087  2628  5783 I FontLog : (REDACTED) Query [%s] resolved to %s
+12-10 23:56:35.091  2628  5783 I FontLog : (REDACTED) Font PFD returned from cache for %s
+12-10 23:56:35.091  2628  5783 I FontLog : (REDACTED) Fetch %s end status %s
+12-10 23:56:35.097   728   728 I lmkd    : cached 0, sandbox(not0) 0
+12-10 23:56:35.098   728   728 I lmkd    : Reclaim Mem 'com.samsung.visionprovider:VisionFramework' (20466), uid 5019, oom_adj 904, state 18 to free 56500kB
+12-10 23:56:35.098   728   728 I lmkd    : Killing to reclaim 49116kB, reclaimed 56500kB at oom_adj 900
+12-10 23:56:35.111  2628  5783 I FontLog : (REDACTED) Pulling font file for id = %d, cache size = %d
+12-10 23:56:35.130  2628  5783 I FontLog : (REDACTED) Received query %s, URI %s
+12-10 23:56:35.130  2628  5783 I FontLog : (REDACTED) Query [%s] resolved to %s
+12-10 23:56:35.132  2628  5783 I FontLog : (REDACTED) Font PFD returned from cache for %s
+12-10 23:56:35.132  2628  5783 I FontLog : (REDACTED) Fetch %s end status %s
+12-10 23:56:35.141  2628  5783 I FontLog : (REDACTED) Pulling font file for id = %d, cache size = %d
+12-10 23:56:35.160   728   728 I lmkd    : 32(delay),94(swap) memory pressure events were skipped after a kill!
+12-10 23:56:35.160   619   619 I Zygote  : Process 20466 exited due to signal (9)
+12-10 23:56:35.160  1216 13423 I ActivityManager: Process com.samsung.visionprovider:VisionFramework (pid 20466) has died: cch+4CEM (22,1051)
+12-10 23:56:35.161  1216  1328 W libprocessgroup: kill(-20466, 9) failed: No such process
+12-10 23:56:35.161  1216  1328 I libprocessgroup: Successfully killed process cgroup uid 5019 pid 20466 in 0ms
+12-10 23:56:35.167  2421  2463 D ForegroundUtils: could not check pending caller
+12-10 23:56:35.169  1216 13423 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:35.169  1216 13423 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:35.340 28383 28809 W AudioCapabilities: Unsupported mime audio/ac4
+12-10 23:56:35.341 28383 28809 W AudioCapabilities: Unsupported mime audio/x-ima
+12-10 23:56:35.349 28383 28809 W AudioCapabilities: Unsupported mime audio/eac3-joc
+12-10 23:56:35.349 28383 28809 W AudioCapabilities: Unsupported mime audio/evrc
+12-10 23:56:35.352 28383 28809 W AudioCapabilities: Unsupported mime audio/mpeg-L1
+12-10 23:56:35.352 28383 28809 W AudioCapabilities: Unsupported mime audio/mpeg-L2
+12-10 23:56:35.353 28383 28809 W AudioCapabilities: Unsupported mime audio/qcelp
+12-10 23:56:35.357 28383 28809 W AudioCapabilities: Unsupported mime audio/x-ms-wma
+12-10 23:56:35.359 28383 28809 W AudioCapabilities: Unsupported mime audio/evrc
+12-10 23:56:35.362 28383 28809 W AudioCapabilities: Unsupported mime audio/qcelp
+12-10 23:56:35.381 28383 28809 W VideoCapabilities: Unrecognized profile 4 for video/hevc
+12-10 23:56:35.386 28383 28809 W VideoCapabilities: Unsupported mime video/mp43
+12-10 23:56:35.389 28383 28809 W VideoCapabilities: Unrecognized profile/level 1/32 for video/mp4v-es
+12-10 23:56:35.389 28383 28809 W VideoCapabilities: Unrecognized profile/level 32768/2 for video/mp4v-es
+12-10 23:56:35.389 28383 28809 W VideoCapabilities: Unrecognized profile/level 32768/64 for video/mp4v-es
+12-10 23:56:35.390 28383 28809 W VideoCapabilities: Unsupported mime video/wvc1
+12-10 23:56:35.391 28383 28809 W VideoCapabilities: Unsupported mime video/wvc1
+12-10 23:56:35.406 28383 28809 W VideoCapabilities: Unsupported mime video/x-ms-wmv7
+12-10 23:56:35.407 28383 28809 W VideoCapabilities: Unsupported mime video/x-ms-wmv8
+12-10 23:56:35.416 28383 28809 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-10 23:56:35.516  1216  2039 D NetSpeedPolicy: bg app size is 0.
+12-10 23:56:35.643  1216  2049 D WifiPermissionsUtil: canAccessScanResults: pkgName = android, uid = 1000
+12-10 23:56:36.168 28383 28383 I AndroidFlutterBridgeImpl: Message buffer: ptr=0x7c5c043c00, size=1301
+12-10 23:56:36.168 28383 28383 D SupercellId: handleMessage: sign
+12-10 23:56:36.171   618   628 D EnterpriseController: netId is 0
+12-10 23:56:36.171   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:36.171   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 2
+12-10 23:56:36.200  1216 14254 V WindowManager: Relayout Window{c219d2c u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}: viewVisibility=0 req=1665x810 {(0,0)(fillxfill) sim={state=unchanged adjust=nothing} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x1030001 preferredDisplayMode=1
+12-10 23:56:36.200  1216 14254 V WindowManager:   fl=LAYOUT_IN_SCREEN FULLSCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED TRANSLUCENT_NAVIGATION
+12-10 23:56:36.200  1216 14254 V WindowManager:   pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND  remains{ 0x1000000 }
+12-10 23:56:36.200  1216 14254 V WindowManager:   vsysui=HIDE_NAVIGATION FULLSCREEN LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN IMMERSIVE_STICKY LIGHT_NAVIGATION_BAR naviIconColor=0}
+12-10 23:56:36.201  1216 14254 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:36.202  1216 14254 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:36.203  1216 14254 D PowerManagerService: [api] release WakeLock SCREEN_BRIGHT_WAKE_LOCK        'WindowManager' ON_AFTER_RELEASE ACQ=-3s643ms (uid=1000 pid=1216 ws=WorkSource{10213}) (0x0)
+12-10 23:56:36.203  1216 14254 D EdgeLightingManager: hideForWakeLock packageName=android
+12-10 23:56:36.203  1216 14254 D EdgeLightingManager: isCallingUserSupported : callingUserId=0, mUserId=0, isDualAppId=false
+12-10 23:56:36.203  1216 14254 D EdgeLightingClientManager: isAvailableEdgeLighting: condition=2 mCondition=0 mIsConnected=false0
+12-10 23:56:36.203  1216 14254 D EdgeLightingManager: hideForWakeLockInternal : return false by isAvailableEdgeLighting.
+12-10 23:56:36.203  1216 14254 D PowerManagerService: [api] applyWakeLockFlagsOnReleaseLocked : userActivityNoUpdateLocked is called : SCREEN_BRIGHT_WAKE_LOCK        'WindowManager' ON_AFTER_RELEASE (uid=1000 pid=1216 ws=WorkSource{10213})
+12-10 23:56:36.208 28383 28383 D ViewRootImpl@252ac1[GameAppTencent]: Relayout returned: old=[0,0][1665,810] new=[0,0][1665,810] result=0x1 surface={valid=true 534714515456} changed=false
+12-10 23:56:36.511  1216 14254 D CustomFrequencyManagerService: releaseDVFSLockLocked : Getting Lock type frm List : DVFS_MIN_LIMIT  frequency : 2361600  uid : 1000  pid : 1216  tag : com.samsung.android.game.gos@1
+12-10 23:56:36.630   618   628 D EnterpriseController: netId is 0
+12-10 23:56:36.631   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:36.631   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 2
+12-10 23:56:36.649  1216  2049 D WifiTrafficPoller: TrafficStats TxPkts=169987 RxPkts=972997 TxBytes=18460106 RxBytes=1361904346 , Foreground uid=10213 pkgName=com.tencent.tmgp.supercell.clashofclans TxPackets=157869 RxPackets=960353 TxBytes=11661162 RxBytes=1358390893
+12-10 23:56:36.650  1216  2049 D WifiPermissionsUtil: canAccessScanResults: pkgName = android, uid = 1000
+12-10 23:56:36.709   618   628 D EnterpriseController: netId is 0
+12-10 23:56:36.709   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:36.709   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 2
+12-10 23:56:36.856 11995 12096 D MSF.C.StatReport: try wait to report
+12-10 23:56:36.937 28383 28492 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:36.937 28383 28712 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:36.937 28383 28492 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:36.937 28383 28712 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:36.938   618   628 D EnterpriseController: netId is 0
+12-10 23:56:36.938   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:36.938   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 0
+12-10 23:56:36.939   618   628 D EnterpriseController: netId is 0
+12-10 23:56:36.939   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:36.939   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 0
+12-10 23:56:36.945  1216 14254 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383
+12-10 23:56:36.946  1216 14254 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:36.947  1216 14254 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383, networkInfo: [type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:36.951  2905  2905 D io_stats: !@   8,0 r 306409 20010608 w 52754 2638240 d 5428 2249500 f 2772 9986 iot 116670 100688 th 102400 102400 86728 pt 600 inp 2 0 3154.753
+12-10 23:56:36.957 28383 28591 I System.out: (HTTPLog)-Static: isSBSettingEnabled false
+12-10 23:56:36.958   618   628 D EnterpriseController: netId is 0
+12-10 23:56:36.958   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:36.958   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 0
+12-10 23:56:36.960  1216 14254 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383
+12-10 23:56:36.960  1216 14254 D ConnectivityService: isNetworkWithLinkPropertiesBlocked: uid=10213, vpn=DISCONNECTED,false
+12-10 23:56:36.960   618   628 D EnterpriseController: netId is 0
+12-10 23:56:36.960   618   628 E Netd    : getNetworkForDns: getNetId from enterpriseCtrl is netid 0
+12-10 23:56:36.960   618   628 D DnsProxyListener: DNSDBG::dns addrinfo af 0
+12-10 23:56:36.960  1216 14254 D ConnectivityService: filterNetworkStateForUid() uid: 10213, pid: 28383, networkInfo: [type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]
+12-10 23:56:37.271  1216  1989 W InputDispatcher: channel '9581a30 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)' ~ Consumer closed input channel or an error occurred.  events=0x9, fd=326
+12-10 23:56:37.271  1216  1989 E InputDispatcher: channel '9581a30 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-10 23:56:37.295  1216 14254 I ActivityManager: Process com.google.android.webview:sandboxed_process0 (pid 28781) has died: fore TOP (672,1123)
+12-10 23:56:37.295  1216  1328 W libprocessgroup: Failed to open process cgroup uid 99016 pid 28781: No such file or directory
+12-10 23:56:37.296  1216  1328 E libprocessgroup: Error encountered killing process cgroup uid 99016 pid 28781: No such file or directory
+12-10 23:56:37.296  1216 14254 W ActivityManager: Scheduling restart of crashed service com.tencent.tmgp.supercell.clashofclans/org.chromium.content.app.SandboxedProcessService0 in 1000ms
+12-10 23:56:37.296  2262  2262 I Zygote  : Process 28781 exited cleanly (0)
+12-10 23:56:37.299  1216 14254 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:37.299  1216 14254 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:37.302  2421  2463 D ForegroundUtils: could not check pending caller
+12-10 23:56:37.305   727   727 V APM_AudioPolicyManager: AudioPolicyManager:setRecordSilenced(uid:99016, silenced:1)
+12-10 23:56:37.338  1216  1989 W InputDispatcher: channel 'c219d2c com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)' ~ Consumer closed input channel or an error occurred.  events=0x9, fd=325
+12-10 23:56:37.339  1216  1989 E InputDispatcher: channel 'c219d2c com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-10 23:56:37.341  1216  2554 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=196, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ], android.os.BinderProxy@58c9202)
+12-10 23:56:37.342   729   729 I SurfaceFlinger: id=824 Removed SurfaceView - com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent@5203266@0[28383]#0 (1/55)
+12-10 23:56:37.342   729   729 I SurfaceFlinger: id=825 Removed Background for -SurfaceView - com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent@5203266@0[28383]#0 (0/54)
+12-10 23:56:37.343  1216  2420 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=193, [ Transports: CELLULAR|WIFI|ETHERNET|VPN|WIFI_AWARE|LOWPAN Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN Unwanted:  Uid: 10213] ], android.os.BinderProxy@e2f713)
+12-10 23:56:37.343  1216 13423 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ], android.os.BinderProxy@39d2d50)
+12-10 23:56:37.343  1216  5475 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ], android.os.BinderProxy@99adb49)
+12-10 23:56:37.343  1216  2078 D ConnectivityService: releasing NetworkRequest [ LISTEN id=196, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ] (release request)
+12-10 23:56:37.344  1216  3329 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=190, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED Unwanted:  Uid: 10213] ], android.os.BinderProxy@935cc4e)
+12-10 23:56:37.345   619   619 I Zygote  : Process 28383 exited due to signal (7)
+12-10 23:56:37.346  1216  2078 D ConnectivityService: releasing NetworkRequest [ LISTEN id=193, [ Transports: CELLULAR|WIFI|ETHERNET|VPN|WIFI_AWARE|LOWPAN Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN Unwanted:  Uid: 10213] ] (release request)
+12-10 23:56:37.346  1216  4655 I WindowManager: WIN DEATH: Window{9581a30 u0 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}
+12-10 23:56:37.346  1216  4655 W InputDispatcher: Attempted to unregister already unregistered input channel '9581a30 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)'
+12-10 23:56:37.347  1216  4655 V WindowManager: Remove Window{9581a30 u0 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}: mSurfaceController=null mAnimatingExit=false mRemoveOnExit=false mHasSurface=false surfaceShowing=false isAnimationSet=false app-animation=false mWillReplaceWindow=false inPendingTransaction=false mDisplayFrozen=false callers=com.android.server.wm.WindowState.access$300:281 com.android.server.wm.WindowState$DeathRecipient.binderDied:3364 android.os.BinderProxy.sendDeathNotice:1211 <bottom of call stack> <bottom of call stack> <bottom of call stack> 
+12-10 23:56:37.349  1216  2314 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=192, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ], android.os.BinderProxy@27bf16f)
+12-10 23:56:37.349   729   729 I Layer   : id=824 onRemoved SurfaceView - com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent@5203266@0[28383]#0 
+12-10 23:56:37.350  1216  2078 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ] (release request)
+12-10 23:56:37.350  1216  7209 I ActivityManager: Process com.tencent.tmgp.supercell.clashofclans (pid 28383) has died: fore TOP (674,1123)
+12-10 23:56:37.350  1216  2078 D ConnectivityService:  Removing from current network NetworkAgentInfo [WIFI () - 602], leaving 30 requests.
+12-10 23:56:37.351   729   729 I Layer   : id=825 onRemoved Background for -SurfaceView - com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent@5203266@0[28383]#0 
+12-10 23:56:37.351  1216  2078 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ] (release request)
+12-10 23:56:37.352  1216  1328 W libprocessgroup: kill(-28383, 9) failed: No such process
+12-10 23:56:37.352  1216  1328 I libprocessgroup: Successfully killed process cgroup uid 10213 pid 28383 in 0ms
+12-10 23:56:37.352  1216  2034 D InputTransport: Input channel destroyed: fd=523
+12-10 23:56:37.353  1216  2078 D ConnectivityService:  Removing from current network NetworkAgentInfo [WIFI () - 602], leaving 29 requests.
+12-10 23:56:37.354  3730  3730 D InputTransport: Input channel destroyed: fd=71
+12-10 23:56:37.354  2628  2628 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.safebrowsing.SafeBrowsingService.START dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsApiService }
+12-10 23:56:37.355  7686  7686 D GOS:IpmCore: setEnableToTGPA false
+12-10 23:56:37.355  7686  7686 D GOS:ExternalSdkCore: restoreDefault()
+12-10 23:56:37.355  1216  4655 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:37.355  1216  4655 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:37.356   729   729 E HWComposer: presentAndGetReleaseFences: present failed for display 0: NotValidated (7)
+12-10 23:56:37.356   729   729 D SurfaceFlinger: postFramebuffer : visible layers are empty!!
+12-10 23:56:37.356   729   785 I SurfaceFlinger: id=830 Removed 9581a30 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent#0 (1/53)
+12-10 23:56:37.358  1216  4655 D InputTransport: Input channel destroyed: fd=326
+12-10 23:56:37.358  1216  2039 D NetSpeedMonitor: fg switch to bg, app uid = 10213 package name = com.tencent.tmgp.supercell.clashofclans
+12-10 23:56:37.358  1216  2039 I NetSpeedMonitor: bg app uid = 10213 packagename com.tencent.tmgp.supercell.clashofclans
+12-10 23:56:37.358  2421  2463 D ForegroundUtils: could not check pending caller
+12-10 23:56:37.359  1216  1238 I WindowManager: WIN DEATH: Window{c219d2c u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}
+12-10 23:56:37.359 23433 23455 I SAMSUNGPAY.C.Enabler.Hint_ProcessStatusChange: invoke foreground activities changed - onProcessDied pid:28383 uid : 10213
+12-10 23:56:37.359  1216  1238 W InputDispatcher: Attempted to unregister already unregistered input channel 'c219d2c com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent (server)'
+12-10 23:56:37.360  1216  1238 V WindowManager: Remove Window{c219d2c u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}: mSurfaceController=Surface(name=com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent[28383])/@0x40a058a mAnimatingExit=false mRemoveOnExit=false mHasSurface=true surfaceShowing=true isAnimationSet=false app-animation=false mWillReplaceWindow=false inPendingTransaction=false mDisplayFrozen=false callers=com.android.server.wm.WindowState.access$300:281 com.android.server.wm.WindowState$DeathRecipient.binderDied:3364 android.os.BinderProxy.sendDeathNotice:1211 <bottom of call stack> <bottom of call stack> <bottom of call stack> 
+12-10 23:56:37.360  1216  7209 W ActivityManager: Force removing ActivityRecord{aaefa07 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent t749}: app died, no saved state
+12-10 23:56:37.361  1216  1238 I WindowManager: Destroying surface Surface(name=com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent[28383])/@0x40a058a called by com.android.server.wm.WindowStateAnimator.destroySurface:1880 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:838 com.android.server.wm.WindowState.removeImmediately:2730 com.android.server.wm.WindowState.removeIfPossible:2880 com.android.server.wm.WindowState.access$300:281 com.android.server.wm.WindowState$DeathRecipient.binderDied:3364 android.os.BinderProxy.sendDeathNotice:1211 <bottom of call stack> 
+12-10 23:56:37.361  1216  2078 D ConnectivityService: releasing NetworkRequest [ LISTEN id=190, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED Unwanted:  Uid: 10213] ] (release request)
+12-10 23:56:37.361   729   785 I SurfaceFlinger: id=823 Removed com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent[28383]#0 (0/52)
+12-10 23:56:37.362  1216  2078 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=192, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10213] ] (release request)
+12-10 23:56:37.362  1216  2078 D ConnectivityService:  Removing from current network NetworkAgentInfo [WIFI () - 602], leaving 27 requests.
+12-10 23:56:37.365  1216  1238 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:37.365  1216  1238 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:37.365   729   729 I Layer   : id=823 onRemoved com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent[28383]#0 
+12-10 23:56:37.365   729   729 I Layer   : id=830 onRemoved 9581a30 Panel:com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent#0 
+12-10 23:56:37.366   729   785 I SurfaceFlinger: id=822 Removed c219d2c com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent#0 (0/51)
+12-10 23:56:37.367  1216  1238 D InputDispatcher: Focus left window (28383): c219d2c 0
+12-10 23:56:37.367  1216  1238 D InputTransport: Input channel destroyed: fd=325
+12-10 23:56:37.368  1216  1238 V WindowManager: Changing focus from Window{c219d2c u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent} to null Callers=com.android.server.wm.WindowState.removeIfPossible:2886 com.android.server.wm.WindowState.access$300:281 com.android.server.wm.WindowState$DeathRecipient.binderDied:3364 android.os.BinderProxy.sendDeathNotice:1211 
+12-10 23:56:37.370   729   729 E HWComposer: presentAndGetReleaseFences: present failed for display 0: NotValidated (7)
+12-10 23:56:37.370   729   729 D SurfaceFlinger: postFramebuffer : visible layers are empty!!
+12-10 23:56:37.372  1216  1364 D InputManager-JNI: setVirtualDisplayViewports: return because there is no change
+12-10 23:56:37.372  1216  1216 D Telecom:SamsungPrebindingServiceImpl: onTopActivityChanged : ComponentInfo{com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}
+12-10 23:56:37.373  1216  7209 I WindowManager: Cancelling animation restarting=false, leash=null, surface=Surface(name=AppWindowToken{e76d95d token=Token{518c734 ActivityRecord{aaefa07 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent t749}}})/@0xcc5d3cd, parent=Surface(name=Task=749)/@0xe2ce305
+12-10 23:56:37.374  1216  7209 D InputDispatcher: Focused application released
+12-10 23:56:37.376  1216  7209 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:37.377  1216  7209 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:37.377   729   785 I SurfaceFlinger: id=813 Removed Task=749#0 (1/50)
+12-10 23:56:37.378   729   785 W SurfaceFlinger: Attempting to destroy on removed layer: AppWindowToken{e76d95d token=Token{518c734 ActivityRecord{aaefa07 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent t749}}}#0
+12-10 23:56:37.380  1216  7209 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:37.381  1216  7209 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:37.382   729   729 I Layer   : id=813 onRemoved Task=749#0 
+12-10 23:56:37.382   729   729 I Layer   : id=814 onRemoved AppWindowToken{e76d95d token=Token{518c734 ActivityRecord{aaefa07 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent t749}}}#0 
+12-10 23:56:37.382   729   729 I Layer   : id=822 onRemoved c219d2c com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent#0 
+12-10 23:56:37.385   729   729 E HWComposer: presentAndGetReleaseFences: present failed for display 0: NotValidated (7)
+12-10 23:56:37.385   729   729 D SurfaceFlinger: postFramebuffer : visible layers are empty!!
+12-10 23:56:37.385  1216  7209 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:37.385  1216  7209 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:37.387   729   785 I SurfaceFlinger: id=812 Removed animation background stackId=25#0 (0/48)
+12-10 23:56:37.388  1216  1741 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:37.389  1216  1741 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:37.390   729   785 I SurfaceFlinger: id=811 Removed Stack=25#0 (4/47)
+12-10 23:56:37.392  1216  7209 D CustomFrequencyManagerService: acquireDVFSLockLocked : type : DVFS_MIN_LIMIT  frequency : 2361600  uid : 1000  pid : 1216  pkgName : AMS_APP_HOME@CPU_MIN@49
+12-10 23:56:37.393  1216  7209 D ActivityManagerPerformance: AMP_acquire() HOME
+12-10 23:56:37.393  1216  7209 V WindowManager: Setting visibility of Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}: true, caller=com.android.server.wm.WindowContainer.sendAppVisibilityToClients:623 com.android.server.wm.AppWindowToken.setClientHidden:460 com.android.server.wm.AppWindowContainerController.setVisibility:440 com.android.server.am.ActivityRecord.setVisibility:1894 com.android.server.am.ActivityStack.resumeTopActivityInnerLocked:3077 
+12-10 23:56:37.394  1216  7209 D InputDispatcher: Focused application set to: 79d84fc
+12-10 23:56:37.397  1216  7209 V WindowOrientationListener: getProposedRotation :-1
+12-10 23:56:37.397  1216  7209 V WindowManager: rotationForOrientationLw(orient=5, last=1); user=0  sensorRotation=-1 mLidState=-1 mDockMode=0 mHdmiPlugged=false
+12-10 23:56:37.398  1216  7209 D SamsungPhoneWindowManager: setRotationLw: rotation=0
+12-10 23:56:37.398  1216  7209 D SamsungPhoneWindowManager: sRotationBooster.acquire()
+12-10 23:56:37.398  1216  7209 D CustomFrequencyManagerService: acquireDVFSLockLocked : type : DVFS_MIN_LIMIT  frequency : 2361600  uid : 1000  pid : 1216  pkgName : PWM_ROTATION@CPU_MIN@62
+12-10 23:56:37.398   729   729 I Layer   : id=812 onRemoved animation background stackId=25#0 
+12-10 23:56:37.398   729   729 I Layer   : id=811 onRemoved Stack=25#0 
+12-10 23:56:37.399  3333  3333 I Launcher: onWindowVisibilityChanged : false
+12-10 23:56:37.399  1216 28866 D TspStateManagerInternal: update cmd=set_grip_data,1,40,10,10,0
+12-10 23:56:37.399  1216  7209 D InputDispatcher: setInputDispatchMode: enabled=1, frozen=1
+12-10 23:56:37.400   727  1495 V APM_AudioPolicyManager: stopOutput() output 29, stream 3, session 225
+12-10 23:56:37.400   727  1495 V APM_AudioPolicyManager: setLoggingHwData() type(1) device(0x2) time(10) volume(0)
+12-10 23:56:37.400   727  1495 V APM_AudioPolicyManager: setBeaconMute(1) mBeaconMuteRefCount=0 mBeaconPlayingRefCount=0
+12-10 23:56:37.400   727  1495 V APM_AudioPolicyManager: getNewOutputDevice() selected device 0
+12-10 23:56:37.400   727  1495 V APM_AudioPolicyManager: setOutputDevice() device 0000 delayMs 100
+12-10 23:56:37.400   727  1495 V APM_AudioPolicyManager: setOutputDevice() prevDevice 0x0002
+12-10 23:56:37.401   727  1495 V APM_AudioPolicyManager: setOutputDevice() setting same device 0x0000 or null device
+12-10 23:56:37.401   727  1495 V APM_AudioPolicyManager: selectOutputForMusicEffects selected output 13
+12-10 23:56:37.401   727  1495 V APM_AudioPolicyManager: releaseOutput() 29
+12-10 23:56:37.401   729   729 E HWComposer: presentAndGetReleaseFences: present failed for display 0: NotValidated (7)
+12-10 23:56:37.401   729   729 D SurfaceFlinger: postFramebuffer : visible layers are empty!!
+12-10 23:56:37.402   729   729 I SurfaceFlinger: id=832 createSurf (1080x2220),2 flag=4, ScreenshotSurface#0
+12-10 23:56:37.416   729   729 E HWComposer: presentAndGetReleaseFences: present failed for display 0: NotValidated (7)
+12-10 23:56:37.417   729   729 D SurfaceFlinger: postFramebuffer : visible layers are empty!!
+12-10 23:56:37.422  1216  7209 I SamsungPhoneWindowManager: setInitialDefaultDisplaySize: width=1080, height=2220, density=480, initWidth=1440, initHeight=2960, initDensity=640
+12-10 23:56:37.422  1216  7209 D TspStateManagerInternal: updateDefaultValue customSetting=null
+12-10 23:56:37.426  1216  7209 I ActivityManager: Config changes=20000480 {1.0 ?mcc?mnc [zh_CN_#Hans] ldltr sw360dp w360dp h668dp 480dpi nrml long hdr port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=Rect(0, 0 - 1080, 2076) mWindowingMode=fullscreen mActivityType=undefined} s.50 mkbd/h desktop/dshowBtnShape = 0  themeSeq=0 0 0  ?dc}
+12-10 23:56:37.441   729   729 I SurfaceFlinger: Display 0 HWC layers:
+12-10 23:56:37.441   729   729 I SurfaceFlinger:     type    |    handle    | flag |  format   |   source crop (l,t,r,b)    |         frame       | name 
+12-10 23:56:37.441   729   729 I SurfaceFlinger: ------------+--------------+------+-----------+----------------------------+---------------------+------
+12-10 23:56:37.441   729   729 I SurfaceFlinger:      Device | 0x7792370c80 | 0000 | RGBA_8888 |   0.0    0.0 1080.0 2220.0 |    0    0 1080 2220 | ScreenshotSurface#0
+12-10 23:56:37.441   729   729 I SurfaceFlinger: 
+12-10 23:56:37.441  1216  7209 I ActivityManager: Override config changes=20000480 {1.0 ?mcc?mnc [zh_CN_#Hans] ldltr sw360dp w360dp h668dp 480dpi nrml long hdr port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2076, 1080) mAppBounds=Rect(0, 0 - 1080, 2076) mWindowingMode=fullscreen mActivityType=undefined} s.50 mkbd/h desktop/dshowBtnShape = 0  themeSeq=0 0 0  ?dc} for displayId=0
+12-10 23:56:37.441  1216  7209 I MultiDisplayManager: onConfigurationChangedLocked: display#0, configChanges=0x20000480
+12-10 23:56:37.442  1216  7209 I SamsungPhoneWindowManager: setInitialDefaultDisplaySize: width=1080, height=2220, density=480, initWidth=1440, initHeight=2960, initDensity=640
+12-10 23:56:37.442  1216  7209 D TspStateManagerInternal: updateDefaultValue customSetting=null
+12-10 23:56:37.442  1216  7209 I chatty  : uid=1000(system) Binder:1216_14 identical 1 line
+12-10 23:56:37.447  1216  7209 I SamsungPhoneWindowManager: setInitialDefaultDisplaySize: width=1080, height=2220, density=480, initWidth=1440, initHeight=2960, initDensity=640
+12-10 23:56:37.447  3154  3154 D SecUISvc: onConfigurationChanged, old dpi=480, new dpi=480
+12-10 23:56:37.449  3307  3307 D MediaProjectionService: onConfigurationChanged: width: 1080 height: 2220
+12-10 23:56:37.450  2210  3291 D PipManager: [Pip] onMovementBoundsChanged
+12-10 23:56:37.442  1216  7209 I chatty  : uid=1000(system) Binder:1216_14 identical 1 line
+12-10 23:56:37.447  1216  7209 D TspStateManagerInternal: updateDefaultValue customSetting=null
+12-10 23:56:37.454  1216  1238 V WindowManager: Relayout Window{f9ab0a5 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}: viewVisibility=4 req=1080x2220 {(0,0)(fillxfill) sim={adjust=nothing} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSPARENT wanim=0x10302ec
+12-10 23:56:37.454  1216  1238 V WindowManager:   fl=LAYOUT_IN_SCREEN FULLSCREEN FORCE_NOT_FULLSCREEN LAYOUT_INSET_DECOR SHOW_WALLPAPER SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+12-10 23:56:37.454  1216  1238 V WindowManager:   pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND
+12-10 23:56:37.454  1216  1238 V WindowManager:   vsysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN naviIconColor=0}
+12-10 23:56:37.456  3307  3307 W Defaults: /storage/emulated/0/Android/data/net.christianbeier.droidvnc_ng/files/defaults.json (No such file or directory)
+12-10 23:56:37.456  1216  1238 V WindowManager: Resize reasons for w=Window{7239289 u0 NavigationBar}:  contentInsetsChanged=false [0,0][0,0] visibleInsetsChanged=false [0,0][0,0] stableInsetsChanged=false [0,0][0,0] outsetsChanged=false [0,0][0,0] surfaceResized=false configChanged=true dragResizingChanged=false reportOrientationChanged=true displayCutoutChanged=false nextForceRelayoutToClient=false
+12-10 23:56:37.456  1216  1238 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=StatusBar[2210])/@0xb489493
+12-10 23:56:37.456  1216  1238 I WindowManager: Cancelling animation restarting=false, leash=null, surface=Surface(name=5c64c7 StatusBar)/@0x7de3cd0, parent=Surface(name=WindowToken{73d1606 android.os.BinderProxy@91ed8e1})/@0x90774c9
+12-10 23:56:37.456  1216  1238 V WindowManager: performShowLocked: mDrawState=HAS_DRAWN in Window{5c64c7 u0 StatusBar}
+12-10 23:56:37.457  1216  1238 V WindowManager: Resize reasons for w=Window{5c64c7 u0 StatusBar}:  contentInsetsChanged=true [0,0][0,0] visibleInsetsChanged=true [0,0][0,0] stableInsetsChanged=true [0,0][0,0] outsetsChanged=false [0,0][0,0] surfaceResized=false configChanged=true dragResizingChanged=false reportOrientationChanged=true displayCutoutChanged=false nextForceRelayoutToClient=false
+12-10 23:56:37.457  1216  1238 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:37.459  3307  3307 W Defaults: /storage/emulated/0/Android/data/net.christianbeier.droidvnc_ng/files/defaults.json (No such file or directory)
+12-10 23:56:37.460  3333  3333 D ViewRootImpl@f4a1d38[LauncherActivity]: Relayout returned: old=[0,0][1080,2220] new=[0,0][1080,2220] result=0x1 surface={valid=false 0} changed=false
+12-10 23:56:37.461  2210  2210 D Navbar.ImmersiveControllerAdapter: onButtonStatusChanged - true,true,true
+12-10 23:56:37.461  2210  2210 I Navbar.ImmersiveController: handleEvent - IMMERSIVE, FLOATING_BUTTON_VISIBILITY_CHANGED
+12-10 23:56:37.461  2210  2210 D Navbar.SecNavigationBarView: updateNavButtonIcons showImeButton : false mShowRestartButton : false
+12-10 23:56:37.461  1216  7209 D GamePkgDataHelper: getSosPolicy(). com.sec.android.app.launcher
+12-10 23:56:37.461  2210  2210 D Navbar.ImmersiveControllerAdapter: onOrientationChanged - 0
+12-10 23:56:37.461  2210  2210 I Navbar.ImmersiveController: handleEvent - IMMERSIVE, ORIENTATION_CHANGED
+12-10 23:56:37.461  1216  7209 D GameManagerService: noteResumeComponent(), resumeComponent: com.sec.android.app.launcher
+12-10 23:56:37.462  1216  7209 D MARsPolicyManager: onPackageResumedFG pkgName = com.sec.android.app.launcher, userId = 0
+12-10 23:56:37.462  1216  7209 V MARsPolicyManager: Current Home Package com.sec.android.app.launcher Resumed
+12-10 23:56:37.462  1216  2587 D GamePkgDataHelper: getGamePkgDataIncServer(). com.sec.android.app.launcher
+12-10 23:56:37.462  2210  2210 D Navbar.NavBarGestureDetector: setKeyInjectionInfos
+12-10 23:56:37.463  1216  2184 D GameManagerService: handleForegroundChange(). pkgName: com.sec.android.app.launcher, clsName: com.android.launcher3.infra.activity.Launcher,FgActivityName:com.sec.android.app.launcher/com.android.launcher3.infra.activity.Launcher,userID:0
+12-10 23:56:37.463  1216  2184 D GameManagerService:   handleForegroundChange(). set mFgApp: com.sec.android.app.launcher
+12-10 23:56:37.463  1216  2184 D GameManagerService: notifyResumePause(). pkg: com.tencent.tmgp.supercell.clashofclans, type: 1, isMinimized: false, isTunableApp: false
+12-10 23:56:37.463  1216  2184 I AudioService: onGamePause
+12-10 23:56:37.465  1216  7209 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:37.465  1216  1238 D GameManagerService: identifyGamePackage. null, mCurrentUserId: 0, callerUserId: 0
+12-10 23:56:37.465   729   729 D DisplayDevice: [MultiResolution] Input Value : o = 0, v = (1080x2220), f = (1440x2960), pre-mScaledDisplay = (1080x2220), mDisplay = (1440x2960)
+12-10 23:56:37.466   729   729 D DisplayDevice: [MultiResolution] Input Value : o = 0, v = (1080x2220), f = (175x360), pre-mScaledDisplay = (740x360), mDisplay = (740x360)
+12-10 23:56:37.467  1216  1326 W Looper  : Slow dispatch took 110ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=32
+12-10 23:56:37.468   727  8194 V APM_AudioPolicyManager: AudioPolicyManager:setRecordSilenced(uid:10213, silenced:1)
+12-10 23:56:37.468  2628  2628 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.safetynet.service.START pkg=com.google.android.gms }
+12-10 23:56:37.468  3307  3331 E BufferQueueProducer: [ImageReader-740x360f1m2-3307-45] dequeueBuffer: BufferQueue has been abandoned
+12-10 23:56:37.468 11995 11995 D LocaleManager: BaseApplicationImpl onConfigurationChanged called, localeInfo1:
+12-10 23:56:37.468 11995 11995 D LocaleManager: newConfig#Locale:zh_CN_#Hans
+12-10 23:56:37.468 11995 11995 D LocaleManager: sApplication#Locale pre:zh_CN_#Hans
+12-10 23:56:37.468 11995 11995 D LocaleManager: sMobileQQ#Locale pre:zh_CN_#Hans
+12-10 23:56:37.469   729   729 I Adreno  : DequeueBuffer: dequeueBuffer failed
+12-10 23:56:37.469 11995 11995 D FontSettingHelper: [isSystemFontScaleChanged] currentFontScale: 1.0, previousFontScale: 1.0
+12-10 23:56:37.469  7686  7686 D GOS:IpmCore: setProfile to 2
+12-10 23:56:37.469  7686  7686 D GOS:IpmCore: LoadingBoost - Adjusting CPU GAP
+12-10 23:56:37.469  7686  7686 D GOS:IpmCore: setCpuGap
+12-10 23:56:37.469   729   729 E SurfaceFlinger: eglSwapBuffers(0x1, 0x7791a1d800) failed with 0x0000300d
+12-10 23:56:37.469  7686  7686 D GOS:IpmCore: SPA IPM SpaControl - Setting Type:0
+12-10 23:56:37.469  7686  7686 D GOS:IpmCore: setProfile to 2
+12-10 23:56:37.470 11995 11995 D FontSettingHelper: [checkConfigurationChangeAndUpdate] system font size not changed
+12-10 23:56:37.471  1216  1362 D TetheringConfiguration: NAP is enabled by CSCfeature
+12-10 23:56:37.471 11995 11995 D BaseApplicationImpl: BaseApplicationImpl onConfigurationChanged: newConfig fontScale=: 1.0
+12-10 23:56:37.471 11995 11995 I GlobalDisplayMetricsManager: getBaseWidth is 400
+12-10 23:56:37.471  1216  1216 D CS_HdrController: updateMultiWindowState : 0
+12-10 23:56:37.471  1216  1364 D WindowManager: reportFocusChangedSerialized, focused=false, inTouchMode=true, win=Window{c219d2c u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}
+12-10 23:56:37.471  1216  1326 D CodecSolution: isMaxAspectPackageEx: com.sec.android.app.launcher : true(2)
+12-10 23:56:37.471 11995 11995 I GlobalDisplayMetricsManager: getBaseWidth is 400
+12-10 23:56:37.471  1216  1216 D GameManagerService: MultiWindowEventListener.onFocusStackChanged(), state=0, top=ComponentInfo{com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}
+12-10 23:56:37.472  2421  2463 D ForegroundUtils: could not check pending caller
+12-10 23:56:37.472  1216  1364 E WindowManager: RemoteException occurs on reporting focusChanged, w=Window{c219d2c u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent}
+12-10 23:56:37.472  1216  1364 E WindowManager: android.os.DeadObjectException
+12-10 23:56:37.472  1216  1364 E WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-10 23:56:37.472  1216  1364 E WindowManager: 	at android.os.BinderProxy.transact(Binder.java:1145)
+12-10 23:56:37.472  1216  1364 E WindowManager: 	at android.view.IWindow$Stub$Proxy.windowFocusChanged(IWindow.java:500)
+12-10 23:56:37.472  1216  1364 E WindowManager: 	at com.android.server.wm.WindowState.reportFocusChangedSerialized(WindowState.java:3951)
+12-10 23:56:37.472  1216  1364 E WindowManager: 	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5502)
+12-10 23:56:37.472  1216  1364 E WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-10 23:56:37.472  1216  1364 E WindowManager: 	at android.os.Looper.loop(Looper.java:214)
+12-10 23:56:37.472  1216  1364 E WindowManager: 	at android.os.HandlerThread.run(HandlerThread.java:65)
+12-10 23:56:37.472  1216  1364 E WindowManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:44)
+12-10 23:56:37.472  1216  1364 W ActivityManager: setHasOverlayUi called on unknown pid: 28383
+12-10 23:56:37.472  1216  2039 I NetSpeedMonitor: bg app uid = 10213 packagename com.tencent.tmgp.supercell.clashofclans
+12-10 23:56:37.472  1216  1216 D MdnieScenarioControlService: MultiWindowState : false
+12-10 23:56:37.472 11995 11995 D LocaleManager: BaseApplicationImpl onConfigurationChanged called, localeInfo2:
+12-10 23:56:37.472 11995 11995 D LocaleManager: sApplication#Locale end:zh_CN_#Hans
+12-10 23:56:37.472 11995 11995 D LocaleManager: sMobileQQ#Locale end:zh_CN_#Hans
+12-10 23:56:37.472 11995 11995 I GlobalDisplayMetricsManager: [checkChangeOfSysDensity]: codeStart not finish, return
+12-10 23:56:37.472  1216  1216 I Telecom:SamsungTelecomServiceProvider: onConfigurationChanged : {1.0 ?mcc?mnc [zh_CN_#Hans] ldltr sw360dp w360dp h668dp 480dpi nrml long hdr port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=Rect(0, 0 - 1080, 2076) mWindowingMode=fullscreen mActivityType=undefined} as.2 s.50 mkbd/h desktop/dshowBtnShape = 0  themeSeq=0 0 0  ?dc}
+12-10 23:56:37.473  2210  2548 D vol.VolumeDialogControl: onReceive ACTION_CONFIGURATION_CHANGED
+12-10 23:56:37.473  1216  1910 I CAE     : handleMessage(CaPowerManager.java:189) - AP_WAKEUP_Already_Delivered
+12-10 23:56:37.474  1216  1910 I CAE     : handleMessage(CaPowerManager.java:199) - SCREEN_ON_Already_Delivered
+12-10 23:56:37.476  1216  1216 D FreeformController: Fail to invalid task id :  -1
+12-10 23:56:37.477  1216  2184 D GameManagerService:   notifyResumePause(). after send intent to GameIntentService
+12-10 23:56:37.477  1216  1216 D FreeformController: Fail to invalid task id :  -1
+12-10 23:56:37.478  1216  1216 D WifiP2pService: OnReceive - ACTION_CONFIGURATION_CHANGED
+12-10 23:56:37.478  1216  1741 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:37.479  1216  1216 D GameManagerService: onDisplayChanged. displyId: 0, state: 2
+12-10 23:56:37.479  1216  1216 D GameManagerService: dpi: 480, longPixel: 2076, shortPixel: 1080
+12-10 23:56:37.479  1216  1216 I MagnificationGestureHandler: Screen On :: Magnification Gesture started again.
+12-10 23:56:37.479  2210  2622 D vol.VolumeDialogControl.VC: setLayoutDirection
+12-10 23:56:37.480 23433 23455 I SAMSUNGPAY.C.Enabler.Hint_ProcessStatusChange: fg Change, pid : 3333 , isNotify : true , isForeground : true , fg list : [3333]
+12-10 23:56:37.481  3730  3730 I SKBD    : SamsungKeypad onConfigurationChanged1
+12-10 23:56:37.482  1216  3317 V WindowManager: Relayout Window{7239289 u0 NavigationBar}: viewVisibility=0 req=144x1080 {(0,0)(fillxfill) sim={adjust=pan} ty=NAVIGATION_BAR fmt=TRANSLUCENT
+12-10 23:56:37.482  1216  3317 V WindowManager:   fl=NOT_FOCUSABLE NOT_TOUCH_MODAL TOUCHABLE_WHEN_WAKING WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED FLAG_SLIPPERY naviIconColor=0}
+12-10 23:56:37.483  3730  3730 I SKBD    : bja Update SetupWizard State : complete
+12-10 23:56:37.483  1216  3317 I WindowManager: commitFinishDrawingLocked: mDrawState=READY_TO_SHOW Surface(name=com.android.systemui.infinity.InfinityWallpaperBlack[2298])/@0xe1945f2
+12-10 23:56:37.484  3730  3730 I SKBD    : aoq theme : current Theme index :  285212672
+12-10 23:56:37.484  3730  3730 I SKBD    : aoq update KeyboardTheme themeIndex : 0x 11000000  theme :  浅色

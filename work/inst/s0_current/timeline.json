@@ -1,0 +1,68 @@
+{
+ "tag": "s0_current",
+ "frames": [
+  [
+   4.25,
+   "f_003.6.png"
+  ],
+  [
+   4.72,
+   "f_004.7.png"
+  ],
+  [
+   5.22,
+   "f_005.2.png"
+  ],
+  [
+   6.2,
+   "f_005.7.png"
+  ],
+  [
+   10.03,
+   "f_009.4.png"
+  ],
+  [
+   10.64,
+   "f_010.6.png"
+  ],
+  [
+   15.17,
+   "f_014.4.png"
+  ]
+ ],
+ "maps": [
+  [
+   3.62,
+   "maps_003.6.txt.gz",
+   218686
+  ],
+  [
+   5.65,
+   "maps_005.7.txt.gz",
+   375879
+  ],
+  [
+   9.37,
+   "maps_009.4.txt.gz",
+   494953
+  ]
+ ],
+ "tombs_new": [],
+ "dur": 80.0,
+ "span": null,
+ "tombs_before": [],
+ "launch_wall": 1796917090.04,
+ "launch_iso": "2026-12-10 10:38:10",
+ "pid": 18799,
+ "pid_t": 3.62,
+ "alive_s": 15.62,
+ "death_wall": 1796917105.7,
+ "logcat_death": [
+  "12-10 23:38:20.887   619   619 I Zygote  : Process 4827 exited due to signal (9)",
+  "12-10 23:38:21.499   619   619 I Zygote  : Process 5379 exited due to signal (9)",
+  "12-10 23:38:24.053   619   619 I Zygote  : Process 18799 exited due to signal (11)",
+  "12-10 23:38:24.057  1216 12408 I ActivityManager: Process com.tencent.tmgp.supercell.clashofclans (pid 18799) has died: fore TOP (676,1052)",
+  "12-10 23:38:24.068  1216 12408 W ActivityManager: Force removing ActivityRecord{a168f30 u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent t736}: app died, no saved state"
+ ],
+ "tombs_all": []
+}

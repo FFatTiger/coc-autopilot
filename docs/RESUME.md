@@ -1,3 +1,137 @@
+# 停点：2026-12-11 00:15 北京（t-ap85）
+
+**一句话：资源包下完了（281 → 543 MB，5 轮），但「资源没下完」这个假设被证伪 ——
+SIGBUS 消失了、全部变成 SIGSEGV，游戏照样 11.2 s 死。真正卡住的是 CrashSight：
+它接管了 SIGSEGV（`SigCgt` bit10 置位）然后**静默退出，不写任何 tombstone**。
+常态死亡的真墓碑其实在 `/data/system/dropbox`（不是 `/data/tombstones`），但只有「CrashSight
+装 handler 之前」的早死会落盘。本轮把账号状态重置回「首次启动」（隐私协议页），
+每次启动 ~11 s 就被打死，对话框还没点完就崩，所以**没有拿到进村窗口**。
+
+---
+
+## 0. 本轮结论（按可信度排）
+
+### 0.1 「资源包没下完」这条线，下完也进不去 —— 已证伪
+
+循环 `tools/dl_loop.py`（force-stop → 8 s → 拉起 → 等死/25 s → 记三个数），实测 10 轮：
+
+| 轮 | 寿命(s) | 外部 `/sdcard/Android/data/<pkg>` | 内部 `update/` | 死因 |
+| --- | --- | --- | --- | --- |
+| 1 | 11.1 | 411.6 MB（+68） | 75.0 MB | signal(11) |
+| 2 | 11.6 | 502.4 MB（+91） | 75.0 MB | signal(11) |
+| 3 | 11.2 | 502.5 MB | 75.0 MB | signal(11) |
+| 4 | 11.2 | 502.6 MB | 78.4 MB（+3.4） | **signal(11)** |
+| 5 | 11.2 | 542.8 MB（+41） | 78.4 MB | **signal(7)** |
+| 6 | 11.3 | 542.8 MB | 78.4 MB | signal(11) |
+| 7 | 11.5 | 542.9 MB | 78.4 MB | signal(11) |
+| 8 | 11.4 | 543.0 MB | 78.5 MB | signal(11) |
+| 9 | 11.4 | 543.1 MB | 80.1 MB | signal(11) |
+| 10 | 1.1 | 543.1 MB | 80.1 MB | signal(11)（早死，见 0.3） |
+
+- 外部目录 5 轮里从 281 → 543 MB（每轮 +40~90 MB），之后**完全平了**（每轮只涨 ~84 KB，
+  是日志，不是下载）。内部 `update/` 全程 75 → 80 MB，涨得很慢。
+- **下载平了、游戏还是 11.2 s 死**。按上一轮的口径（「SIGBUS 只在资源包不在时出现」），
+  现在 SIGBUS 只在第 5 轮出现过一次，后面全是 SIGSEGV —— 资源已经不再是变量了。
+- 原始数据：`docs/probe/20261211/dl_runs.csv`，每轮 logcat 在 `docs/probe/20261210/dl/rounds/`。
+
+### 0.2 常态死亡的真墓碑在 dropbox，而且 CrashSight 把 SIGSEGV 吃掉了
+
+两个之前几轮都没查的地方：
+
+| 位置 | 结论 |
+| --- | --- |
+| `/data/tombstones/` | 空的（只有 frida-server 自己崩的）—— 这条前面几轮已经知道 |
+| **`/data/system/dropbox/`** | **`data_app_native_crash@*.txt` + `SYSTEM_TOMBSTONE@*.txt.gz` 都有**，root 可读 |
+| `/proc/<pid>/status` 的 `SigCgt` | 运行中是 `0x6400084fc`，**bit10 置位 = SIGSEGV 被捕获**（还有 SIGBUS/SIGILL/SIGTRAP/SIGABRT/SIGFPE），捕获者就是 CrashSight |
+
+⇒ **常态 11 s 死亡不是「没有 tombstone」，是「信号被 CrashSight 接走、它只退出不落盘」。**
+这解释了为什么 frida 的 `Process.setExceptionHandler`（load 在 2.0/3.5 s、以及每 200 ms 重装一次）
+三次都**一条都没抓到**：我们注册的时候 CrashSight 还没/已经抢过，最后处理的是它。
+
+### 0.3 dropbox 里那两份 crash 是「早死」，不是常态死亡
+
+| 文件 | 时间 | 谁 | signal | 判读 |
+| --- | --- | --- | --- | --- |
+| `data_app_native_crash@1796917600637` | 23:46:40 | pid 22521，**1.5 s** | SIGSEGV/**SEGV_MAPERR**，pc = lr = `0x7c6958c7f4`（fault addr 同址） | 跳到了一个**没映射的地址**执行 —— 被调用函数指针是坏的 |
+| `data_app_native_crash@1796918342706` | 23:59:02 | pid 32591（第 10 轮，**1.1 s**） | SIGSEGV/**SEGV_ACCERR**，pc = fault addr = `0x7d00000000`，backtrace 唯一一帧是 `[anon:cfi shadow:...]` | **CFI 影子内存 + 跳到 0x7d00000000** ⇒ 控制流完整性检查失败（`__cfi_slowpath` 路径） |
+
+两份都带着上一轮那条 `r7 = 0x306c655f72646970`（ASCII `pidr_el0`）—— 那是 CrashSight
+**寄存器名表**里的字符串，说明崩的时候它正在排寄存器 dump。原件见
+`docs/probe/20261211/dropbox_crash_*.txt`。
+
+⇒ 「早死（1~3 s）」和「常态死（11 s）」是两条不同的路：早死发生在 CrashSight 接管之前，
+所以留下了墓碑；常态死被它吞掉。**要拿常态死的 pc，必须先让它抢不到 SIGSEGV。**
+
+### 0.4 账号状态重置（本轮的唯一正向变化，可回滚）
+
+把 Supercell ID 相关状态**改名**（不是删）之后，游戏回到了「首次启动」：
+
+```
+su -c 'mv /data/data/<pkg>/shared_prefs/<f> /data/data/<pkg>/shared_prefs/<f>.bak20261211'
+# f = com.supercell.id.scid_plugin.ScidPlugin.xml, com.supercell.id.util.SharedDataStorage.xml,
+#     scid_whitelist.xml, lastUserId.xml, CS_COMMON_VALUES.xml, KEYSTORE_SETTING.xml,
+#     token_info_file.xml, storage.xml, device_info_file.xml
+```
+
+- 整份备份在 `/sdcard/coc_backup_20261211/state/`（shared_prefs + databases + files + save，6 MB）。
+- 效果：启动后出现 **「用户与隐私相关协议指引」同意/不同意**（截图 `docs/probe/20261211/consent_again_20261211.png`），
+  死前的最后一条日志从 `SupercellId: handleMessage: acquireGuestAccountResult` 变成
+  `SupercellId: handleMessage: setRemoteConfig`，寿命从 11.2 s 变成 12.6~15.2 s（抖动）。
+- **但是**：连续 7 帧截图逐字节相同（t=3.2 s 到 9.5 s），代点「同意」（795,870）之后画面没变，
+  11 s 就死。⇒ 对话框还没点完就被打死，登录页/QQ 授权那几步**没走到**。
+- 顺带把外部资源包也换掉了（见 §2），游戏立刻开始重下（一轮 +10 MB 到 `update/`）。
+
+---
+
+## 1. 本轮新增的工具（都跑过）
+
+| 工具 | 干什么 | 验证 |
+| --- | --- | --- |
+| `tools/dl_loop.py` | 下载循环：每轮记寿命 + 两个 du，涨就继续、连续 5 轮不涨且短命就停，活过 25 s 立刻停 | 跑了 10 轮（表在 §0.1） |
+| `tools/cap_round.py` | **先挂抓包再拉起**的一轮（截图带 ms 时间戳 + `shots_index.jsonl` 里记 wall clock） | 26 轮里跑过 2 次；截图会跟抓包抢带宽，需要配合 |
+| `tools/village_run.py` | 进村采集：整段 0.5 s 一帧 + 抓包 + 可带「t 秒时点/按键」的动作计划 | 同上 |
+| `tools/crash_maps.py` | 不挂 frida：活着时每 0.4 s 抄一次 `/proc/<pid>/maps`（留最后一份），死后读 dmesg 反解 pc | 跑通，**但这台机的 dmesg 不打 `segfault at` 行**，反解没用上 |
+| `tools/tomb_round.py` | frida spawn + 一把**拒装** `sigaction(7/11)` 的脚本，逼 debuggerd 落墓碑 | 跑通：只拦到 2 次 `sig=7`，**SIGSEGV 没走 libc 的 sigaction**，没落墓碑 |
+| `tools/hook_sigaction_hold.js` | `hook_sigaction.js` 的 60 s 版（不再 1.2 s 就 detach） | 同上 |
+| `tools/hook_signal_rearm.js` | 每 200 ms 重装一次 `Process.setExceptionHandler`，抢最后一个注册位 | 跑通，**没抢到**（见 §0.2） |
+
+另外修了 `tools/catch_signal.py` 两个 bug（都会让结论失真，值得记）：
+
+1. spawn 模式下 `dev.resume()` 之后立刻 `pidof`，看到空就 `break` —— 每次都报 `alive 0.0s`。
+   现在要「先见到进程消失才算死」。
+2. 新增 `--load-delay`：resume 之后等 N 秒再 load 钩子（要晚于 CrashSight 装 handler）。
+
+还有一条实测：**frida 的 `enumerate_processes()` 在这台机上列不出游戏进程**
+（游戏跑着时 6 次枚举里 0 次命中，其他进程都在）。⇒ `cap_sock3.py` 的 **attach 模式不可用**，
+只有 `--spawn` 行得通。这一点要写进技能，别再试 attach。
+
+---
+
+## 2. 本轮对设备的改动（全部可回滚）
+
+| 改动 | 前 | 后 | 回滚 |
+| --- | --- | --- | --- |
+| SDID 相关 9 个 prefs | 原名 | `*.bak20261211` | `mv` 回来即可；整份备份在 `/sdcard/coc_backup_20261211/state/` |
+| 外部资源包 | `cache/GameletSDK`（543 MB） | `cache/GameletSDK.bak20261211` | `mv` 回来 |
+| `update/` | 80 MB | 90 MB（游戏自己重下的） | — |
+| `config.json` / `libg.so` / PM2 / droidvnc | **没动** | — | — |
+| `pm clear` | **没做** | — | — |
+
+---
+
+## 3. 下一步（按值钱程度排）
+
+1. **把 SIGSEGV 从 CrashSight 手里抢回来**，这是拿到常态死亡 pc 的唯一路。三条可试：
+   (a) 用 `NativeFunction` 自己调 `sigaction(11, ...)` 装一个 frida `NativeCallback`
+   作为 handler、带 `SA_SIGINFO|SA_ONSTACK` + `sigaltstack`（栈溢出时普通 handler 会二次崩，
+   这也可能正是 CrashSight 排不出 dump 的原因）；
+   (b) hook `syscall` 拦 `__NR_rt_sigaction`（134）—— 上面实测 SIGSEGV 不走 libc 的 `sigaction`，
+   大概率走的是裸 syscall；
+   (c) 断了 CrashSight 的初始化（`app_crashSight/` 改名 / `crashrecord.xml`），让它不装 handler。
+2. **进村窗口**：只要有一轮活过 20 s，立刻 `tools/cap_round.py`（`--spawn` 抓包 + 0.5 s 截图）
+   —— 现在这套已经能整段对齐 wall clock，不用抢时间。
+3. **宝石**：`read_all` 现在 gold/elixir/dark 走 proto、gems 走 mem 且说明来源，先别硬钉。
+
 # 停点：2026-12-10 23:55 北京（t-wwc7）
 
 **一句话：25195 里那四条记录的编码解开了。它不是 LEB128 —— 每段之间只移 6 位、最低位在流里

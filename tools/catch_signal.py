@@ -38,6 +38,8 @@ def main():
     ap.add_argument("--dur", type=float, default=40.0)
     ap.add_argument("--delay", type=float, default=3.0)
     ap.add_argument("--out", default="/tmp/sig.jsonl")
+    ap.add_argument("--load-delay", type=float, default=0.0,
+                    help="resume 之后等多久再 load 脚本（要晚于 CrashSight 装 handler）")
     ap.add_argument("--attach", action="store_true",
                     help="用 monkey 原生拉起，等 --delay 秒后再挂 frida（启动路径和平时一致）")
     a = ap.parse_args()
@@ -92,18 +94,25 @@ def main():
         pid = dev.spawn([PKG])
         sess = dev.attach(pid)
         dev.resume(pid)
+    if a.load_delay > 0:
+        time.sleep(a.load_delay)
     script = sess.create_script(open(JS).read())
     script.on("message", on_message)
     script.load()
     print("script loaded at +%.1fs; watching %.0fs" % (time.time() - t0, a.dur), flush=True)
 
     last_alive = 0.0
+    seen = False
     while time.time() - t0 < a.dur:
         alive = sh("adb shell 'pidof %s'" % PKG, timeout=10)
         if alive:
+            seen = True
             last_alive = time.time() - t0
         else:
-            break
+            if seen:
+                break          # 见过之后再消失才是真死
+            if time.time() - t0 > 8:   # 8 秒都还没出现，别等了
+                break
         time.sleep(0.5)
     print("game alive %.1fs (measured from resume)" % last_alive, flush=True)
 

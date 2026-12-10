@@ -1,0 +1,15 @@
+{
+ "round": 1,
+ "t_start": "10:55:31",
+ "wall_start": 1796918131.8,
+ "life": 11.1,
+ "pid": 27294,
+ "survived": false,
+ "died": true,
+ "death_line": "12-10 23:55:52.479  1216  5475 I ActivityManager: Process com.tencent.tmgp.supercell.clashofclans (pid 27294) has died: fore TOP (660,1148)",
+ "log_hits": [],
+ "ext_kb": 421464,
+ "upd_kb": 76760,
+ "ext_mb": 411.6,
+ "upd_mb": 75.0
+}

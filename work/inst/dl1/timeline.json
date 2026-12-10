@@ -1,0 +1,89 @@
+{
+ "tag": "dl1",
+ "frames": [
+  [
+   0.64,
+   "f_000.6.png",
+   1796917374.049
+  ],
+  [
+   1.2,
+   "f_001.2.png",
+   1796917374.523
+  ],
+  [
+   1.68,
+   "f_001.6.png",
+   1796917375.041
+  ],
+  [
+   2.19,
+   "f_002.1.png",
+   1796917376.266
+  ],
+  [
+   3.91,
+   "f_003.4.png",
+   1796917377.973
+  ],
+  [
+   5.13,
+   "f_005.1.png",
+   1796917379.185
+  ],
+  [
+   6.82,
+   "f_006.3.png",
+   1796917380.889
+  ],
+  [
+   8.05,
+   "f_008.0.png",
+   1796917382.103
+  ],
+  [
+   9.77,
+   "f_009.2.png",
+   1796917383.937
+  ],
+  [
+   11.1,
+   "f_011.0.png",
+   1796917385.257
+  ]
+ ],
+ "maps": [
+  [
+   3.37,
+   "maps_003.4.txt.gz",
+   336869
+  ],
+  [
+   6.29,
+   "maps_006.3.txt.gz",
+   335947
+  ],
+  [
+   9.21,
+   "maps_009.2.txt.gz",
+   331446
+  ]
+ ],
+ "tombs_new": [],
+ "dur": 75.0,
+ "span": null,
+ "tombs_before": [],
+ "launch_wall": 1796917372.89,
+ "launch_iso": "2026-12-10 10:42:52",
+ "pid": 21609,
+ "pid_t": 1.16,
+ "alive_s": 12.36,
+ "death_wall": 1796917385.31,
+ "logcat_death": [
+  "12-10 23:42:50.782   619   619 I Zygote  : Process 4032 exited due to signal (9)",
+  "12-10 23:43:03.511  1216  2312 I ActivityManager: Process com.tencent.tmgp.supercell.clashofclans (pid 21609) has died: fore TOP (338,1166)",
+  "12-10 23:43:03.514  1216  2312 W ActivityManager: Force removing ActivityRecord{f635d0b u0 com.tencent.tmgp.supercell.clashofclans/com.supercell.titan.tencent.GameAppTencent t739}: app died, no saved state",
+  "12-10 23:43:03.518   619   619 I Zygote  : Process 21609 exited due to signal (7)"
+ ],
+ "tombs_all": []
+}
