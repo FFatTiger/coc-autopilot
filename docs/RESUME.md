@@ -58,7 +58,9 @@ su -c 'rm -rf /data/data/<pkg>/{code_cache,app_dex,app_tbs,app_tbs_64,app_midaso
 - 只做前两行 → 启动 **1.51 s 就 SIGSEGV（SEGV_MAPERR）**，主线程，`libc: Fatal signal 11`。
 - 加上第三行（删掉还原回来的编译缓存）→ **12.07 s，SIGBUS(7)**，回到「没资源时的正常死法」。
   ⇒ 备份里的 `code_cache`/`app_dex`/`app_tbs*` 不能跨会话还原，**必须先删**。
-- 现在设备上就是「还原 + 清过编译缓存」的状态（229 MB / 431 文件）。
+- 现在设备上就是「还原 + 清过编译缓存」的状态。**交回时实测**：`/data/data` 84 MB
+  （`update/` 75 MB）、`/sdcard/Android/data` 229 MB（`cache/` 223 MB —— 还原之后那次启动
+  把 `update/` 里的资源又复制/解到了外部 cache，比清空后的 12 KB 强，但还不足以进村）。
 
 ### 0.4 今晚的寿命表（每次都是 `tools/run_inst.py` 同一次启动里连采帧 + maps）
 
