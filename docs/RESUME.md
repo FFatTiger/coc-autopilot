@@ -1,3 +1,60 @@
+# 追加停点：2026-12-11 01:20 北京（t-rryi 第三轮）—— SIGBUS 跟资源无关，三条假设全部证伪
+
+**一句话：把外部 1318 MB、内部 `update/`、以及 `update/` 里那三个校验文件分别移走再跑，
+寿命一次都没变长（11.22 / 4.22 / 11.42 s）。所以「被截断的资源文件」这条不成立，
+SIGBUS 是别的东西 mmap 越界。三个目录都已原样还原。**
+
+---
+
+## 0. 三组对照实测（每组都先 `mv` 改名、跑、再 `mv` 回来）
+
+| 组 | 动了什么 | 寿命 | 备注 |
+| --- | --- | --- | --- |
+| A | `/sdcard/Android/data/<pkg>`（**1318 MB**，不是 543 MB —— 它自己长上去了）整目录改名 | **11.22 s** | 11 秒内自己重新下回 **156 MB**（说明带宽很足，下载不是瓶颈） |
+| A' | 同上，连跑 3 轮攒资源 | 11.35 / 0.13（上一轮没退干净）/ **10.10 s**（外部已 230 MB） | 资源从 156→230 MB，寿命没变 |
+| B | `/data/data/<pkg>/update`（90 MB）改名 | **4.22 s** | 反而更快死（要重建 update/），但它 4 秒内就把 `update/` 写回 2 MB |
+| C | `update/{fingerprint.json, bundles-descriptor.json, assets.scdb}` 改名 | **11.42 s** | 「资源校验」这条也不成立 |
+
+⇒ **结论：SIGBUS(7) 与「资源文件被截断」「资源校验」「update/ 里的包」都无关。**
+三样东西现在都还原了（`update/` 90 MB，外部 532 MB，`bak.tryi` 残留 0 个）。
+
+## 1. 另外两条负结果
+
+- **`debuggerd -b <pid>` 不能用**：它和它自己拉的 `crash_dump64` 抢 ptrace
+  （logcat: `failed to attach to thread …, already traced by … (debuggerd)`），拿不到栈。
+- **SIGBUS 的处理器到底是谁**：`sigaction` 上看到 **t=2.19 装 `0x7c18000004`、t=4.94 换成
+  `0x7c08000804`**（都在 `[anon:sigchain]` 那类区域，是 ART sigchain 的跳板，不是具体函数）。
+  我在 t=4.94 那次**把 handler 改写成 SIG_DFL**（`act.writePointer(0)`），进程照样在 ~10.5 s 死、
+  **依然没有 tombstone**。⇒ 要么它之后又装回去了，要么这次死根本不是这个 handler 处理的。
+
+## 2. 下一步（只剩 ptrace 一条）
+
+需要一个能在**内核层**看信号投递的调试器（应用内的 handler 会被 CrashSight/ART sigchain 截走）：
+`lldb-server` 推到 `/data/local/tmp`，`gdbserver :5039 --attach <pid>`，`handle SIGBUS stop`，
+命中后 `bt all` + `register read` + `image lookup -a $pc`。本机没有 lldb-server/gdbserver，
+需要从 NDK 里单独取那一个二进制（1 GB 全下没必要）。
+
+## 3. 设备当前状态
+
+- `update/` 90 MB、外部 `/sdcard/Android/data/<pkg>` 532 MB、prefs 是「已登录」态，
+  **没有残留的 `.bak.tryi`**；`/sdcard/Android/data/<pkg>.bak.0041` 是那 1318 MB 的旧副本，
+  留着当退路（确认不要了可以删，能腾 1.3 GB）。
+- 游戏已 `am force-stop`，无残留进程。
+- 协议页坐标那条、frida 抢不到 SIGBUS 的三条，都记在下面这张坑表里了。
+
+## 4. 坑表追加（本轮踩的）
+
+| 坑 | 处理 |
+| --- | --- |
+| 横屏画面里「同意」键在 `(555,921)`，`input tap 555 921` 没反应 | 这台机 `input tap` 吃**竖屏原生空间**（x/y 互换）⇒ 写 `input tap 921 555`。判定：截图取 `(555,921)` 像素是绿 `(186,223,98)` 就是协议页 |
+| 想用 `Process.setExceptionHandler` 接 SIGBUS | 接不到。三条都试过：直接设、每 1.2 s 重设、用 libc `sigaction` 读出 disposition 再每 0.8 s 写回 —— 全都不触发 |
+| `Interceptor.replace` 包 `sigaction`（想让它装不上） | 脚本直接加载失败（0 条记录）。能用的是 `Interceptor.attach` + `onEnter` 里把 `act.writePointer(0)` 改成 SIG_DFL |
+| `debuggerd -b <pid>` | 会和自己拉的 `crash_dump64` 抢 ptrace，拿不到栈 |
+| 外部资源目录大小 | 以为 543 MB，实测 **1318 MB**（它自己会长），移走后 11 秒能再下 156 MB |
+
+
+---
+
 # 追加停点：2026-12-11 00:55 北京（t-rryi 第二轮）—— 会话密钥仍未拿到，但死因换了一只手
 
 **一句话：账户态救回来了（9 个 prefs 全改名回去，游戏直接走「正在载入」、不再弹协议页），
