@@ -51,6 +51,7 @@ from coc_backend_mem import (sh, grab, enter_village, collect_one, init_capture,
                              read_star as _mem_read_star,
                              log, PKG, ACT, pid_of, screen_kind)
 import cap_frames                                       # noqa: E402  切帧 + 挂明文
+import proto_home as _ph                                # noqa: E402  zlib 段 / home JSON / 包头
 
 BACKEND = "proto"
 
@@ -402,13 +403,161 @@ def res_from_capture(cap=None, lo=65000, hi=90000):
 
 
 def read_res_proto():
-    """协议侧读资源：金币/圣水/暗黑来自 25195，宝石还没有。"""
+    """协议侧读资源：金币/圣水/暗黑来自 25195 的资源表，宝石来自村庄锚点。"""
     r, why = res_from_capture()
     if not r:
         return None, why
     _RES_SRC.update({"gold": "proto", "elixir": "proto", "dark": "proto",
                      "at": r["_cap"], "off": r["_table_off"]})
     return r, None
+
+
+# ------------------------------------------------ 村庄锚点 / home JSON
+#
+# 25195 的真身（2026-12-11 解出，见 docs/protocol.md §11）：
+#
+#   [16B MAC 前缀][包头 ~61B][3 段 zlib 展开的 JSON][二进制尾段]
+#
+# 第 1 段（明文偏移 ~77 起）是客户端 home 设置，**带着整个村庄**：
+#   buildings[]（392 栋：data / lvl / x / y / l1x…l13x / res_time / const_t /
+#   const_t_end / worker_id）、obstacles / traps / decos / vobjs，
+#   建筑大师基地另在 buildings2。
+# ⇒ 工人数、建筑等级、升级剩余时间全在这段 JSON 里，不用解二进制。
+#
+# 工人怎么算：数据 id 1000015 = 建筑工人小屋（每座带 boost_t_name=Builder Potion），
+#   座数就是总工人数；带 worker_id 的建筑是正在施工的，worker_id 指向那座小屋。
+#   空闲 = 总数 − 在施工数。实测 5 座小屋 / 2 栋在建 → 3 空闲，和画面「3/5」对上。
+
+def anchor_of(d):
+    """村庄锚点：[BE32 名字长度][UTF-8 名字][0xffffffff][xp][f2][gems][gems2]。
+
+    gems 与 gems2 实测相等（349/349），拿它当校验位。见 §10.1。
+    """
+    i = 0
+    fallback = None
+    while True:
+        i = d.find(b"\xff\xff\xff\xff", i)
+        if i < 0:
+            break
+        for L in range(1, 25):
+            p = i - L
+            if p - 4 < 0:
+                continue
+            if int.from_bytes(d[p - 4:p], "big") != L:
+                continue
+            try:
+                name = d[p:i].decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+            if not name or not name.isprintable():
+                continue
+
+            def u32(k):
+                return int.from_bytes(d[k:k + 4], "big")
+
+            xp, f2, gems, gems2 = u32(i + 4), u32(i + 8), u32(i + 12), u32(i + 16)
+            if not (0 < xp <= 5000):
+                continue
+            cand = dict(name=name, name_at=p, xp_level=xp, f2=f2,
+                        gems=gems, gems2=gems2, ff_at=i)
+            if gems == gems2 and gems <= 10 ** 7:
+                return cand
+            fallback = fallback or cand
+        i += 4
+    return fallback
+
+
+def _home_parse(d):
+    """从一条 25195 明文里抽出 home JSON / 锚点 / 包头。"""
+    off, _end, j = _ph.home_json(d)
+    if j is None:
+        return None
+    b = j.get("buildings") or []
+    huts = [x for x in b if x.get("data") == 1000015 or x.get("boost_t_name") == "Builder Potion"]
+    hut_ids = {x.get("id") for x in huts}
+    busy = [x for x in b if "worker_id" in x]
+    hd = _ph.header(d)
+    return dict(plain_len=len(d), json_off=off, ts=hd["ts"], clock_lag=hd["clock_lag"],
+                anchor=anchor_of(d), home=j, buildings=b,
+                workers=dict(total=len(huts), busy=len(busy),
+                             free=len(huts) - len(busy),
+                             orphan=sum(1 for x in busy if x.get("worker_id") not in hut_ids)),
+                busy=busy)
+
+
+_HOME_CACHE = {}
+
+
+def home_from_capture(cap=None):
+    """从抓包里挑一条 25195，抽出村庄 home 数据。结果按 (路径, 大小, mtime) 缓存。"""
+    cap = cap or newest_capture()
+    if not cap:
+        return None, "没有抓包文件"
+    try:
+        st = os.stat(cap)
+        key = (cap, st.st_size, int(st.st_mtime))
+    except OSError as e:
+        return None, "拿不到抓包属性：%s" % e
+    if key in _HOME_CACHE:
+        return _HOME_CACHE[key], None
+    best = None
+    try:
+        fh = open(cap, encoding="utf-8", errors="replace")
+    except OSError as e:
+        return None, "打不开抓包 %s：%s" % (cap, e)
+    with fh:
+        for line in fh:
+            if '"out"' not in line:
+                continue
+            try:
+                r = json.loads(line)
+            except Exception:                       # noqa: BLE001
+                continue
+            o = r.get("out")
+            if not o:
+                continue
+            try:
+                d = base64.b64decode(o)
+            except Exception:                       # noqa: BLE001
+                continue
+            if not (65000 <= len(d) <= 90000):
+                continue
+            h = _home_parse(d)
+            if h:
+                h["_cap"] = os.path.basename(cap)
+                best = h                              # 取最后一条（最新）
+    if not best:
+        return None, "%s 里没有带 buildings 的 25195" % os.path.basename(cap)
+    _HOME_CACHE[key] = best
+    return best, None
+
+
+def read_home():
+    """整份村庄数据（协议侧）。解不出返回 (None, 原因)。"""
+    return home_from_capture()
+
+
+def read_upgrades(h=None):
+    """正在施工的建筑 + 真剩秒数。
+
+    坑（§11.2）：`const_t` 是「上次存盘时刻的快照」，`const_t = const_t_end − last_played`，
+    真剩要用**发包时刻 ts** 算：`remaining = const_t_end − ts`。而且服务器懒结算：
+     `const_t_end` 已经过去但载荷还挂着 `worker_id` 的建筑是「已修完、还没确认」。
+    """
+    if h is None:
+        h, _why = home_from_capture()
+    if not h:
+        return None
+    ts = h["ts"]
+    out = []
+    for x in h["busy"]:
+        end = x.get("const_t_end")
+        out.append(dict(data=x.get("data"), lvl=x.get("lvl"), x=x.get("x"), y=x.get("y"),
+                        worker_id=x.get("worker_id"),
+                        const_t=x.get("const_t"), const_t_end=end,
+                        remaining=(end - ts) if end else None,
+                        done=(end is not None and end <= ts)))
+    return out
 
 
 class ProtoSession:
@@ -503,19 +652,23 @@ def _fallback_res():
 
 
 def read_all(retries=1, allow_locate=True):
-    """{gems, gold, elixir, dark}。金币/圣水/暗黑走 25195，宝石还退回内存。"""
+    """{gems, gold, elixir, dark}。金币/圣水/暗黑走资源表，宝石走村庄锚点。"""
     r, why = read_res_proto()
     if r:
-        _RES_SRC.update({"gold": "proto", "elixir": "proto", "dark": "proto",
-                         "at": r["_cap"], "off": r["_table_off"]})
         out = {"gold": r["gold"], "elixir": r["elixir"], "dark": r["dark"],
                "gems": None}
-        try:                                     # 宝石目前只能靠内存
-            m = _mem.read_all(retries=retries, allow_locate=allow_locate)
-            out["gems"] = (m or {}).get("gems")
-            _RES_SRC["gems"] = "mem" if out["gems"] is not None else "缺失"
-        except Exception as e:                   # noqa: BLE001
-            _RES_SRC["gems"] = "缺失(%s)" % e
+        h, _why2 = home_from_capture()
+        an = (h or {}).get("anchor") or {}
+        if an.get("gems") is not None:
+            out["gems"] = an["gems"]
+            _RES_SRC["gems"] = "proto(锚点)"
+        else:
+            try:                                 # 锚点没解出来才退回内存
+                m = _mem.read_all(retries=retries, allow_locate=allow_locate)
+                out["gems"] = (m or {}).get("gems")
+                _RES_SRC["gems"] = "mem" if out["gems"] is not None else "缺失"
+            except Exception as e:               # noqa: BLE001
+                _RES_SRC["gems"] = "缺失(%s)" % e
         log("协议后端：金币/圣水/暗黑来自 25195（%s off=%s），宝石来自 %s"
             % (r["_cap"], r["_table_off"], _RES_SRC["gems"]))
         return out
@@ -576,9 +729,16 @@ def read_res_stable(prev=None, tag="_res", tries=3):
 
 
 def read_workers(img=None):
+    """空闲/总工人，返回 (free, total)。协议侧能读就不去 OCR。"""
     st = session().state()
     if st["workers"] is not None:
         return st["workers"]
+    h, why = home_from_capture()
+    w = (h or {}).get("workers")
+    if w and w.get("total"):
+        log("工人 %d/%d（来源 proto，%s，小屋 id %s）"
+            % (w["free"], w["total"], h["_cap"], w.get("orphan")))
+        return w["free"], w["total"]
     return _mem_read_workers(img)
 
 
@@ -625,7 +785,7 @@ def sources():
         res = "proto(25195 off=%s, gems=%s)" % (_RES_SRC.get("off"), _RES_SRC.get("gems"))
     else:
         res = "mem(25195 未解出)"
-    return {"res": res, "workers": "ocr", "star": "ocr",
+    return {"res": res, "workers": "proto(25195 home JSON)", "star": "ocr",
             "builders": "mem", "upgrade": "mem-panel"}
 
 
