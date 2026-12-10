@@ -221,6 +221,23 @@ plain = SecretBox.Open(16×0x00 ‖ ct, nonce, sharedKey)
 
 **「能不能拿旧凭据直接重连」还没有结论** —— 需要先解开 10101 才知道服务器认的是哪一个。
 
+### 6.1 第三层（纯 Python 客户端）要的两样凭据，来源不同、别混
+
+| 凭据 | 值（32 位大写 hex） | 长度 | 来源 | 什么时候拿到的 |
+| --- | --- | --- | --- | --- |
+| **`userId`（账号标识）** | `5304D28AF13A0FA90688D3E47750B80F` | 32 hex = 16 字节 | `/data/data/<pkg>/app_crashSight/cs_bin_record.bin` 里的 `userId` 字段（CrashSight 的 `NATIVE_RQD_REPORT`，带 `appVersion 19.100.1.191000001`、`appPackage`） | 崩溃上报记录里白送的 |
+| **静态 token（会话凭据）** | 见 §5.1「23654 里有一个静态 token」 | 40 字符 ASCII | `23654`（LoginOk）明文 `G.out+92`，前面 `+88` 是 BE32 长度 40 | 6 份独立抓包逐字节相同 |
+
+两件事要写清楚：
+
+1. **`userId` 不用解协议就能拿到。** 同一个值就在
+   `shared_prefs/lastUserId.xml` 的 `806a617467` 键下（`806a617467` 是 ASCII `atga`
+   的 hex，就是 §6 表里那一条），另外 `shared_prefs/TencentUnipay.xml` 里也有一份。
+   `grep -rl 5304D28AF13A0FA90688D3E47750B80F` 在这两个文件上命中，逐字节相等。
+   ⇒ **第三层拼登录请求时，`userId` 直接读 `lastUserId.xml` 即可，不必等 10101 被解开。**
+2. **40 字符 token 是另一码事**，它按账号固定、不是每会话重发（§5.1），但**服务器收不收它还没验**。
+   `userId` 是「哪个账号」，token 是「拿什么换会话」，两个都要。
+
 ---
 
 ## 7. 还没解决的
