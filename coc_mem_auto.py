@@ -1028,7 +1028,9 @@ class MemAuto:
             if cs.get("fail_screen"):
                 rec["fail_screen"] = cs["fail_screen"]
             # 掉登录页是红线：不尝试自己登，只写 alert 退出
-            alerts.append("login_page" if "login" in err else "cold_start_failed")
+            alerts.append("login_page" if "login" in err
+                          else "consent_page" if "consent" in err
+                          else "cold_start_failed")
             if "login" in err:
                 _set_login_stale(True, note=err)
             self.log(f"  ⚠ {rec['error']}")

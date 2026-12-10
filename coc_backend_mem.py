@@ -692,6 +692,15 @@ def cold_start(wait=None, launch=True, fail_path=None):
             out["steps"].append("login")
             log(f"  ⚠ 画面出现登录页：{joined[:80]}")
             break
+        # 「同意/不同意」协议框：点同意等于替用户签协议，脚本一下都不点，整轮停手。
+        # 只在没有关闭键的帧上认（有的弹层角落也有两颗绿按钮，那种先按关闭键走）。
+        if kind in ("unknown", "popup", "panel", "ad") and consent_dialog(img):
+            _ev = frame_clean(img)
+            if not _ev.get("key"):
+                out["error"] = "consent_page（协议框「同意/不同意」，要用户本人点）"
+                out["steps"].append("consent")
+                log("  ⛔ 画面上是「同意/不同意」协议框：这个只能本人点，停手")
+                break
         if kind == "reconnect":
             if reloads >= 3:
                 out["error"] = "reconnect_loop（连点 3 次重新载入还是断线）"
@@ -2396,6 +2405,47 @@ def reconnect_dialog(im):
     return dict(kind="reconnect", x=RELOAD_BTN[0], y=RELOAD_BTN[1], text=hit[0]["t"])
 
 
+def consent_dialog(im):
+    """「同意 / 不同意」这类二选一协议框 → dict 或 None
+
+    这类框要用户本人点（用户协议、隐私指引），脚本一下都不能点——点了就是替他签协议。
+    判据只看形状：两块宽度接近、纵向对齐的实心绿胶囊并排在同一行，
+    各自够宽（>=180px）。村里没有这种东西，误报过不了「并排+等宽」这两条。
+    """
+    if im is None or im.shape[0] < 300:
+        return None
+    h, w = im.shape[:2]
+    hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
+    hh, ss, vv = (hsv[:, :, i].astype(int) for i in range(3))
+    m = ((hh >= 35) & (hh <= 90) & (ss >= 110) & (vv >= 130)).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    n, _lab, stats, _c = cv2.connectedComponentsWithStats(m, 8)
+    cands = []
+    for k in range(1, n):
+        bx, by, bw, bh, area = stats[k]
+        if not (180 <= bw <= int(w * 0.45) and 44 <= bh <= 150):
+            continue
+        if area / float(bw * bh) < 0.60:
+            continue
+        cands.append((int(bx), int(by), int(bw), int(bh)))
+    for a in range(len(cands)):
+        for b in range(a + 1, len(cands)):
+            ax, ay, aw, ah = cands[a]
+            bx, by, bw, bh = cands[b]
+            if abs((ay + ah / 2.0) - (by + bh / 2.0)) > 30:      # 得在同一行
+                continue
+            if not (0.6 <= aw / float(max(1, bw)) <= 1.6):        # 得差不多宽
+                continue
+            if ax > bx:
+                ax, ay, aw, ah, bx, by, bw, bh = bx, by, bw, bh, ax, ay, aw, ah
+            gap = bx - (ax + aw)
+            if gap < 0 or gap > int(w * 0.25):
+                continue
+            return dict(x=ax + aw // 2, y=ay + ah // 2,
+                        x2=bx + bw // 2, y2=by + bh // 2, what="two_green_btn")
+    return None
+
+
 def blocker_plan(im, ev=None):
     """这一帧该走阶梯第几级 → dict(clean, step, action, x, y, why)
 
@@ -2422,6 +2472,11 @@ def blocker_plan(im, ev=None):
     pg = page_like(im, ev)
     if pg and login_like(im):
         plan.update(step="login_veto", action="none", kind="login")
+        return plan
+    cd = consent_dialog(im)
+    if cd:
+        # 点「同意」= 替用户签协议，绝不代点；把它当登录页一样的停手级
+        plan.update(step="consent_veto", action="none", kind="consent", ev_=cd)
         return plan
     pb = primary_button(im)
     if pb:
@@ -2503,6 +2558,11 @@ def clear_blocker(im=None, tries=6, note="", shot_dir=None, login_veto=True,
             log("  ⛔ 画面是 QQ/微信 登录页，停手不代登（等用户本人处理）")
             steps.append("login_veto")
             return dict(ok=False, steps=steps, tries=i, alert="login_page",
+                        img=im, sec=round(time.time() - t0, 1), clean=ev, taps=taps)
+        if plan["step"] == "consent_veto":
+            log("  ⛔ 画面上是「同意/不同意」协议框，停手（点同意要用户本人来）")
+            steps.append("consent_veto")
+            return dict(ok=False, steps=steps, tries=i, alert="consent_page",
                         img=im, sec=round(time.time() - t0, 1), clean=ev, taps=taps)
         if allow is not None and plan["step"] not in allow:
             # 这一级不在调用方允许的范围内：别再往下走，把画面留给调用方处理
@@ -2634,14 +2694,14 @@ def collect(img=None, dry=False, cal=None, T=None):
                     _plan = blocker_plan(_im)
                     if not _plan["clean"]:
                         if _plan["step"] == "login_veto":
-                            log("  ⛔ 采集途中掉到 QQ/微信 登录页，停手")
+                            log("  ⛔ 采集途中掉到 QQ/微信 登录页或协议框，停手")
                             break
                         if _plan["step"] == "tap_ground":
                             shell().tap(_plan["x"], _plan["y"], wait=0.35)
                         else:
                             _blk = clear_blocker(_im, tries=2, note="collect")
                             if _blk.get("alert") == "login_page":
-                                log("  ⛔ 采集途中掉到 QQ/微信 登录页，停手")
+                                log("  ⛔ 采集途中掉到 QQ/微信 登录页或协议框，停手")
                                 break
             except Exception:
                 pass
