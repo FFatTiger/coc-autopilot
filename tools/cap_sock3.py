@@ -71,6 +71,7 @@ def main():
             return
         p = msg["payload"]
         p["t"] = round(time.time() - t0, 3)
+        p["wall"] = round(time.time(), 3)
         fh.write(json.dumps(p) + "\n")
         fh.flush()
         nrec += 1
