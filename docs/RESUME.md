@@ -681,3 +681,19 @@ RX fd=275 off=1588 id=25195 len=75940 plain t=6.39
 ⇒ 下一轮要么把 syscall hook 收窄（只在 `args[0]==134` 时才进 JS，现在已经是了，但
 hooking `syscall` 本身代价就高），要么换成别的方式抢 SIGSEGV。设备已 `am force-stop` 收尾。
 
+---
+
+## t-rryi 追加：抢 SIGSEGV 处理器这条试过了，不行（2026-12-11 01:30）
+
+想绕开 CrashSight、让 frida 接住载入期那次崩溃，做了两个探针（都在 `tools/`）：
+
+| 探针 | 结论 |
+| --- | --- |
+| `tools/probe_sigaction_who.js` | **没有任何人通过 libc 的 `sigaction` 装 SIGSEGV(11) 的处理器**。能看到的是：t=2.53 s 一个线程给 3/4/5/6/7/8/16 装 handler（`0x7c18000004`），t=5.39 s 又换成 `0x7c08000804`；SIGPIPE(13) 被 1193 次设成 SIG_IGN。⇒ CrashSight 的 SIGSEGV 处理器是**裸 `rt_sigaction`** 装的，libc 层拦不到 |
+| `tools/hook_w_takeover.js` | 每 1.5 s 重新 `Process.setExceptionHandler` 把处理器抢回来（后装者赢）。抢到了：t=5.43 s 接住 14 次 `access-violation`，但**跳过故障指令会破坏 ART 的隐式空检查**（`libart.so+0x53a754`、`boot-framework.oat+0x8ddd44`，addr=0x0/0x8/0x10），之后 **9.8 s 起进程彻底静默**（60 s 窗口里再没有任何 W、没有异常、没有网络） |
+
+⇒ **放弃这条路。** 载入期那次死不是「信号被谁吞了」那么简单，跳过指令只会把 ART 状态搞坏。
+下一轮要么等 t-ap85 把崩溃治了，要么换机器/换版本复现一次能进村的会话。
+
+另外记一笔：`tools/probe_crash_locate.js` 显示 t=5.4 s 那批空指针**是正常的 NPE 路径**
+（全在 `boot-framework.oat`/`libart.so`），不是崩溃点，别再把它当证据。
