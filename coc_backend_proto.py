@@ -162,6 +162,55 @@ def dec_20100(body):
     return s
 
 
+def dec_23654(plain):
+    """23654（LoginOk）里已经钉死的字段。
+
+    入参是**整份明文 G.out**（含开头 16 字节前缀），偏移按 G.out 算 ——
+    和 docs/protocol.md 里的表一致。真正的字段从 +32 开始。
+
+    已核实的排布（cap21 / cap14 两份独立抓包对过）：
+      +32  8 字节  下一段会话要用的 nonce（不是这条消息自己的）
+      +40  24 字节 密钥材料，每条消息不同
+      +72  BE32 87 / +76 BE32        一对，两份抓包里逐字节相同 ⇒ 服务器静态值
+      +80  BE32 87 / +84 BE32        同上，重复一遍
+      +88  BE32 长度 L，+92 L 字节   ASCII token（实测 L=40），两份抓包相同
+      +132 8 字节 ff                 填充（和 29808 记录里那个 8×ff 一样）
+      +140 起                       若干 BE32 + 一个 [BE32 长度][ASCII] 环境名，
+                                    实测是 "prod"
+
+    还没解开的：+72/+80 那两个 87 到底是什么、+140 往后那堆 BE32 的含义。
+    不知道就返回 None，不猜。
+    """
+    out = {}
+    if len(plain) < 140:
+        return out
+    out["nonce_next"] = plain[32:40]
+    out["key_material"] = plain[40:64]
+    out["static_a"] = plain[72:80]
+    out["static_b"] = plain[80:88]
+    n = int.from_bytes(plain[88:92], "big")
+    if 0 < n <= 256 and len(plain) >= 92 + n:
+        tok = plain[92:92 + n]
+        out["token"] = tok.decode("ascii", "replace")
+        out["token_off"] = 92
+        out["token_len"] = n
+    else:
+        out["token"] = None
+    # 填充之后的第一个字符串：[BE32 长度][ASCII]
+    i = 92 + (out.get("token_len") or 0)
+    while i + 4 <= len(plain):
+        ln = int.from_bytes(plain[i:i + 4], "big")
+        if 0 < ln <= 64 and i + 4 + ln <= len(plain):
+            s = plain[i + 4:i + 4 + ln]
+            if all(32 <= c < 127 for c in s):
+                out["env"] = s.decode("ascii")
+                out["env_off"] = i + 4
+                break
+        i += 4
+    out.setdefault("env", None)
+    return out
+
+
 # ------------------------------------------------------------ 抓包 → 状态
 
 def newest_capture():
@@ -395,6 +444,24 @@ def selftest():
     obj, why = dec_26883(payload)
     print("26883 自检: %s (%s)" % (obj, why))
     ok &= obj == {"a": 1}
+
+    # 3b) 23654 的字段排布
+    # 照 cap21 上 23654 的真实排布造一份：
+    #   +32 nonce / +40..63 密钥材料 / +64..71 未识 / +72,80 两个静态对 /
+    #   +88 长度 + token / +132 8×ff / 然后三个 BE32 再接 [BE32 4][prod]
+    fake = (b"\x00" * 32 + b"\xaa" * 8 + b"\xbb" * 24 + b"\xcc" * 8
+            + (87).to_bytes(4, "big") + b"\x01\xd5\xc6\xf7"
+            + (87).to_bytes(4, "big") + b"\x01\xd5\xc6\xf7"
+            + (40).to_bytes(4, "big") + b"X" * 40
+            + b"\xff" * 8
+            + (19).to_bytes(4, "big") + (100).to_bytes(4, "big")
+            + (4925).to_bytes(4, "big")
+            + (4).to_bytes(4, "big") + b"prod" + b"\x00" * 24)
+    r = dec_23654(fake)
+    print("23654 自检: nonce=%s token=%r env=%r"
+          % (r["nonce_next"].hex(), r["token"], r["env"]))
+    ok &= (r["nonce_next"] == b"\xaa" * 8 and r["env"] == "prod"
+           and r["token"] == "X" * 40)
 
     # 4) 29808 的记录：[1 字节名长][名字][8×ff][BE32 32][32 hex]
     nm = "测试村".encode("utf-8")
