@@ -435,3 +435,70 @@ tombstone，算 `pc − base`。拿到 libg 内的偏移后，用已经写好的
 `sk/scripts/so_dissect.py` 反汇编那一条，才能说出「哪个对象、哪一层」。
 （`pc − base` 目前没算出来：tombstone 只在部分轮次出现，而 frida 轮次不出 tombstone ——
 两件事要在同一轮里同时成立，还没做到。）
+
+## 11 崩点点名：在 ART 里，不在 libg.so 里
+
+前面 §5–§10 一直把新崩点当 libg 的 native 崩来推。这节把它点死：**崩点在 `libart.so`**。
+
+### 11.1 怎么点名的
+
+1. **先排除 libg。** CrashSight tombstone 的 `memory near pc:` 段给出 pc 处 16 字节
+   `08 01 40 f9 a8 02 00 f9 08 33 40 39 a8 02 00 35`（ASCII 列 `..@......3@9...5` 交叉验证过字节序是**原样**、非小端转置）。
+   拿这 16 字节在 libg.so 全文件搜：**0 命中**。再按 PT_LOAD 逐段 off→vaddr 换算搜（libg 七个段，
+   只有第一段 off==vaddr，其余 `vaddr = off + 0x4000` 之类）：**仍 0 命中**。
+   ⇒ 不在 libg.so。
+2. **再排除应用自带的 35 个 .so**（libapp / libflutter / libtersafe / libPxKit3 …）与 **base.odex**：全 0 命中。
+3. **再查系统库**：libandroid_runtime / libbinder / libc / libutils 都 0，**`libart.so` 命中 1 处 @ 文件偏移 `0x50784C`**。
+4. **换算 vaddr**：libart 首个 PT_LOAD 是 `off=0x0, vaddr=0x27000, flags=RX`，
+   所以 `vaddr = fileoff + 0x27000` ⇒ **`0x52E84C`**。
+5. **反推基址自洽**：tombstone 里 libart 的 r-xp 起点 = `0x7c887E7000`；
+   `0x7c887E7000 + 0x50784C = 0x7C88CEE84C`，与 12 个 tombstone 一字不差的 `pc: 0x0000007c88cee84c` **精确相等**。
+   ⇒ libart 基址在本机是确定的，崩点可复现、可反汇编。
+
+### 11.2 崩点是哪个函数
+
+`.symtab` 在（12181 个定义符号，未被 strip）。0x52E84C 上方最近的符号：
+
+```
+000000000052e7e4  00000000000001c8  T  art::FaultManager::GetMethodAndReturnPcAndSp(
+                                         siginfo*, void*, art::ArtMethod**,
+                                         unsigned long*, unsigned long*)
+```
+
+`pc − 函数入口 = 0x68`，函数体 `[0x52E7E4, 0x52E9AC)`。
+
+崩溃那几条（capstone）：
+
+```
+0x52e818: ldr  x8, [x20, #0x1b0]     ; x20 = 第 3 个 void* 参数
+0x52e824: str  x8, [x22]
+0x52e830: cbnz w9,  #0x52e894        ; 全局标志（gFaultManagerHappened 一类）
+0x52e834: cbz  x8,  #0x52e868        ; ← 这里有显式判空
+0x52e838: ldr  x9,  [x20, #0xb0]
+0x52e83c: sub  x10, x8, #2, lsl #12  ; x10 = x8 - 0x2000
+0x52e840: add  x11, x20, #0xb8
+0x52e844: cmp  x9,  x10
+0x52e848: csel x8, x11, x8, eq      ; 哨兵改写
+0x52e84c: ldr  x8,  [x8]            <<< 崩
+0x52e850: str  x8,  [x21]
+```
+
+### 11.3 结论
+
+* **`si_code = 2 (SEGV_ACCERR)`，不是空指针。** `0x52e834` 的 `cbz x8` 已经过了（x8 非 0），
+  但 `[x8]` 读下去给 ACCERR ⇒ 指针非空、**页在但权限不对**。§5–§8 那条「空指针 / 对象没建出来」的推断
+  在这个崩点上作废。
+* **崩在 ART 的 fault manager 里**，也就是 **ART 自己处理 SIGSEGV 的那段代码**。
+  链条是 `FaultManager::HandleFault`（`0x19F5F0`，size `0x3FC`）→ `GetMethodAndReturnPcAndSp`。
+  ⇒ 这是**次生/嵌套崩溃**：第一枪（游戏真正的 native 崩）先被 ART 的 handler 接走，
+  handler 在取 method / pc / sp 的过程中自己又崩了。CrashSight 记下的是后者。
+* **所以前几轮一直盯着 libg.so 找「那个空指针对象」是找错了库。** 崩点挪动（Mainloop → ThreadPoolSingl、
+  MAPERR → ACCERR）不是「病根换了」，是**换了个库、换了条路径**。
+* 线程名 `ThreadPoolSingl` 是 Linux `comm` 15 字符上限的截断，不是线程池的完整名字。
+
+### 11.4 对下一步的影响
+
+* 继续拿 capstone 啃 libg 的性价比下降了 —— 崩点根本不在那儿。
+* 要找根因，得看 **ART handler 之前的那一枪**：`HandleFault` 的入参 `siginfo*` 里带着原始 fault 的地址和 si_code。
+  tombstone 没有栈回溯，但可以把 `siginfo*`（x1）指向的内容 dump 出来读。
+* libart **有 `.symtab`**，这是这台机上唯一能直接点名函数的库；libg.so 是 strip 的，只能靠 `.eh_frame` + 字符串锚点。
