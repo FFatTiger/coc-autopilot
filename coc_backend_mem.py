@@ -963,7 +963,11 @@ def cold_start(wait=None, launch=True, fail_path=None):
                     out["steps"].append(f"zoom_out:{z_n}{'' if z_ok else '?'}")
                     if z_n:
                         time.sleep(0.4)
-                        img = grab() or img
+                        # 不能写 `grab() or img`：grab() 返回 numpy 数组，`or` 会去求数组真值，
+                        # 多于一个元素就抛 ValueError（每轮都会报一条假的 zoom_out_err）。
+                        _im = grab()
+                        if _im is not None:
+                            img = _im
                 except Exception as e:
                     out["steps"].append(f"zoom_out_err:{type(e).__name__}")
                 break
