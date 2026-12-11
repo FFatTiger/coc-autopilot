@@ -97,10 +97,11 @@
 "at": "2026-11-21 16:41:23"
 },
 "Gold Mine|14": {
-"currency": "gold",
+"currency": "elixir",
 "cost": 1200000,
-"source": "panel_prod",
-"at": "2026-12-11 04:19:38"
+"source": "upgrade_delta",
+"at": "2026-12-11 04:19:38",
+"note": "面板读成 gold；history 里实际扣的是 elixir（20261211_041430 / 20261128_162325 / 20261203_203139）"
 },
 "Gold Storage|13": {
 "currency": "elixir",
@@ -210,10 +211,11 @@
 "at": "2026-11-25 09:04:47"
 },
 "Gold Mine|13": {
-"currency": "gold",
+"currency": "elixir",
 "cost": 800000,
-"source": "upgrade_delta",
-"at": "2026-12-11 04:20:14"
+"source": "panel_prod",
+"at": "2026-12-11 05:34:41",
+"panel_currency": "gold"
 },
 "Dark Elixir Drill|7": {
 "currency": "elixir",
@@ -300,10 +302,10 @@
 "at": "2026-12-05 23:03:16"
 },
 "Dark Elixir Storage|6": {
-"currency": "unknown",
-"cost": 32000,
-"source": "panel_prod_red",
-"at": "2026-12-03 23:04:33"
+"currency": "elixir",
+"cost": 3200000,
+"source": "panel_prod",
+"at": "2026-12-11 05:33:34"
 },
 "Dark Elixir Drill|9": {
 "currency": "elixir",

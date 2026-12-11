@@ -546,10 +546,27 @@ class Buildings:
             pass
 
     def record_price(self, name, level, currency, cost, source="panel"):
-        """把实测到的升级价格写进 building_prices.json（成功后扣费金额就是真价）。"""
+        """把实测到的升级价格写进 building_prices.json（成功后扣费金额就是真价）。
+
+        币种只信「实际扣费」：面板上的资源图标会被卡片金边带偏（Gold Mine 的面板
+        反复被读成 gold，而它花的是圣水）。表里如果已经有一条 source=upgrade_delta
+        （扣完钱记下的）且币种不同，就别拿面板读数去覆盖它——只把面板读到的值
+        记到 panel_currency 里留个痕。12-11 04:19 那一笔就是这样：04:14 这笔
+        扣费记的 elixir 被随后一次面板读数改回 gold，之后按金币余额去判它买不买得起。
+        """
         d = self._load_prices()
-        d["%s|%d" % (name, level)] = dict(currency=currency, cost=int(cost),
-                                          source=source, at=now())
+        key = "%s|%d" % (name, level)
+        old = d.get(key) or {}
+        item = dict(currency=currency, cost=int(cost), source=source, at=now())
+        if (str(old.get("source") or "").startswith("upgrade_delta")
+                and currency and old.get("currency") != currency
+                and not str(source).startswith("upgrade_delta")):
+            # 扣费验过的币种不被面板读数覆盖，只记下这次面板读成了什么
+            item["currency"] = old["currency"]
+            item["panel_currency"] = currency
+        elif old.get("panel_currency"):
+            item["panel_currency"] = old["panel_currency"]
+        d[key] = item
         self._price_cache = d
         try:
             json.dump(d, open(PRICES, "w"), indent=0, ensure_ascii=False)
@@ -609,6 +626,9 @@ NEVER_UPGRADE = ("Town Hall", "Clan Castle", "Hero Hall", "Laboratory",
 RESEARCH_BUILDINGS = ("Laboratory", "Spell Factory", "Dark Spell Factory")
 
 
+CURRENCIES = ("gold", "elixir", "dark")
+
+
 def currency_of(name):
     if name in CURRENCY_DEFAULT["elixir"]:
         return "elixir"
@@ -617,15 +637,60 @@ def currency_of(name):
     return "gold"
 
 
-def load_blocked():
+# building_blocked.json 里一条记录的有效期（天）。
+# 为什么要有有效期：这份名单里绝大多数是 no_price / no_charge —— 那是「这一笔
+# 面板没读出价」「点完没扣钱」的**一次性故障**（点位偏了、弹层挡了一下、OCR 这一帧
+# 没认出来），不是游戏侧的永久限制。以前它是永久的，于是 2026-11/12 攒下来 23 个
+# 未满级实例被永久封死，正好全是花圣水的建筑：Elixir Collector 14/15、Elixir
+# Storage 12、Gold Mine 15、Gold Storage 12、Dark Elixir Drill 6/7 …… 内存里明明
+# 买得起（4.1M 圣水），候选表里一个都不出现，5 个工人闲 1 个也不干活。
+# 过期后重试一次：真还挡住就带着新时间戳重新记上，不会每轮都白点。
+BLOCK_DAYS = 7.0
+
+
+def _ts_of(at):
+    """building_blocked.json 里的时间串 → epoch 秒；认不出来返回 0（= 过期）。"""
+    s = str(at or "").strip()
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S"):
+        try:
+            return time.mktime(time.strptime(s[:19], fmt))
+        except Exception:
+            continue
+    return 0
+
+
+def load_blocked(expire_days=None):
+    """building_blocked.json → 还生效的 {类型|等级: 记录}（过期的顺手从文件里删掉）"""
     try:
-        return json.load(open(BLOCKED))
+        d = json.load(open(BLOCKED))
     except Exception:
         return {}
+    if not isinstance(d, dict):
+        return {}
+    days = BLOCK_DAYS if expire_days is None else float(expire_days)
+    if not days or days <= 0:
+        return d
+    cut = time.time() - days * 86400
+    live, dropped = {}, []
+    for k, v in d.items():
+        ts = _ts_of((v or {}).get("at") if isinstance(v, dict) else None)
+        if ts and ts >= cut:
+            live[k] = v
+        else:
+            dropped.append(k)
+    if dropped:
+        try:                       # 别让文件里躺着一堆早就没意义的禁升级名单
+            json.dump(live, open(BLOCKED, "w"), indent=0, ensure_ascii=False)
+        except Exception:
+            pass
+    return live
 
 
 def note_blocked(name, level, reason=""):
-    """记录「这个类型/等级被游戏挡住」（TH 上限、前置未满足等），以后不再尝试。"""
+    """记录「这个类型/等级暂时升不了」（no_price / no_charge / TH 上限等）。
+
+    BLOCK_DAYS 天后自动放开重试，见 load_blocked。
+    """
     d = load_blocked()
     d["%s|%d" % (name, level)] = dict(reason=reason, at=now())
     try:
@@ -695,8 +760,13 @@ def discover_upgrade_targets(bld=None, res=None, T=None, currency="gold",
         if blocked.get("%s|%d" % (nm, r["level"])):
             continue
         pr = b.price(nm, r["level"])
-        # 面板实测的币种优先于静态表（实测才是真的：比如某些防御其实花圣水）
-        cur = (pr.get("currency") if pr else None) or currency_of(nm)
+        # 面板实测的币种优先于静态表（实测才是真的：比如某些防御其实花圣水）。
+        # 但只有 gold/elixir/dark 才算「实测出来的币种」：价格表里有 currency="unknown"
+        # 的记录（面板图标没认出来时写的），以前它既不是 None 也进不了币种白名单，
+        # 于是 Dark Elixir Storage 这种「价都读到了」的目标被当成「币种不允许」直接丢掉。
+        # 读不出来就按类型默认币种走，成本照样按已知价算。
+        pc = pr.get("currency") if pr else None
+        cur = pc if pc in CURRENCIES else currency_of(nm)
         if currency and currency != "any" and cur != currency:
             continue
         cost = pr["cost"] if pr else None

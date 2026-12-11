@@ -74,6 +74,38 @@ DIM_TH = mem.DIM_TH     # 亮度判据只有一份（定义在 coc_backend_mem �
 RECONNECT = [1105, 926]  # 「重新载入游戏」（UI 固定坐标，不随镜头变）
 JPG_MATCH_S = 240      # 回填时长时，确认页截图和这笔升级的时间戳最多差这么多秒
 
+# ---------------------------------------------------------------- 能点哪里（2220×1080 横屏）
+# 屏幕外过滤 + 「点得安全」判定。两个都要跟镜头无关：镜头拉远后村庄菱形会铺到画面四角，
+# 但 HUD 永远在原处，所以「安全」不是「画面中间一个小框」，而是「不压在任何 HUD 控件上」。
+PLAY_BOX = (8, 8, 2212, 1040)   # 上/左/右各留 8px，底部到 1040（再下面是系统手势条）
+
+# HUD 控件实测范围（2026-12-11 逐块量过：资源条 / 商店 / 战争 / 底栏按钮）。
+# 为什么不用原来的 230~1900 / 150~900：那个框是「画面正中间一块」，而全镜头下村庄四角
+# 就在 150~900 之外——整屏候选全被标成 unsafe，排序降权后轮到它们时点下去就是贴着 HUD
+# 的边点（实测：Gold Mine 屏 y=983 和 y=112，两边都是 unsafe）。真正危险的只有下面几块：
+# 点进去会开商店/礼包/战斗页（实测过一轮开了两次礼包弹层）。
+# 防误点不靠这个判定一道门，而靠三层面板校验：点完先看开的是不是「这一栋、这一级」
+# 的面板（title_level == 内存等级），不对就换偏移重点，再不对就关面板放弃。
+HUD_RECTS = (
+    (0, 0, 200, 180),          # 左上角 大本营信息卡（等级/名字/进度条）
+    (0, 180, 160, 350),        # 奖杯
+    (0, 350, 210, 650),        # 部落 / 聊天 / 联赛按钮
+    (0, 650, 240, 1080),       # 左下角 战斗 / 表情 / 主播
+    (1800, 0, 2220, 250),      # 右上资源条 + 宝石/奖章加号
+    (1980, 250, 2220, 1080),   # 右侧 免费 / 胜利之星 / 工人数 / 建造
+    (300, 900, 730, 1080),     # 底栏 战斗日志 / 宝箱 / 礼包 / 箭头
+    (1380, 900, 1900, 1080),   # 底栏 宝箱 / 星星 / 礼盒 / 征募
+)
+HUD_PAD = 12                   # 外扩：点在手势热区边上也算压到
+
+
+def hud_hit(x, y, pad=HUD_PAD):
+    """这个点是不是压在某个 HUD 控件上（含外扩 pad）"""
+    for (x0, y0, x1, y1) in HUD_RECTS:
+        if x0 - pad <= x <= x1 + pad and y0 - pad <= y <= y1 + pad:
+            return True
+    return False
+
 
 def _price_sane(p):
     """面板读出来的升级价像不像真价。
@@ -467,9 +499,10 @@ class MemAuto:
         bad_tap = self._bad_tap_set()
         now = time.time()
         cd = float(self.opt("mem_cooldown_h", 24) or 24) * 3600
-        out = []
+        out, retry = [], []
         prio = self.cur_prio()
         n_building = 0
+        n_bad = 0
         for t in tg:
             if t["currency"] not in prio:
                 continue
@@ -489,17 +522,26 @@ class MemAuto:
                     continue
                 if now - last.get("ts", 0) < last.get("cd", cd):
                     continue
-            if inst in bad_tap:
-                continue                     # 这个实例的点位就是点不中，别再浪费点击
             sx, sy = t["screen"]
-            if not (8 <= sx <= 2212 and 8 <= sy <= 1072):
-                continue                      # 屏幕外的点不到，别浪费面板探测
-            safe = bool(230 <= sx <= 1900 and 150 <= sy <= 900)
-            out.append(dict(name="%s(%d→%d)" % (t["name"], t["level"], t["level"] + 1),
-                            tap=t["calib"], currency=t["currency"],
-                            cost=t["price"], _key=key, _safe=safe,
-                            _level=t["level"], _type=t["name"], _dy=t.get("tap_dy"),
-                            _world=[t["x"], t["y"]], _screen=t["screen"]))
+            if not (PLAY_BOX[0] <= sx <= PLAY_BOX[2]
+                    and PLAY_BOX[1] <= sy <= PLAY_BOX[3]):
+                continue                      # 屏幕外（/ 到外边手势条上）的点不到
+            safe = not hud_hit(sx, sy)
+            item = dict(name="%s(%d→%d)" % (t["name"], t["level"], t["level"] + 1),
+                        tap=t["calib"], currency=t["currency"],
+                        cost=t["price"], _key=key, _safe=safe,
+                        _level=t["level"], _type=t["name"], _dy=t.get("tap_dy"),
+                        _world=[t["x"], t["y"]], _screen=t["screen"])
+            if inst in bad_tap:
+                # 点位黑名单不等于「这栋不能升」：这几轮它的点位确实没开对，但偏移阶梯
+                # 和学到的偏移都在变。以前直接 continue，结果**唯一**买得起的圣水建筑
+                # （三个 Gold Storage 13→14，2.8M 圣水）全被封着，工人闲着也不动手。
+                # 现在降权到最后一档，只有正常候选喂不饱空闲工人时才拿出来试。
+                item["_retry"] = True
+                retry.append(item)
+                n_bad += 1
+            else:
+                out.append(item)
         # 排序：点击点安全（绝不点 HUD 边上）→ **买得起**（这才是「别让工人闲着」
         # 的意思）→ 币种优先级（圣水满仓先花圣水）→ 价格已知 → 便宜的。
         # 以前第二个键是币种优先级、没有「买得起」这一档，结果有一轮 5 个名额全给了
@@ -517,15 +559,44 @@ class MemAuto:
                 return 2
             return 0 if p <= (bal.get(x["currency"]) or 0) else 2
 
-        # 顺序：点击点安全（绝不点 HUD 边上）→ 买得起 → 币种优先级 → 价格已知 → 便宜。
+        # 顺序：点击点安全（绝不点 HUD 上）→ 买得起 → 币种优先级 → 价格已知 → 便宜。
         # 「买得起」必须排在币种优先级前面：以前有一轮 5 个名额全给了买不起的金币候选，
         # 买得起的圣水金矿/储金罐排在后面一个都没轮到。
-        out.sort(key=lambda x: (not x["_safe"], _afford(x), prio.get(x["currency"], 9),
-                                x["cost"] is None, x["cost"] or 0))
+        def _rank(x):
+            return (bool(x.get("_retry")), not x["_safe"], _afford(x),
+                    prio.get(x["currency"], 9), x["cost"] is None, x["cost"] or 0)
+
+        out.sort(key=_rank)
+        bs = self.builders_state()
+        # 内存里的 busy 是「按 mem_upgrades 记录推出来的」，跟游戏自己数的不是一回事：
+        # 12-11 05:27 那轮推出来 busy=4 / idle=1，游戏右下角写的是 0/5，点完「确认」
+        # 只弹一个「所有建筑工人都很忙！」——三个候选 × 每次 ~40s，白烧 2 分钟。
+        # 所以只要 OCR 读出「空闲 0 / 总数 == 内存总数」，就按 0 算（这条路不靠推）。
+        if bs.get("idle", 0) > 0:
+            try:
+                have, tot = mem.read_workers()
+            except Exception:
+                have = tot = None
+            if have == 0 and tot and tot == bs.get("total"):
+                self.log(f"  [targets] 内存推出来的空闲工人是 {bs['idle']}，但游戏右下角写着 "
+                         f"0/{tot}：按 0 算（点确认只会弹「所有建筑工人都很忙」）")
+                bs["idle_mem"] = bs["idle"]
+                bs["idle"] = 0
+                bs["why_hud"] = "hud_no_builder"
+        # 点位黑名单里的实例：只拿来补「正常候选不够喂满空闲工人」的那个缺口，
+        # 排在所有正常候选之后（_retry 是第一排序键）。
+        if retry and bs["idle"] > len(out):
+            retry.sort(key=_rank)
+            add = retry[:max(0, bs["idle"] - len(out))]
+            out.extend(add)
+            out.sort(key=_rank)
+            self.log(f"  [targets] 正常候选只有 {len(out) - len(add)} 个，不够 {bs['idle']} 个"
+                     f"空闲工人：放开 {len(add)} 个点位黑名单实例重试（{', '.join(x['name'] for x in add)}）")
+        elif n_bad:
+            self.log(f"  [targets] 点位黑名单里的 {n_bad} 个实例这轮不用（正常候选已够喂满工人）")
         self.n_cand_all = len(out)          # 截断前的真实候选数（日志里要如实反映）
         if n_building:
             self.log(f"  [targets] 跳过 {n_building} 个还在施工的实例（内存读到的是升完等级）")
-        bs = self.builders_state()
         self.bstate = bs
         # 每轮最多试「候选数」和「空闲工人数」里小的那个；
         # 一个工人都没空就一个面板都不用开（不开面板 = 不浪费点击 = 不发热）
@@ -536,7 +607,7 @@ class MemAuto:
         self.n_plan = max(0, cap)
         self.cand_head = out[:5]            # 只有观测价值：工人全忙时也把候选记进日志
         if bs["idle"] <= 0:
-            self.bstate["why_skip"] = "no_idle_builder"
+            self.bstate["why_skip"] = bs.get("why_hud") or "no_idle_builder"
             return []
         self.bstate["why_skip"] = None
         # 多给几个备选：计划里总会有候选失败（点位点到隔壁建筑、价格读不出来），
@@ -804,6 +875,20 @@ class MemAuto:
             # 两边都没有就当「价不可信」跳过，别去点那个灰的确认按钮。
             price_eff = price_pan if _price_sane(price_pan) else (
                 price_cfg if _price_sane(price_cfg) else None)
+            # 面板读到的币种可能被卡片金边带偏（Gold Mine 的面板最容易被读成 gold）。
+            # 价格表里 source=upgrade_delta 的币种是**实际扣费**记下来的真值：
+            # 价格一模一样、币种不同时，按表里的币种判预算与上限，否则会出现
+            # 「圣水还剩 410 万，却被金币余额 91 万挡住」这种假 insufficient
+            # （实测 12-11 04:14：Gold Mine(14→15) 就是这么被放弃的）。
+            tbl = self.bld.price(t["_type"], t["_level"]) or {}
+            tcur = tbl.get("currency")
+            cur_budget = cur
+            if (price_eff is not None and tcur in kinds and tcur != cur
+                    and str(tbl.get("source") or "") == "upgrade_delta"
+                    and tbl.get("cost") == price_eff):
+                cur_budget = tcur
+                self.log(f"  [upgrade] {t['name']} 面板币种读成 {cur}，价格表里这次扣费"
+                         f"记的是 {tcur}（价一样），按 {tcur} 算预算")
             if not pan.get("open"):
                 why = "no_panel"
             elif pan.get("title_level") != t["_level"]:
@@ -811,12 +896,13 @@ class MemAuto:
                                                             t["_level"])
             elif price_eff is None:
                 why = "no_price" if price_pan is None else "price_suspect(%s)" % price_pan
-            elif cur not in kinds:
-                why = "currency_%s" % cur
-            elif caps.get(cur) and price_eff > caps[cur]:
-                why = "over_cap(%d>%d)" % (price_eff, caps[cur])
-            elif price_eff > (res.get(cur) or 0):
-                why = "insufficient(%d>%d %s)" % (price_eff, res.get(cur) or 0, cur)
+            elif cur_budget not in kinds:
+                why = "currency_%s" % cur_budget
+            elif caps.get(cur_budget) and price_eff > caps[cur_budget]:
+                why = "over_cap(%d>%d)" % (price_eff, caps[cur_budget])
+            elif price_eff > (res.get(cur_budget) or 0):
+                why = "insufficient(%d>%d %s)" % (price_eff,
+                                                  res.get(cur_budget) or 0, cur_budget)
             if why:
                 _clear(0.6)
                 self._note_fail(t, why)
@@ -901,11 +987,17 @@ class MemAuto:
                 duration_estimated=False)
             # 实测扣费就是真价 → 回填价格表（源=upgrade_delta）
             # 但「面板价和表里的价不一致」时不写表：那说明点开的可能是同等级的另一栋
-            # （实测点加农炮会点到同格的隐形炸弹），写进去就把表污染了
+            # （实测点加农炮会点到同格的隐形炸弹），写进去就把表污染了。
+            # 币种以「实际扣的是哪种资源」为准：面板上的资源图标会被卡片金边带偏
+            # （实测 12-11 04:14 那笔 Gold Mine 13→14，面板读成 gold，实际扣的是圣水，
+            #   而价格表按面板币种写成了 gold 800000 → 之后拿金币余额去判它买不买得起，
+            #   同一个错误又推着下一轮把它当金币候选排到前面）。
             trusted = self.bld.price_trusted(t["_type"], t["_level"])
+            pay_cur = next(iter(paid)) if len(paid) == 1 else None
+            paid_amt = (paid.get(pay_cur) if pay_cur else None) or paid.get(cur) or price
             if price_cfg is None or price_cfg == price or not trusted:
-                self.bld.record_price(t["_type"], t["_level"], cur or "gold", got or price,
-                                      source="upgrade_delta")
+                self.bld.record_price(t["_type"], t["_level"], pay_cur or cur or "gold",
+                                      paid_amt, source="upgrade_delta")
             else:
                 rec["price_skipped"] = "table=%d panel=%d（不覆盖价格表）" % (price_cfg, price)
                 self.log(f"  [upgrade] 面板价 {price} 与表里 {price_cfg} 不一致，不写价格表")
