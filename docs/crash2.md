@@ -502,3 +502,93 @@ tombstone，算 `pc − base`。拿到 libg 内的偏移后，用已经写好的
 * 要找根因，得看 **ART handler 之前的那一枪**：`HandleFault` 的入参 `siginfo*` 里带着原始 fault 的地址和 si_code。
   tombstone 没有栈回溯，但可以把 `siginfo*`（x1）指向的内容 dump 出来读。
 * libart **有 `.symtab`**，这是这台机上唯一能直接点名函数的库；libg.so 是 strip 的，只能靠 `.eh_frame` + 字符串锚点。
+
+## 12 第一枪：钩住 `FaultManager::HandleFault`，把 siginfo 和调用链读出来
+
+### 12.1 为什么钩 ART 的 handler，而不是等 frida 的异常处理器
+
+CrashSight 的 handler 排在 frida 前面，所以 `Process.setExceptionHandler` 那几轮收到 **0 个**致命信号
+（只有最早一版收到 152 个可恢复的 access-violation）。要看**原始那一枪**，得钩 ART 自己的 handler 入口。
+
+* 符号 `_ZN3art12FaultManager10HandleFaultEiP7siginfoPv` = `art::FaultManager::HandleFault(int, siginfo_t*, void*)`
+* libart vaddr **`0x19F5F0`**，size `0x3FC`（1020 B）；libart base `0x7c887e7000`，运行时地址 `0x7c8895f5f0`
+* 换算关系（§11 用过同一条）：**运行时 = base + vaddr − `0x27000`**，`0x27000` 是 libart 第一个 PT_LOAD 的 vaddr
+* libart 有 `.symtab`（9257 个函数符号），所以每个地址都能直接点名 —— 这台机上只有它能这么干
+
+### 12.2 siginfo 的实测值：每次都一样
+
+一轮里 `HandleFault` 被调用 **152 次**，全在**同一个 tid**，每次读出来的字段：
+
+| 字段 | 偏移 | 实测 |
+| --- | --- | --- |
+| `si_signo` | 0 | `0xb` = 11（SIGSEGV） |
+| `si_errno` | 4 | `0` |
+| `si_code` | 8 | **`1` = SEGV_MAPERR** |
+| `si_addr` | 16 | **`0x0`** |
+
+`onLeave` 的返回值：**152 次全是 `1`（true）= ART 接住了**。
+
+两条结论：
+
+* **第一枪是读空指针**：地址 0 那一页**没映射**（MAPERR），不是权限不对。
+* **ART 每次都恢复了** ⇒ 这 152 次是**可恢复的隐式判空**（implicit null check），**不是病**。
+  §11.4 留的那个问题「第一枪到底是隐式判空还是真故障」——**是隐式判空**。
+
+### 12.3 它跟 tombstone 那一枪不是同一枪
+
+tombstone 写的是 `code: 2 (SEGV_ACCERR)`、`fault addr: 0x7c3a805390`（堆地址，等于 r8）。
+frida 这 152 次是 `code 1 (MAPERR)`、`addr 0x0`。**两类 fault，两个不同事件**：
+
+* **MAPERR @ 0 ×152**：生成代码里的隐式判空落空 → ART 恢复。对应 §1–§8 那条「空对象 / 没建出来」的推断。
+* **ACCERR @ 堆地址 ×1**：致命的那一枪，CrashSight 记下来的就是它，也就是 §10–§11 点名的崩点。
+
+⇒ 「崩点挪了」不是病根换了，是**换了 fault 种类**。两类互相解释不了对方：
+MAPERR@0 说明「页不在」，ACCERR 说明「页在但权限不对」，**修的东西不是同一件**。
+
+### 12.4 用 `lr` 点名调用链（本轮新证据）
+
+tombstone 的 `r30`（lr）= `0x7c8895fbb8` → vaddr `0x19FBB8`，查 libart `.symtab` 落在
+`art::FaultManager::IsInGeneratedCode(siginfo_t*, bool*)`（size 1972）里，偏移 `0x1CC`。
+配上 pc 在 `GetMethodAndReturnPcAndSp` + `0x68`，链条齐了：
+
+```
+FaultManager::HandleFault(sig, siginfo*, ucontext*)      ← 钩到了；152 次/轮，全部 return true
+ └─ FaultManager::IsInGeneratedCode(siginfo*, bool*)     ← lr 指回这里（0x19FBB8）
+     └─ GetMethodAndReturnPcAndSp(...)                    ← pc 在这里面 +0x68
+         └─ ldr x8,[x8]  →  SEGV_ACCERR @ 堆地址         ← 致命
+```
+
+⇒ **ART 是在「解释第一枪」的路上自己崩的**：它要先判断这枪是不是发生在 JIT/AOT 代码里，
+这一步必须取 method / pc / sp；取的过程里读到一块**页在、权限不对**的堆内存。
+所以 tombstone 记的是**次生崩溃**，真正的病因在更早、在 ART 之外。
+
+### 12.5 线程全名：没拿到，但把路子钉死了
+
+* `comm` 上限 15 字符 + NUL ⇒ `ThreadPoolSingl` 必是截断，读 `/proc/<pid>/task/*/status` 永远读不到全名。
+* 改成钩设置点：`pthread_setname_np` + `prctl(PR_SET_NAME)`。一轮抓到 **225 个**线程名，
+  里面有 28 字符的（`OperationQueue.ThreadProcess`、`OperationQueue.ThreadManager`）
+  ⇒ **完整字符串确实传给了内核，只是 comm 截断** —— 要全名就得钩设置点，不能读 `/proc`。
+* 但这一轮 225 个名字里**没有一个含 `ThreadPool`**；而且 `ThreadPoolSingl` / `ThreadPoolSingleton`
+  这两个字面量在 app 的 35 个 `.so`、`/system/lib64/*.so`、`/apex/com.android.art/lib64/*.so` 里
+  **一个都搜不到**（libg.so 里只有裸的 `ThreadPool`）。
+* ⇒ 指向「这条线程是崩溃当下才建的、名字不来自任何已加载库的字符串字面量」。**未证实**，
+  下一步换钩子（`art::Thread::SetName`）或直接读 `art::Thread` 对象里的 `std::string`。
+
+### 12.6 下一步（按性价比）
+
+1. **看 `[x20+0x1b0]` 指向的那块内存的页权限**（x20 = `ucontext_t*`，即 `HandleFault` 的第三个参数）。
+   `cbz x8` 过了 ⇒ x8 非空；ACCERR ⇒ 页在但不可读/不可写。读出 `si_addr` 落在哪个 VMA、那个 VMA 的 flag，
+   就能说清是「写只读页」还是「读没权限的页」——这是把 ACCERR 归类的唯一一步。
+2. 把 152 次隐式判空里**第一次**的那次的 `ucontext` 里的 pc 取出来，看是不是在 libg 的生成代码里
+   —— 如果是，那才是「对象没建出来」的第一现场，也才轮到 libg 的 FDE 表上场。
+3. libg.so 的 `.eh_frame` / `fdes.pkl` 在 12月11日清理里没了，要用得重新拉；**先做 1 和 2，再决定要不要拉**。
+
+### 12.7 复核清单
+
+* 工具都收进 `tools/crash_hook/`：`art8.js`（HandleFault + siginfo 逐字 + ucontext 逐字）、
+  `art9.js`（全量计数不截断）、`tn3.js`（`pthread_setname_np` / `prctl` 抓线程全名）；
+  跑法 `python tools/crash_hook/rany.py art9.js 12`（或 `rdist.py art9.js` 出分布）。
+  `symq.py <vaddr>...` 自己解析 libart 的 `.symtab`（9257 个函数符号）按 vaddr 二分点名，libart.so 缺失会自己 pull。
+* 152 这个数字在两轮里复现（一轮走 frida 异常处理器、一轮走本轮钩子），tid 不同、次数相同。
+* 符号点名三条都对上：`0x19FBB8` → `IsInGeneratedCode` +`0x1CC`、`0x19F5F0` → `HandleFault` +`0x0`、
+  `0x52E84C` → `GetMethodAndReturnPcAndSp` +`0x68`。
