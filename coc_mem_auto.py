@@ -1221,6 +1221,27 @@ class MemAuto:
             elif tg:
                 up, _ = self.upgrade_targets(tg, dis, after_collect, dry=True)
         rec["upgrade"] = up
+        # 5.5) 英雄升级：不占工人，工人全忙/金币不够的时候靠它把钱花出去。
+        # 为什么单独一段：英雄不在内存建筑池里（挂在 Hero Hall 下），
+        # mem_targets 永远选不到；而暗黑重油平时根本没地方花。
+        # 注意 n_ok 不加：英雄不占工人，算进工人验收里会把闲置判定搞得不准。
+        if upgrade and self.opt("hero_upgrade", True):
+            try:
+                hp = mem.hero_upgrade(res=after_collect, dry=dry,
+                                      max_price=self.caps().get("dark") or None)
+                if isinstance(hp, dict):
+                    rec["hero"] = hp                       # dry：只选中不点
+                elif hp:
+                    pick = hp[0] if isinstance(hp, tuple) else hp
+                    if isinstance(pick, dict) and pick.get("name"):
+                        hu = dict(ok=True, name=pick.get("name"),
+                                  price=pick.get("price"), currency=pick.get("kind"))
+                        rec["hero"] = hu
+                        rec["upgrades"] = (rec.get("upgrades") or []) + [hu]
+                        after_collect = mem.read_res_vote(2) or after_collect
+            except Exception as e:
+                rec["hero"] = dict(ok=False, error=f"{type(e).__name__}: {e}")
+                self.log(f"  [hero] 失败: {type(e).__name__}: {e}")
         if up and up.get("ok"):
             rec["upgrades"] = up.get("upgrades") or [up]
             # 带上 ok：coc_patrol_run 靠这一位判断「真升了」，丢了它 meta 里

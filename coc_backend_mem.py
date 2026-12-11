@@ -2842,6 +2842,67 @@ def collect(img=None, dry=False, cal=None, T=None):
 
 
 # ---------------------------------------------------------------- 升级
+# 英雄不进内存建筑池（它们挂在 Hero Hall 下面，池里只有 Hero Hall 这个壳子），
+# 所以 discover_upgrade_targets 永远选不到它们。但英雄升级**不占工人**——
+# 工人的槽位只给建筑用，英雄花的是自己的恢复时间。钱紧、工人全忙的时候，
+# 升英雄是唯一不浪费产能的花钱方式，而暗黑重油平时根本花不出去。
+HERO_NAMES = ("野蛮人之王", "弓箭女皇", "大守护者", "皇家冠军", "小王子",
+              "Barbarian King", "Archer Queen", "Grand Warden",
+              "Royal Champion", "Minion Prince", "英雄大厅")
+
+
+def hero_upgrade(res=None, dry=False, max_price=None):
+    """从「建筑和英雄」列表里挑一个付得起的英雄升掉。
+
+    走的是列表路径而不是内存池：池里没英雄。先把列表读出来筛出英雄，
+    再把选中那一条交给 upgrade_from_list（它负责点击、确认、内存核对扣费）。
+    没英雄可升（列表里没有 / 都买不起）就返回 None，顺手把面板收干净。
+    """
+    items = []
+    try:
+        im = _ocr.open_build_list()
+        if im is not None:
+            items = _ocr.read_build_list(im) or []
+    except Exception as e:
+        log(f"  [hero] 读列表失败: {type(e).__name__}")
+
+    def _close():
+        try:
+            _ocr.clear_panels()
+        except Exception:
+            pass
+
+    heroes = [i for i in items if any(h in (i.get("name") or "") for h in HERO_NAMES)]
+    if not heroes:
+        log("  [hero] 列表里没有英雄条目")
+        _close()
+        return None
+
+    res0 = res or read_res_vote(2)
+    bal = {"gold": (res0 or {}).get("gold") or 0,
+           "elixir": (res0 or {}).get("elixir") or 0,
+           "dark": (res0 or {}).get("dark") or 0}
+    pick = None
+    for h in sorted(heroes, key=lambda i: i["price"]):
+        if h["price"] > bal.get(h["kind"], 0) * 0.9:   # 留 10% 底，别花到见底
+            continue
+        if max_price and h["price"] > max_price:
+            continue
+        pick = h
+        break
+    if pick is None:
+        log(f"  [hero] 都买不起：{[(h['name'], h['price'], h['kind']) for h in heroes]} | "
+            f"余额 g={bal['gold']:,} e={bal['elixir']:,} d={bal['dark']:,}")
+        _close()
+        return None
+    if dry:
+        log(f"  [hero] dry：选中 {pick['name']} {pick['price']:,}（{pick['kind']}）")
+        _close()
+        return pick, None, None
+    log(f"  [hero] 升 {pick['name']} {pick['price']:,}（{pick['kind']}）")
+    return upgrade_from_list(items=[pick], res=res0, dry=False, max_price=max_price)
+
+
 def upgrade_from_list(max_price=None, kinds=("gold", "elixir"), dry=False,
                       items=None, res=None, w0=None):
     """挑一条付得起的升掉。签名和 OCR 那版一致，区别在「预算」和「有没有成功」都看内存。
