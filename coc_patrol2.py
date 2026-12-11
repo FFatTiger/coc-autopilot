@@ -121,6 +121,14 @@ _ocr = RapidOCR()
 
 def ocr_all(img, region=None):
     x1, y1, x2, y2 = region or (0, 0, img.shape[1], img.shape[0])
+    # 裁区可能整块落在画面外（比如竖屏帧套横屏坐标）：宽或高为 0 会让 OCR 的
+    # 放大预处理除零（ZeroDivisionError: float division by zero）。空裁区直接返回空。
+    if img is None or getattr(img, "size", 0) == 0:
+        return []
+    x1 = max(0, min(int(x1), img.shape[1])); x2 = max(0, min(int(x2), img.shape[1]))
+    y1 = max(0, min(int(y1), img.shape[0])); y2 = max(0, min(int(y2), img.shape[0]))
+    if x2 - x1 < 8 or y2 - y1 < 8:
+        return []
     res, _ = _ocr(img[y1:y2, x1:x2])
     out = []
     for box, t, c in (res or []):
