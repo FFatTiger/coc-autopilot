@@ -366,3 +366,72 @@ jadx 帮不上这个崩。真正该装的是 native 反汇编器。
   改前那份 `lc_full.txt` 里第 1861/1874/1887/2239 行分别是 Fatal signal 11、F DEBUG 头、`#00 pc 0x1253374`、`exited due to signal (11)`。
 - frida 计数探针 `work/probe3.js`：`0x15ef418` 计 0 次、`0x1253294` 计 0 次、异常 0 次，每 1.5 s 打一个 tick 确认脚本活着。
 - md5 对比确认本地 libg.so 与机上同一份。
+
+## 10. 新崩点的现场：来源换了 —— CrashSight 的 tombstone
+
+### 10.1 logcat 和 frida 都拿不到，真正的现场在 App 自己的目录里
+
+`F/libc`、`F DEBUG`、`/data/tombstones/`、`logcat -b crash` 四条路全空（§9 已记）。
+现场一直在这里没被翻到：
+
+```
+/data/data/com.tencent.tmgp.supercell.clashofclans/app_crashSight/
+  tomb_1796950297592.txt      33,644 B   ← 完整现场（寄存器 + 内存 dump）
+  reg_record.txt                 864 B   ← 最新 tomb 的路径 + 寄存器
+  cs_bin_record.bin             406 B
+```
+
+写它的是 **Supercell 自己的 CrashSight NDK 4.3.3(998)**（文件头第一行）。
+它有寄存器、有 `si_code`、有 `fault addr`、有 20 多个寄存器的邻域内存 ——
+**唯独没有栈回溯**。这就是「有现场、没有调用链」的原因：CrashSight 自己装了
+SIGSEGV handler，**先于** frida 和 libc 拿到信号，所以 logcat 那两条路一直是空的。
+
+### 10.2 十二个 tombstone，形状完全一致
+
+| 字段 | 值 |
+|---|---|
+| signal | **11 (SIGSEGV)** |
+| **si_code** | **2 = `SEGV_ACCERR`**（`si_errno: 0`） |
+| 线程 | **`ThreadPoolSingl`**（名字被截断，"ThreadPoolSingle…"），tid 每轮不同 |
+| **pc** | **`0x7c88cee84c` —— 12 个文件一字不差** |
+| fault addr | 每轮不同：`0x7c3a805390` / `0x7c3e411390` / `0x7c3fc08380` / `0x7c4009dfd0` … |
+| fault addr == | **`r8`** |
+
+12 轮采样时间 08:45:41 → 08:51:59，pid 9933 → 18403。
+
+### 10.3 三条结论
+
+**(a) `si_code = 2 (SEGV_ACCERR)`，不是 `MAPERR`。** 页在、但权限不对
+（写只读页，或跳到不可执行的页）。所以这不是「指针指向没映射的地方」那一类，
+排除了 §5–§8 里「对象没建出来」的直接解释 —— 至少对这一枪不是。
+
+**(b) 崩点确实挪了。** chown 前：`Mainloop` 线程、`SEGV_MAPERR @0xac4`、
+`libg+0x1253374`（`ldr w24,[x0,#0xac4]`，x0=0）。chown 后：`ThreadPoolSingl` 线程、
+`SEGV_ACCERR`、pc 固定。**§9 那句「崩点换了」在这里被坐实**，而且是换了线程、
+换了 si_code、换了访存类型。
+
+**(c) 崩点是确定性的，不是竞态。** pc 在 12 轮里一字不差；变的只有 fault addr
+（堆地址）和 tid。所以有确定的代码路径，值得反汇编。
+
+### 10.4 frida 那条路为什么收不到
+
+`Process.setExceptionHandler` 装了 4 次、跑了 4 轮，**收到 0 条**。
+唯一一次收到是另一版脚本（同时用 `sigaction` 装了 11 和 7）：152 条
+`access-violation`，全在 tid 14826，地址 `0x731b1598` / `0x731b1d44` /
+`0x731b1a38` / `0x731b216c` —— 那批是可恢复的，不是致命的一枪。
+**CrashSight 的 handler 排在 frida 前面**，所以 frida 基本看不到致命信号。
+
+### 10.5 工具现状（决定下一轮走哪条）
+
+- 设备上**没有** `strace` / `gdbserver` / `lldb-server`，只有 `debuggerd`。
+- 主机**没有** NDK（`/opt/android-ndk`、`~/Android/Sdk/ndk*` 都没有）。
+- ⇒ ptrace 那条路要先自己推一个 aarch64 二进制上去；
+  **更便宜的是直接从 tombstone 的 pc 反推**。
+
+### 10.6 下一步（一件）
+
+在**无 frida**的一轮里，同时抓 `/proc/<pid>/maps` 里 `libg.so` 的基址和当轮
+tombstone，算 `pc − base`。拿到 libg 内的偏移后，用已经写好的
+`sk/scripts/so_dissect.py` 反汇编那一条，才能说出「哪个对象、哪一层」。
+（`pc − base` 目前没算出来：tombstone 只在部分轮次出现，而 frida 轮次不出 tombstone ——
+两件事要在同一轮里同时成立，还没做到。）
