@@ -662,10 +662,19 @@ def cold_start(wait=None, launch=True, fail_path=None):
             _shx(f"am start -n {PKG}/{ACT}", timeout=20)
             out["steps"].append("bring_to_front")
             time.sleep(3.0)
+        # warm 也要捏镜头。上一轮收尾虽然关了游戏，但这一轮进程还在有三种情况：
+        # 别的任务或用户手动拉起来过、上一轮异常没关成、上一轮中途点面板把镜头推近了。
+        # 不捏的后果是锚点匹配最高只有 0.35（阈值 0.72），位姿判不可信，整轮只读不升。
+        # 实测 12-11 第一轮：读数和地址全对，collected=0、upgrades=[]，纯空转。
+        try:
+            z_n, z_ok = zoom_out()
+            out["steps"].append(f"zoom_out:{z_n}{'' if z_ok else '?'}")
+        except Exception as e:
+            out["steps"].append(f"zoom_out_err:{type(e).__name__}")
         out["ok"] = True
         out["via"] = "running"
         out["waited"] = round(time.time() - t0, 1)
-        log(f"  游戏已在跑（pid {pid}），只切换到前台（{out['waited']}s）")
+        log(f"  游戏已在跑（pid {pid}），切到前台并捏镜头（{out['waited']}s）")
         return out
 
     out["mode"] = "cold"
@@ -2859,6 +2868,9 @@ def hero_upgrade(res=None, dry=False, max_price=None):
     没英雄可升（列表里没有 / 都买不起）就返回 None，顺手把面板收干净。
     """
     items = []
+    # 工人必须在开列表之前读：列表面板会盖住右下角的「空闲/总数」，开了就读不到（
+    # 实测返回 (None, None)，后面那条「工人全忙就跳过」的守卫等于没写）。
+    wk = read_workers(grab())
     try:
         im = _ocr.open_build_list()
         if im is not None:
@@ -2871,6 +2883,16 @@ def hero_upgrade(res=None, dry=False, max_price=None):
             _ocr.clear_panels()
         except Exception:
             pass
+
+    # 英雄升级是占工人的（2024-10 TH17 起改的，以前不占）。工人全忙时点「升级」
+    # 会弹「所有建筑工人都很忙！立刻完成建筑工人手上的一项工作…？」两个按钮
+    # （宝石 / 建筑工人药水），那个弹窗还会被 upgrade_from_list 当成确认框误点，
+    # 点完弹窗消失、外层判「已确认」，但暗黑一分没扣——12-11 那轮就是这么假的。
+    # 所以先查工人，0 空闲就根本不点。
+    if wk and wk[0] is not None and wk[0] <= 0:
+        log(f"  [hero] 工人全忙（{wk[0]}/{wk[1]}），英雄升级要占工人，跳过")
+        _close()
+        return None
 
     heroes = [i for i in items if any(h in (i.get("name") or "") for h in HERO_NAMES)]
     if not heroes:

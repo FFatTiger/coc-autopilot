@@ -97,10 +97,10 @@
 "at": "2026-11-21 16:41:23"
 },
 "Gold Mine|14": {
-"currency": "elixir",
+"currency": "gold",
 "cost": 1200000,
-"source": "upgrade_delta",
-"at": "2026-12-03 20:35:23"
+"source": "panel_prod",
+"at": "2026-12-11 04:19:38"
 },
 "Gold Storage|13": {
 "currency": "elixir",
@@ -213,7 +213,7 @@
 "currency": "gold",
 "cost": 800000,
 "source": "upgrade_delta",
-"at": "2026-12-08 23:04:57"
+"at": "2026-12-11 04:20:14"
 },
 "Dark Elixir Drill|7": {
 "currency": "elixir",
