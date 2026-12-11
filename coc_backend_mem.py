@@ -2900,7 +2900,10 @@ def hero_upgrade(res=None, dry=False, max_price=None):
         _close()
         return pick, None, None
     log(f"  [hero] 升 {pick['name']} {pick['price']:,}（{pick['kind']}）")
-    return upgrade_from_list(items=[pick], res=res0, dry=False, max_price=max_price)
+    # kinds 必须带上 dark：upgrade_from_list 默认只认 gold/elixir，
+    # 不传它会把英雄（暗黑）当不合法候选过滤掉，日志里表现出来就是「候选 []」。
+    return upgrade_from_list(items=[pick], res=res0, dry=False, max_price=max_price,
+                             kinds=("gold", "elixir", "dark"))
 
 
 def upgrade_from_list(max_price=None, kinds=("gold", "elixir"), dry=False,
