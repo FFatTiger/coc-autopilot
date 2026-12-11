@@ -103,6 +103,18 @@ def _digit_mask(im):
 
 def cards(im, ylo=640, yhi=1000, xlo=500, xhi=1900, min_w=100, col_th=60):
     """底部面板的卡片列 → [{x0,x1,cx,y0,y1}]，x 升序。没有面板返回 []"""
+    # 这组坐标是按横屏 2220×1080 写死的。竖屏帧（比如掉到桌面/别的 App 时的
+    # 1080×2220）套进来会让 cp[i] 越界（IndexError: index 1080 is out of bounds
+    # for axis 0 with size 1080，轮 20261211_004647 就是这么报的 panel_err）。
+    if im is None or im.ndim < 2:
+        return []
+    H, W = im.shape[0], im.shape[1]
+    if H > W:                      # 竖屏：不可能是游戏里的村庄面板
+        return []
+    yhi = min(int(yhi), H)
+    xhi = min(int(xhi), W)
+    if yhi <= ylo or xhi <= xlo:
+        return []
     m = _beige(im)
     band = np.zeros_like(m)
     band[ylo:yhi, xlo:xhi] = True

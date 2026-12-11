@@ -1064,6 +1064,13 @@ class MemAuto:
                     _set_login_stale(True, note="blocker_login_page")
                     rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
                     return rec
+                if blk.get("alert") == "game_gone":
+                    # 游戏进程没了（崩了/被系统杀了）：不是挡屏，再往 BACK/点击全打在桌面上
+                    # （轮 20261211_004647 就是这样白按 6 次 BACK 才报 no_pid）
+                    rec["status"] = "failed"
+                    rec["error"] = "游戏中途退出（进程不在了），不是挡屏"
+                    rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
+                    return rec
             if "reconnect" in (blk.get("steps") or []):
                 # 重连后画面会重新加载，得重新进一次村（否则后面的标定/读数全落在加载页上）
                 if mem.enter_village() is None:

@@ -2537,6 +2537,23 @@ def clear_blocker(im=None, tries=6, note="", shot_dir=None, login_veto=True,
         ev = frame_clean(im)
         if ev["clean"]:
             break
+        # 游戏已经不在了（崩了/被杀了/掉到桌面）：这时 BACK 全打在桌面上，既没用
+        # 又把「游戏没了」拖到阶梯走完才暴露（轮 20261211_004647：进村后游戏挂掉，
+        # 还连按 6 次 BACK，最后才报 no_pid）。前台连看两次都不是游戏就直接收手。
+        fo1 = focus() or ""
+        if PKG not in fo1:
+            time.sleep(0.6)
+            fo2 = focus() or ""
+            pid_now = ""
+            try:
+                pid_now = shell().run("pidof %s" % PKG).strip()
+            except Exception:
+                pass
+            if PKG not in fo2 and not pid_now:
+                log(f"  游戏已经不在了（前台={fo2.strip()[-60:] or 'none'}，pid={pid_now or 'none'}），不再按阶梯")
+                steps.append("game_gone")
+                return dict(ok=False, steps=steps, tries=i, alert="game_gone",
+                            img=im, sec=round(time.time() - t0, 1), clean=ev, taps=taps)
         if login_veto:
             hit = login_like(im)
             if hit:
