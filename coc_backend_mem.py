@@ -554,8 +554,73 @@ def _clicks_str(clicks):
     return "".join(f"({x},{y})" for x, y in clicks) or "无"
 
 
+# ---------------- 镜头缩放 ----------------
+# 为什么需要它：锚点表（coc_templates/village_anchors.npz）和采集点坐标都是在「全村视角」
+# 下标定的，而游戏从 12-10 起冷启动不再自己回到那个视角——起来就是个放大约 2.5 倍的
+# 局部视图，锚点匹配最高只有 0.5 出头（门槛 0.85），采集点全点空、位姿判不可信、
+# 连带研究也不做。所以进村后必须主动把镜头拉到最远。
+#
+# 为什么用 sendevent：`input` 只支持单指做不了双指；minitouch/uiautomator2 的 pinch 属于
+# 注入工具，腾讯 ACE 会查。sendevent 只是往 /dev/input/event2 写标准触摸事件，和真手指
+# 的事件流一样，反作弊看不出区别。
+
+PINCH_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "pinch.sh")
+PINCH_REMOTE = "/data/local/tmp/pinch.sh"
+
+
+def _ensure_pinch_sh():
+    """把 tools/pinch.sh 推到设备上（每次都推，52 行的小文件，比比对内容省事）。
+
+    返回设备侧路径；推不上去返回 None（调用方据此跳过缩放，不抛异常）。
+    """
+    if not os.path.exists(PINCH_SRC):
+        return None
+    try:
+        _adb(["push", PINCH_SRC, PINCH_REMOTE], timeout=30)
+        _shx(f"su -c 'chmod 755 {PINCH_REMOTE}'", timeout=15)
+        return PINCH_REMOTE
+    except Exception:
+        return None
+
+
+def zoom_out(max_tries=3, tol=6.0):
+    """双指捏合把镜头拉到最远。返回 (捏合次数, 是否收敛)。
+
+    收敛判据用整帧灰度差，但阈值要松（tol=6.0）：村庄里有云影、兵种巡逻、水面流动，
+    就算镜头已经拉到头，整帧差分也不会接近 0。实测拉到头后仍在 3~5 之间。
+    真拉到头的判据是「捏了不变化」而不是「画面完全静止」。
+    捏 3 次定够：第一次就从放大视图回到全村，第二三次是确认。
+    """
+    st = _ensure_pinch_sh()
+    if not st:
+        return 0, False
+    sw, sh = 2220, 1080
+    prev = None
+    n = 0
+    for i in range(max_tries):
+        try:
+            # 起点靠外、终点靠内 = 两指收拢 = 拉远镜头（视野变大）。
+            # 别搞反：张开是推近，写反了镜头一点不动。
+            _shx(f"su -c 'sh {st} 480 280 1740 800 960 460 1260 620 {sw} {sh} 12'", timeout=30)
+        except Exception:
+            break
+        n = i + 1
+        time.sleep(0.9)
+        try:
+            cur = grab()
+        except Exception:
+            cur = None
+        if cur is None:
+            continue
+        g = cv2.cvtColor(cur, cv2.COLOR_BGR2GRAY) if getattr(cur, "ndim", 2) == 3 else cur
+        if prev is not None and cv2.absdiff(prev, g).mean() < tol:
+            return n, True
+        prev = g
+    return n, False
+
+
 def cold_start(wait=None, launch=True, fail_path=None):
-    """一轮的开始：唤醒解锁 → 没跑就拉起 → 轮询等进村 → 关掉挡屏的弹窗/面板。
+    """一轮的开始：唤醒解锁 → 没跑就拉起 → 轮询等进村 → 关掉挡屏的弹窗/面板 → 镜头拉到最远。
 
     返回 dict(ok, mode, woke, unlocked, launched, pid, waited, via, steps, error,
               taps, last_kind, fail_screen)
@@ -891,6 +956,16 @@ def cold_start(wait=None, launch=True, fail_path=None):
                 out["via"] = "village"
                 out["steps"].append("village")
                 img = img2
+                # 镜头拉远再往下走：游戏冷启动不再回全村视角，不捏这一下，
+                # 后面的锚点标定和采集点全部按错误尺度算，整轮白跑。
+                try:
+                    z_n, z_ok = zoom_out()
+                    out["steps"].append(f"zoom_out:{z_n}{'' if z_ok else '?'}")
+                    if z_n:
+                        time.sleep(0.4)
+                        img = grab() or img
+                except Exception as e:
+                    out["steps"].append(f"zoom_out_err:{type(e).__name__}")
                 break
             img = img2
             continue
