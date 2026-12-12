@@ -1173,6 +1173,13 @@ def sane(a):
         return False
     if a["gems"] > 100_000:
         return False
+    # 0xFFFF 指纹：宝石和暗黑恰好都是 65535，是「读到了别的结构的填充值」的硬证据。
+    # 2026-12-12 05:03 那轮画面全没读到、只拿上一轮 ±50% 宽窗定位，搜到 0x7c14e23f34，
+    # 读出 g=1,507,359 e=2,097,153 d=65,535，sane 放它过去，接着两轮（05:00 / 09:00）
+    # 全部资源判定 Δ=0、升级全部「没扣钱」作废。翻 559 条历史读数，只有这 2 轮 6 条出现
+    # 65535，真值从没有过 ⇒ 这个指纹干净。
+    if a["gems"] == 0xFFFF or a["dark"] == 0xFFFF:
+        return False
     return True
 
 
@@ -1549,6 +1556,8 @@ def _seed_sane(seed):
         return False                 # 暗黑上限按 TH15 的 30 万给一倍余量
     if e and k and abs(e - k) <= max(2_000, int(e * 0.01)):
         return False                     # 圣水和暗黑几乎相等：典型垃圾结构
+    if k == 0xFFFF:
+        return False                     # 暗黑恰好 0xFFFF：填充值指纹，见 sane()
     return True
 
 
@@ -1790,6 +1799,15 @@ def relocate(budget=None, stage=None):
             hud = hud_seed()
             if hud and hud[0] and hud[1]:
                 break
+    if not hud or not hud[0] or not hud[1]:
+        # 画面一项都没读到：不给 ±50% 宽窗定位。
+        # 没有独立证据时，±50% 的窗口宽到「三个数同一量级的任何结构」都能三项全中，
+        # 而 _hud_agree 里宽窗不触发一票否决（它只认紧窗），于是假结构一路通过验收，
+        # 存进 state 当种子，下一轮继续用它自证——2026-12-12 05:03 就是这么挂的：
+        # 搜到 0x7c14e23f34 读出 g=1,507,359 e=2,097,153 d=65,535，连错两轮。
+        # 这轮不定位，资源环节跳过，下一轮画面干净了再定位。
+        log("  画面一项都没读到，不做宽窗定位（宽窗会把假结构验成真的），这轮跳过")
+        return False
     spec = _seed_spec(hud, sample, wide_fallback=True)
     # 验收窗口给两组：画面那组 + 上一轮读数那组。任一组对得上就收。
     # 只给一组的话，画面某一项认错一位就让所有正确候选都被一票否决（实测整轮定位必然失败）。

@@ -2,8 +2,8 @@
 "Cannon|13": {
 "currency": "gold",
 "cost": 1000000,
-"source": "upgrade_delta",
-"at": "2026-12-07 19:03:52"
+"source": "panel_prod",
+"at": "2026-12-12 09:05:50"
 },
 "Cannon|14": {
 "currency": "gold",
@@ -99,9 +99,9 @@
 "Gold Mine|14": {
 "currency": "elixir",
 "cost": 1200000,
-"source": "upgrade_delta",
-"at": "2026-12-11 04:19:38",
-"note": "面板读成 gold；history 里实际扣的是 elixir（20261211_041430 / 20261128_162325 / 20261203_203139）"
+"source": "panel_prod",
+"at": "2026-12-11 23:05:19",
+"panel_currency": "gold"
 },
 "Gold Storage|13": {
 "currency": "elixir",
@@ -207,14 +207,14 @@
 "Gold Storage|12": {
 "currency": "elixir",
 "cost": 1800000,
-"source": "upgrade_delta",
-"at": "2026-11-25 09:04:47"
+"source": "panel_prod",
+"at": "2026-12-11 23:05:37"
 },
 "Gold Mine|13": {
 "currency": "elixir",
 "cost": 800000,
-"source": "panel_prod",
-"at": "2026-12-11 05:34:41",
+"source": "upgrade_delta",
+"at": "2026-12-11 23:05:12",
 "panel_currency": "gold"
 },
 "Dark Elixir Drill|7": {
@@ -227,7 +227,7 @@
 "currency": "elixir",
 "cost": 2000000,
 "source": "panel_prod",
-"at": "2026-11-26 09:04:42"
+"at": "2026-12-12 09:05:36"
 },
 "Dark Elixir Drill|8": {
 "currency": "elixir",
