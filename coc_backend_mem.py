@@ -2239,14 +2239,39 @@ def pose_ok(T, min_n=2, min_score=POSE_OK_SCORE):
         and float((T or {}).get("anchor_score") or 0) >= min_score
 
 
+def pose_trust(T):
+    """这条位姿够不够「可信」——决定这一轮能不能点建筑（calibrate 的 T["trusted"]）
+
+    口径和改动前**一条不差**，只认原来那两条路：
+      ① 锚点/气泡口径下 matches >= 5（5 个以上独立对应点）；
+      ② 3 块锚点全命中、平均分 >= 0.80（3 块本来就是「一块定位、两块交叉验证」，
+         全中等于位姿被验过一遍）。
+    via 加了 +fit 后缀（锚点局部精修）以后按 source_via 判，所以「原来能升的轮次」
+    照样能升——改位置不等于放宽判据。
+    「锚点局部精修过」**不**单独立一条可信路：那会把原来判不可信的轮次放行（判定变松）。
+    精修只用在「动手前验一帧」（ensure_pose），那一层后面还有面板标题等级兜底。
+    """
+    if not T:
+        return False
+    via = str(T.get("source_via") or T.get("via") or "")
+    if via in ("anchors", "anchors+bubbles", "bubbles") \
+            and int(T.get("matches") or 0) >= TRUST_MIN_MATCHES:
+        return True
+    if via.startswith("anchors") and int(T.get("matches") or 0) >= 3 \
+            and float(T.get("anchor_score") or 0) >= 0.80:
+        return True
+    return False
+
+
 def save_pose(T, note=""):
     """验收过的位姿落盘（mem_calib / mem_calib_trusted），并打一行日志"""
     if not T:
         return T
     try:
         save_calib(dict(T))
-        T["trusted"] = True
-        save_trusted(dict(T))
+        T["trusted"] = bool(pose_trust(T))
+        if T["trusted"]:
+            save_trusted(dict(T))
     except Exception as e:
         log(f"  位姿落盘失败 {e}")
     log(f"  位姿 %s s=%.4f tx=%.1f ty=%.1f 锚点=%s 分=%s 位移=%spx %s"
@@ -2286,6 +2311,7 @@ def ensure_pose(img=None, T=None, tag="", zoom=True, force=False, save=True):
         info.update(ok=True, via=via, n=int(C.get("n_anchors") or C.get("matches") or 0),
                     score=C.get("anchor_score"), move_px=C.get("move_px"))
         C = dict(C)
+        C.pop("source_via", None)         # 这一档是「按这一帧验过」的，别再挂着上一段的路子名
         C["via"] = via
         C["at"] = int(time.time())
         if save:
@@ -2373,7 +2399,10 @@ def calibrate(img=None, save=True):
             # 缩放和平移都能再准一个量级（实测每轮能改 5~10px，够点到隔壁那堵墙上）。
             R0 = refine_anchors(img, A)
             if R0 and R0.get("n_anchors", 0) >= 2:
-                R0["via"] = "%s+fit" % (A.get("via") or "anchors")
+                # source_via 记的是精修之前那条路子：可信判定照旧按它走（锚点/气泡
+                # 命中数的口径没变），不能因为名字加了 +fit 就把原来那条判据丢掉。
+                R0["source_via"] = A.get("via") or "anchors"
+                R0["via"] = "%s+fit" % R0["source_via"]
                 R0["anchor_score"] = max(float(A.get("anchor_score") or 0),
                                          float(R0.get("anchor_score") or 0))
                 A = R0
@@ -2402,23 +2431,9 @@ def calibrate(img=None, save=True):
     # （实测连续 10 轮跳过，实验室空转了四天）。而这种推镜头的位移实测只有十来像素，
     # 只要和上次可信位姿差得少，拿它点实验室是安全的——点错了 open_lab_panel 还会用
     # 面板标题等级再验一次，不会一路错下去。
-    trust = (T.get("via") in ("anchors", "anchors+bubbles", "bubbles")
-             and int(T.get("matches") or 0) >= TRUST_MIN_MATCHES)
-    # 锚点一共只有 3 块，光靠锚点永远够不到 5 个「匹配」。可这 3 块是「一块定
-    # 缩放+平移、另外两块交叉验证」——三块全命中、平均分 >=0.85，位姿已经被验过了。
-    # 12-07 05:00 那轮就是这样：3 块全中（score 0.916）、采集也按这套坐标收进了
-    # 46 万金币，可 matches=3 < 5 判不可信，整轮不点建筑，两个工人白闲着。
-    n_anchor = 0
-    try:
-        n_anchor = len(load_anchors())
-    except Exception:
-        pass
-    if (not trust and str(T.get("via") or "") == "anchors" and n_anchor
-            and int(T.get("matches") or 0) >= n_anchor
-            and float(T.get("anchor_score") or 0) >= 0.80):
-        T["via"] = "anchors-all"
-        trust = True
-    if not trust and int(T.get("matches") or 0) >= 3 and str(T.get("via") or "").startswith("anchors"):
+    trust = pose_trust(T)
+    base_via = str(T.get("source_via") or T.get("via") or "")
+    if not trust and int(T.get("matches") or 0) >= 3 and base_via.startswith("anchors"):
         lt = load_trusted()
         if (lt and 0.6 <= float(lt.get("s") or 0) <= 2.6
                 and time.time() - int(lt.get("at") or 0) <= NEAR_MAX_AGE_S
@@ -2433,17 +2448,6 @@ def calibrate(img=None, save=True):
                 f"tx={lt.get('tx') if lt else None} ty={lt.get('ty') if lt else None} "
                 f"（差 ds={abs(T['s'] - lt['s']):.4f} dx={abs(T['tx'] - lt['tx']):.1f} "
                 f"dy={abs(T['ty'] - lt['ty']):.1f}）" if lt else "  近似可信不成立：还没有可信位姿")
-    # 锚点局部精修过的位姿：命中数按锚点算。判定口径不放宽——还是「锚点对上了才算
-    # 可信」，而且门槛比扫描那一路更高，因为这一路是「按已有位姿去找」的：
-    #   3 块以上锚点、平均分 >= 0.65（0.65 是实测里「偏 30px 但还能拉回来」那一档的分）；
-    #   只剩 2 块时要求 >= 0.75，并且拟合残差 <= 4px（2 个点解 3 个自由度，残差本身
-    #   挡不住错配，只能靠分数）。
-    if not trust and str(T.get("via") or "").endswith("fit"):
-        _n = int(T.get("n_anchors") or 0)
-        _sc = float(T.get("anchor_score") or 0)
-        _rms = float(T.get("anchor_rms") or 0)
-        if (_n >= 3 and _sc >= 0.65 and _rms <= 4.0) or (_n >= 2 and _sc >= 0.75 and _rms <= 4.0):
-            trust = True
     T["trusted"] = bool(trust)
     if save:
         if trust:
