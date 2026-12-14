@@ -2100,14 +2100,250 @@ def calibrate_anchors(img, s_hint=None):
                 matches=len(anchors), anchor_score=round(sc, 3))
 
 
-def calibrate(img=None):
+# ---------------------------------------------------------------- 位姿验收（动手前核对一帧）
+ANCHOR_R = 70          # 锚点局部搜索半径：位姿偏这么多以内还救得回来
+ANCHOR_MIN = 0.55      # 单个锚点算「认出来」的最低分（扫描门槛 0.72，局部窗口里
+                       # 只有它自己，误认概率低得多，可以松一点）
+POSE_OK_SCORE = 0.62   # 两个以上锚点的平均分到这个数，「这一帧上位姿站得住」
+
+
+def match_anchors(img, T, radius=ANCHOR_R, anchors=None):
+    """把每块锚点贴图在 T 投影的位置附近做局部匹配 → [(标定坐标, 画面坐标, 分数)]
+
+    为什么不做全图扫描：扫描要按缩放逐档跑几十次 resize+matchTemplate（1~3 秒），
+    而这里只想回答两件事——「T 在这一帧上对不对」「差了多少」。±70px 的局部窗口就够，
+    3 块锚点加起来 ~30ms。返回的画面坐标是贴图中心在画面上**真实**的位置。
+
+    画面坐标取「贴图中心」而不是 matchTemplate 的左上角：模板是围绕锚点中心裁的
+    （c0/c1/c2 存的就是中心），只有中心才对得上标定坐标。
+    """
+    if img is None:
+        return []
+    try:
+        anchors = anchors if anchors is not None else load_anchors()
+    except Exception:
+        return []
+    s = float(T.get("s") or 1.0)
+    tx, ty = float(T.get("tx") or 0), float(T.get("ty") or 0)
+    H, W = img.shape[:2]
+    out = []
+    for (A, Ac) in anchors:
+        tp = cv2.resize(A, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+        th, tw = tp.shape[:2]
+        if th <= 0 or tw <= 0 or th + 2 * radius > H or tw + 2 * radius > W:
+            continue
+        px, py = s * float(Ac[0]) + tx, s * float(Ac[1]) + ty
+        x0 = int(round(px - tw / 2.0)) - radius
+        y0 = int(round(py - th / 2.0)) - radius
+        if x0 < 0 or y0 < 0 or x0 + tw + 2 * radius > W or y0 + th + 2 * radius > H:
+            continue
+        win = img[y0:y0 + th + 2 * radius, x0:x0 + tw + 2 * radius]
+        r = cv2.matchTemplate(win, tp, cv2.TM_CCOEFF_NORMED)
+        _, mx, _, ml = cv2.minMaxLoc(r)
+        out.append((np.array([float(Ac[0]), float(Ac[1])]),
+                    np.array([x0 + ml[0] + tw / 2.0, y0 + ml[1] + th / 2.0]),
+                    float(mx)))
+    return out
+
+
+def _ls_pose(P, Q):
+    """q = s*p + t 的最小二乘闭式解（只解缩放+平移，不解放转）"""
+    pm, qm = P.mean(axis=0), Q.mean(axis=0)
+    dp, dq = P - pm, Q - qm
+    den = float((dp * dp).sum())
+    if den < 1e-6:
+        return None
+    s = float((dp * dq).sum() / den)
+    if not 0.5 <= s <= 2.8:
+        return None
+    return s, qm - s * pm
+
+
+def fit_pose(pairs):
+    """若干 (标定坐标, 画面坐标, 分数) → {s,tx,ty,n,rms}
+
+    只解缩放+平移：村庄是等轴测投影，镜头不转画面，少一个自由度 3 个点也能稳住。
+    剔一轮残差大的点（锚点贴图偶尔会被活动装饰/进度条盖掉一半，认出来但偏）。
+    """
+    P = np.float32([p for p, q, sc in pairs])
+    Q = np.float32([q for p, q, sc in pairs])
+    if len(P) < 2:
+        return None
+    st = None
+    for _ in range(3):
+        st = _ls_pose(P, Q)
+        if st is None:
+            return None
+        s, t = st
+        e = np.abs((P * s + t) - Q).max(axis=1)
+        keep = e <= max(6.0, float(np.median(e)) * 2.5)
+        if keep.all() or int(keep.sum()) < 3:
+            break
+        P, Q = P[keep], Q[keep]
+    st = _ls_pose(P, Q)
+    if st is None:
+        return None
+    s, t = st
+    return dict(s=round(float(s), 5), tx=round(float(t[0]), 2), ty=round(float(t[1]), 2),
+                n=int(len(P)), rms=round(float(np.abs((P * s + t) - Q).mean()), 2))
+
+
+def refine_anchors(img, T, radius=ANCHOR_R, min_score=ANCHOR_MIN, min_n=2, rounds=2):
+    """用锚点局部匹配把 T 纠正一遍 → 新 T（带 n_anchors/anchor_score/move_px）或 None
+
+    这是「位姿验收」的本体。T 可能来自上一次标定甚至上一轮，而游戏随时会自己推镜头
+    （开工把镜头推到那栋楼、进程被杀后重新进村从放大视图起步、从别的页面退回来平移几十
+    像素）。锚点贴图认出来的真实位置和 T 预测的位置之差就是该补的平移量；几块锚点一起
+    还能把缩放也校回来 —— 扫描是按 0.01 一档试的，±1% 的量化误差在 1500px 的村子上就是
+    15px，够点到隔壁那堵墙。
+
+    两轮：第一轮按 T.s 匹配、拟合出更准的 s；第二轮按新 s 重匹配再拟合，避免模板按错
+    缩放匹配时峰值本身就偏。
+    """
+    cur = dict(T or {})
+    if not cur:
+        return None
+    best = None
+    for _ in range(max(1, rounds)):
+        hit = [(p, q, sc) for (p, q, sc) in match_anchors(img, cur, radius=radius)
+               if sc >= min_score]
+        if len(hit) < min_n:
+            return best
+        F = fit_pose(hit)
+        if not F or F["n"] < min_n:
+            return best
+        nxt = dict(cur)
+        nxt.update(s=F["s"], tx=F["tx"], ty=F["ty"], n_anchors=F["n"],
+                   anchor_score=round(float(np.mean([h[2] for h in hit])), 3),
+                   anchor_rms=F["rms"])
+        # 换了位姿之后，画面上的锚点会偏移多少（按锚点自己算，别拿屏幕中心凑）
+        T0 = dict(T or nxt)
+        move = 0.0
+        for (p, _q, _sc) in hit:
+            a = T0["s"] * p + np.array([T0["tx"], T0["ty"]])
+            b = nxt["s"] * p + np.array([nxt["tx"], nxt["ty"]])
+            move = max(move, float(np.abs(a - b).max()))
+        nxt["move_px"] = round(move, 1)
+        if best is not None and nxt["anchor_score"] < best["anchor_score"] - 0.03:
+            break
+        best = nxt
+        cur = nxt
+        if abs(nxt["s"] - float(T.get("s") or 0)) < 0.002 and move < 1.0:
+            break
+    return best
+
+
+def pose_ok(T, min_n=2, min_score=POSE_OK_SCORE):
+    """这个 T 是不是「按锚点验收过」的位姿"""
+    return bool(T) and int((T or {}).get("n_anchors") or 0) >= min_n \
+        and float((T or {}).get("anchor_score") or 0) >= min_score
+
+
+def save_pose(T, note=""):
+    """验收过的位姿落盘（mem_calib / mem_calib_trusted），并打一行日志"""
+    if not T:
+        return T
+    try:
+        save_calib(dict(T))
+        T["trusted"] = True
+        save_trusted(dict(T))
+    except Exception as e:
+        log(f"  位姿落盘失败 {e}")
+    log(f"  位姿 %s s=%.4f tx=%.1f ty=%.1f 锚点=%s 分=%s 位移=%spx %s"
+        % (T.get("via") or "-", T["s"], T["tx"], T["ty"], T.get("n_anchors"),
+           T.get("anchor_score"), T.get("move_px"), note))
+    return T
+
+
+def ensure_pose(img=None, T=None, tag="", zoom=True, force=False, save=True):
+    """动手之前确认「这一帧上的位姿是对的」→ (T, info)
+
+    为什么每笔都要验：一轮里镜头会被游戏自己推走，而旧代码只在**轮开始时**标定一次，
+    后面一直用它。19:00 那轮就是这么废掉两个空闲工人的——19:05:08 游戏进程变了
+    （[池] 进程变了 → 19784），重新进村时镜头回到放大约 2.5 倍的局部视图，可 19:06 起的
+    5 个候选还在用 19:02 的位姿点，两下偏移差 17px 都开同一个错误建筑（实际偏了几百像素，
+    点开的是「城墙（12级）」）→ 5 个候选全 wrong_building，工人继续闲着。
+
+    顺序：① 锚点验收现有 T（局部匹配，顺手纠正平移+缩放）
+          ② 重新标定（锚点扫描 → 气泡 → 缓存）
+          ③ 捏镜头把视角拉回全村再来一次
+          ④ 都不行：ok=False，调用方不许点（宁可这轮不升，也不能乱点）
+
+    返回 (T, info)；info.ok 表示「这一帧上的位姿已被锚点印证过」。
+    """
+    info = dict(tag=tag, ok=False, via=None, n=0, score=None, move_px=None,
+                zoomed=False, force=bool(force))
+    if img is None:
+        try:
+            img = grab()
+        except Exception as e:
+            log(f"  位姿验收抓帧失败 {e}")
+            return (T, info)
+    if img is None:
+        return (T, info)
+
+    def _accept(C, via, note=""):
+        info.update(ok=True, via=via, n=int(C.get("n_anchors") or C.get("matches") or 0),
+                    score=C.get("anchor_score"), move_px=C.get("move_px"))
+        C = dict(C)
+        C["via"] = via
+        C["at"] = int(time.time())
+        if save:
+            save_pose(C, note)
+        return (C, info)
+
+    cur = dict(T) if T else None
+    # ① 现有位姿先在画面上核一遍
+    if cur and not force:
+        R = refine_anchors(img, cur)
+        if R and pose_ok(R):
+            return _accept(R, "verify", "(沿用，按锚点纠正)")
+        if R:
+            info.update(n=int(R.get("n_anchors") or 0), score=R.get("anchor_score"))
+    # ② 重新标定
+    T2 = calibrate(img, save=False)
+    R = refine_anchors(img, T2) if T2 else None
+    if R and pose_ok(R):
+        return _accept(R, "%s+fit" % (T2.get("via") or "anchors"), "(重新标定)")
+    if T2 and str(T2.get("via") or "").startswith("bubbles") and int(T2.get("matches") or 0) >= 4:
+        # 锚点没认出来（可能被弹层挡住），但 4 个以上采集气泡对上了：先用着，
+        # 真点偏了面板标题那道闸会拦住（title_level 必须等于内存等级）。
+        info.update(ok=True, via="bubbles", n=int(T2.get("matches") or 0))
+        return (T2, info)
+    # ③ 捏镜头：视角可能被推到放大视图上，锚点和气泡都对不上
+    if zoom:
+        try:
+            n, done = zoom_out(max_tries=2)
+            info["zoomed"] = True
+            img2 = grab()
+            T3 = calibrate(img2, save=False)
+            R3 = refine_anchors(img2, T3) if T3 else None
+            if R3 and pose_ok(R3):
+                return _accept(R3, "refit+zoom", "(捏镜头后重新标定)")
+            if T3 and str(T3.get("via") or "").startswith("bubbles") and int(T3.get("matches") or 0) >= 4:
+                info.update(ok=True, via="bubbles+zoom", n=int(T3.get("matches") or 0))
+                return (T3, info)
+        except Exception as e:
+            log(f"  捏镜头失败 {type(e).__name__}: {e}")
+    # ④ 认输：把最好的那个（可能还是旧的）交回去，但 ok=False
+    best = R or cur
+    if best:
+        info.update(n=int(best.get("n_anchors") or 0), score=best.get("anchor_score"))
+    log(f"  ⚠ 位姿验收没通过（tag={tag}）：这一帧上锚点对不上，不点建筑")
+    return (best or T, info)
+
+def calibrate(img=None, save=True):
     """每轮都标一次镜头：锚点定缩放+平移，气泡残差再收敛一次；都不行退回缓存。
 
     标定视角（collectors_mem.json 的坐标）是「刚启动进村」那一屏；游戏重启后
     镜头会回到这个视角，所以 identity 兜底也常常是对的，错了会在点击后由
     内存读数暴露出来（点了没涨）。
 
-    顺序：锚点（不依赖气泡存在）→ 气泡最小二乘细化 → 纯气泡法 → 缓存 → identity。
+    顺序：锚点（不依赖气泡存在）→ 锚点局部精修（把扫描的 ±1% 量化误差收掉）
+          → 气泡最小二乘细化 → 纯气泡法 → 缓存 → identity。
+
+    save=False 不写 mem_calib.json / mem_calib_trusted.json：一轮里会为了「动手前
+    核对位姿」多次试标定，试出来的缓存/identity 不该覆盖掉真正可信的那一份。
     """
     pairs = load_collectors()["pairs"]
     if img is None:
@@ -2130,6 +2366,17 @@ def calibrate(img=None):
                     R["anchor_score"] = float(A.get("anchor_score") or 0)
                     R["via"] = "anchors+bubbles"
                     A = R
+            # 扫描是一档一档试缩放的（细扫 0.003），峰值附近 ±0.01~0.02 的平台很平，
+            # 而 1% 的缩放误差在 1500px 的村子上就是 15px —— 正好点到隔壁那堵墙。
+            # 气泡细化是按「对上了就算」匹配的（tol=14），也会把位姿往回拽一点。
+            # 所以**最后一步**一定用锚点做局部匹配再拟合一次：这是按像素峰值量的，
+            # 缩放和平移都能再准一个量级（实测每轮能改 5~10px，够点到隔壁那堵墙上）。
+            R0 = refine_anchors(img, A)
+            if R0 and R0.get("n_anchors", 0) >= 2:
+                R0["via"] = "%s+fit" % (A.get("via") or "anchors")
+                R0["anchor_score"] = max(float(A.get("anchor_score") or 0),
+                                         float(R0.get("anchor_score") or 0))
+                A = R0
             T = A
     if T is None and det:
         T = solve_transform(det, pairs, s_hint=hint)
@@ -2186,10 +2433,22 @@ def calibrate(img=None):
                 f"tx={lt.get('tx') if lt else None} ty={lt.get('ty') if lt else None} "
                 f"（差 ds={abs(T['s'] - lt['s']):.4f} dx={abs(T['tx'] - lt['tx']):.1f} "
                 f"dy={abs(T['ty'] - lt['ty']):.1f}）" if lt else "  近似可信不成立：还没有可信位姿")
+    # 锚点局部精修过的位姿：命中数按锚点算。判定口径不放宽——还是「锚点对上了才算
+    # 可信」，而且门槛比扫描那一路更高，因为这一路是「按已有位姿去找」的：
+    #   3 块以上锚点、平均分 >= 0.65（0.65 是实测里「偏 30px 但还能拉回来」那一档的分）；
+    #   只剩 2 块时要求 >= 0.75，并且拟合残差 <= 4px（2 个点解 3 个自由度，残差本身
+    #   挡不住错配，只能靠分数）。
+    if not trust and str(T.get("via") or "").endswith("fit"):
+        _n = int(T.get("n_anchors") or 0)
+        _sc = float(T.get("anchor_score") or 0)
+        _rms = float(T.get("anchor_rms") or 0)
+        if (_n >= 3 and _sc >= 0.65 and _rms <= 4.0) or (_n >= 2 and _sc >= 0.75 and _rms <= 4.0):
+            trust = True
     T["trusted"] = bool(trust)
-    if trust:
-        save_trusted(dict(T))
-    save_calib(T)
+    if save:
+        if trust:
+            save_trusted(dict(T))
+        save_calib(T)
     log(f"镜头 {T['via']} s={T['s']:.4f} tx={T['tx']:.1f} ty={T['ty']:.1f} "
         f"匹配={T.get('matches', 0)} 气泡={T.get('bubbles', 0)}")
     return T
