@@ -35,3 +35,5 @@ building_blocked.json
 # 运行时状态：镜头可信位姿缓存（每轮都会写）
 mem_calib_trusted.json
 coc_login_stale.json
+# 登录龄：本次登录什么时候建立的、到期预警哪天报过（coc_login_age.py 写，不入库）
+coc_login_age.json

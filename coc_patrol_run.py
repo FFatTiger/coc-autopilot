@@ -31,7 +31,9 @@
   python3 coc_patrol_run.py --backend memory --dry # 内存后端空跑一轮（迁代码/验证用）
   python3 coc_patrol_run.py --backend proto --dry  # 协议后端空跑一轮（资源字段未定位，会回退到 mem）
   python3 coc_patrol_run.py --check-login          # 只查登录态：没进程就静默退出，
-                                                   # 只在「应该跑」的窗口里把登录页/遮罩当问题报
+                                                   # 只在「应该跑」的窗口里把登录页/遮罩当问题报；
+                                                   # 另外算登录龄（游戏没开也算）：本次登录超过
+                                                   # login_warn_days 天就报 login_aging，一天一次
 """
 import argparse
 import fcntl
@@ -47,6 +49,7 @@ import cv2
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import coc_config
+import coc_login_age as login_age
 
 # cron 那行是 `flock -n /tmp/coc_patrol.lock python ...`，手动跑也要抢同一把锁。
 LOCK_PATH = "/tmp/coc_patrol.lock"
@@ -253,6 +256,9 @@ def game_pid():
 #   login_page               → **任何时间都报**：游戏在跑却停在登录/授权页 = 有人动过手机
 #   reconnect / dim_overlay  → 只在「应该跑」的窗口内报（窗内说明这一轮可能卡住了）
 #   no_state / addr_stale    → 只在窗口内报（地址失效是巡检自己的事，冷启动后本来就会失效）
+#   login_aging              → 游戏没开也算：本次登录超过 login_warn_days 天（MSDK 的 pay_token 固定
+#                               6.5 天过期，到期游戏冷启动会自己退回登录页），一天只报一次；
+#                               已经确认掉登录（coc_login_stale.json 在）就不报，交给「已掉登录 N 天」那条
 LOGIN_WORDS = ("QQ登录", "微信登录", "用户协议", "隐私政策", "同意并继续",
                "实名认证", "切换账号", "授权登录", "登录游戏", "游客登录")
 DIM_OVERLAY = 60.0        # 画面平均亮度低于这个 = 有遮罩 / 没画面
@@ -304,10 +310,47 @@ def _emit(out, t0):
     print(json.dumps(out, ensure_ascii=False), flush=True)
 
 
+STALE_PATH = os.path.join(HERE, "coc_login_stale.json")   # 掉登录页后留的标记（coc_mem_auto 写）
+
+
+def _logout_known():
+    """某一轮已经亲眼看到登录页、且还没恢复：掉登录这件事已经被「已掉登录 N 天」那条提醒接管，
+    登录龄预警不用再凑一份。标记 48 小时内有效（每轮重检到登录页都会重写）。"""
+    try:
+        ts = int(json.load(open(STALE_PATH)).get("ts") or 0)
+        return bool(ts) and time.time() - ts < 48 * 3600
+    except Exception:
+        return False
+
+
+def _aging_summary(info):
+    return {k: info.get(k) for k in ("known", "login_since_at", "age_days", "expires_at_at",
+                                     "expires_source", "days_left", "warn_days", "warn")}
+
+
+def _quiet_exit(out, aging, t0, silent):
+    """「本来不用管」的出口：游戏没开（silent，连 JSON 都不打）或只是不报警的 JSON。
+    到这儿先看登录龄到没到预警线——到了就改报 login_aging（一天一次），否则照原样。"""
+    if aging and login_age.should_warn(aging) and not _logout_known():
+        login_age.mark_warned(aging)
+        prev = out.get("state")
+        out.update(state="login_aging", alert=True, login_age=_aging_summary(aging),
+                   detail=login_age.describe(aging)
+                          + (f"（当时画面状态 {prev}）" if prev and prev not in ("ok", None) else ""))
+        _emit(out, t0)
+        return 1
+    if silent:
+        return 0
+    _emit(out, t0)
+    return 0
+
+
 def check_login(cfg):
     """登录态巡检（--check-login）。返回退出码：0 = 不用管，1 = 需要人看。
 
     只读不写：不动游戏、不点任何东西、不做定位，也不改 coc_state.json。
+    （登录龄会回写 coc_login_age.json，那是它自己的状态文件；设备上只 cat 一个数据库文件，
+    只取时间戳列，token 不 select、不打印。）
     """
     t0 = time.time()
     in_win, win_txt = login_window(cfg)
@@ -322,13 +365,21 @@ def check_login(cfg):
         _emit(out, t0)
         return 0
 
+    # 1.5) 登录龄（游戏没开也算得出来）：先算好放着，只在「本来不用管」的出口处决定要不要出声
+    try:
+        aging = login_age.evaluate(
+            cfg, run=(lambda c, t: _mem._adb(["shell", c], timeout=t)) if _mem is not None else None)
+    except Exception as e:
+        aging = None
+        out["login_age_error"] = f"{type(e).__name__}: {e}"
+
     # 2) 没进程 = 常态（每轮干完就关了），静默退出，连 JSON 都不打
     try:
         pid = pid_of()
     except Exception:
         pid = None
     if not pid:
-        return 0
+        return _quiet_exit(out, aging, t0, silent=True)
     out["pid"] = pid
 
     focus = _sh_out("dumpsys window | grep mCurrentFocus= | tail -2")
@@ -336,8 +387,7 @@ def check_login(cfg):
     if PKG not in focus:
         out.update(state="not_foreground",
                    detail="进程在但不在前台（熄屏或用户切走了），不看画面")
-        _emit(out, t0)
-        return 0
+        return _quiet_exit(out, aging, t0, silent=False)
 
     # 3) 画面：登录页 / 断线遮罩 / 村庄（用后端同名原语，两边判据一致）
     shot = {}
@@ -362,14 +412,18 @@ def check_login(cfg):
         out.update(state="reconnect", alert=in_win,
                    detail="断线弹窗（还在吗／重新载入游戏）"
                           + ("，窗口内要看" if in_win else "，窗口外不报"))
-        _emit(out, t0)
-        return 1 if in_win else 0
+        if in_win:
+            _emit(out, t0)
+            return 1
+        return _quiet_exit(out, aging, t0, silent=False)
     if bright is not None and bright < DIM_OVERLAY:
         out.update(state="dim_overlay", alert=in_win,
                    detail=f"画面很暗（{bright}），可能是遮罩"
                           + ("，窗口内要看" if in_win else "，窗口外不报"))
-        _emit(out, t0)
-        return 1 if in_win else 0
+        if in_win:
+            _emit(out, t0)
+            return 1
+        return _quiet_exit(out, aging, t0, silent=False)
 
     # 4) 内存地址：只有内存后端有这回事，失效只在窗口内算问题
     if BACKEND in ("memory", "proto") and _mem is not None:
@@ -378,8 +432,10 @@ def check_login(cfg):
             out.update(state="no_state", alert=in_win,
                        detail="coc_state.json 里没有资源地址（冷启动后还没定位）"
                               + ("，窗口内要看" if in_win else "，窗口外不报"))
-            _emit(out, t0)
-            return 1 if in_win else 0
+            if in_win:
+                _emit(out, t0)
+                return 1
+            return _quiet_exit(out, aging, t0, silent=False)
         vals = None
         try:
             vals = _mem.read_all(retries=0, allow_locate=False)
@@ -389,14 +445,15 @@ def check_login(cfg):
             out.update(state="addr_stale", alert=in_win,
                        detail="当前地址读不出合法资源（pid 变了或地址失效）"
                               + ("，窗口内要看" if in_win else "，窗口外不报"))
-            _emit(out, t0)
-            return 1 if in_win else 0
+            if in_win:
+                _emit(out, t0)
+                return 1
+            return _quiet_exit(out, aging, t0, silent=False)
         out["vals"] = vals
 
     out.update(state="ok",
                detail="游戏在村庄，读数正常" if out.get("vals") else "画面正常（游戏在村庄）")
-    _emit(out, t0)
-    return 0
+    return _quiet_exit(out, aging, t0, silent=False)
 
 
 def shutdown_round(cfg):

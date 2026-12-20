@@ -209,6 +209,7 @@ cd /path/to/coc-autopilot
 | 断线弹窗（还在吗／重新载入） | `reconnect` | 只在「应该跑」的窗口内报 |
 | 画面很暗（遮罩） | `dim_overlay` | 只在窗口内报 |
 | 没有地址 / 地址失效 / 读不到内存 | `no_state` / `addr_stale` / `memory_unreadable` | 只在窗口内报（冷启动后本来就会失效，下一轮自己会定位） |
+| 本次登录太老（超过 `login_warn_days`，默认 5.5 天） | `login_aging` | 游戏没开也算：**一天只报一次**；已经确认掉登录（`coc_login_stale.json` 在）就不报，交给「已掉登录 N 天」那条 |
 | 正常 | `ok` | 不报，但在 JSON 里带上读到的三项资源对账用 |
 
 「应该跑」的窗口 = `login_check_windows`（默认北京 08:00 / 12:00 / 18:00 / 22:00）每个点往后
@@ -236,6 +237,32 @@ exit 0
 
 > 早期版本把这套判据写在一个独立小脚本里（`coc_proto/coc_login_guard.py`），已经弃用：
 > 它没有时间窗概念、会把「游戏关着」当故障（一天吵 48 次），读的还是另一份旧地址表。文件留作回滚参考，不要再调用。
+
+### 登录为什么会自己掉：MSDK 的 pay_token 固定 6.5 天过期（2026-12-21 反编译实证）
+
+12-18 08:00 那轮冷启动直接停在「微信登录 / QQ 登录」首启页，之后每轮 `skipped_login`，挂了三天。
+不是脚本点错、不是清数据、不是崩溃：腾讯 MSDK 在每次冷启动的 auto_login 里拿本地保存的登录记录和
+当前时间比，过期就主动 `logout()`，游戏退回登录页。规则（`coc_login_age.py` 头部有完整链路）：
+
+- 记录在设备 `/data/data/<pkg>/databases/WEGAMEDB2` 的 `qq_login_info` 表：
+  `pay_token_expire = 登录时刻 + 561,600 秒（正好 6.5 天）`，`access_token_expire = +89 天`；`create_at` 只在刚登录时等于登录时刻，之后每次自动登录都被改写成当前时刻，不能当建立时间。
+- `libMSDKSystem.so` 0x11505c（`WGPlatform::WGLoginWithLocalInfo` 走到的检查）：`now >= access_token_expire`
+  → `eFlag_QQ_AccessTokenExpired(1006)`；否则 `isCheckPayToken`（MSDK 远程开关，本包开着）且
+  `now >= pay_token_expire` → `eFlag_QQ_PayTokenExpired(1007)`，日志 `QQ pay token had expired, ask user to login!`。
+- 然后 `SetLoginStateToOpensdk("", "")` → `QQSdk.setLoginState`（openid、token 都空）→ `Tencent.logout()`
+  → `removeSession`（就是那 65 字节的空 `token_info_file.xml`）。游戏自己的 `MSDKManager` 收到登出回调就回首启页。
+
+所以**每次重登重新计时，6.5 天后第一次冷启动必掉**（历史：12-11 ~15:07 登 → 12-18 08:00 掉；这次 12-21 00:52 登 → 预计 12-27 12:52 过期，
+当天 18:00 那轮会掉）。微信登录按表结构是 `wx_login_info.refresh_token_expire`，没实测过。
+
+两条提醒，都在不改登录页红线的前提下：
+
+1. **到期前预警**：`coc_login_age.json` 记本次登录什么时候建立（优先读设备库里的 `pay_token_expire − 6.5 天`——`create_at` 每次自动登录都会被改写，
+   不能当建立时间；只取时间戳列，token 不 select、不落盘；读不到就按「从登录页恢复进村的那一轮」时间算）。`--check-login` 每次都算登录龄，
+   登录龄 ≥ `login_warn_days`（等价于距到期 ≤ 1 天）就报 `login_aging`，同一个北京日只报一次。
+2. **掉登录期间每天出声**：跑轮失败监听的检查脚本 `tools/routine_check_new.sh` 不再对 `skipped_login` 静默，
+   按「距首次掉登录的时间」每天出一行「部落冲突已掉登录 N 天（自 X 北京时间），等你重登」，
+   `login_remind.txt` 按北京日期去重。离线回放：`python3 tools/routine_check_replay.py`（不碰手机）。
 
 ### 配置
 

@@ -32,6 +32,9 @@
   "login_check_windows": ["08:00", "12:00", "18:00", "22:00"],
   "login_check_window_min": 30,
 
+  "_登录龄预警说明": "腾讯 MSDK 保存的 QQ 登录记录 pay_token 固定 6.5 天过期（access_token 是 89 天，不卡它），到期后游戏冷启动会自己 logout() 退回「微信登录 / QQ 登录」首启页——2026-12-18 挂了三天就是这个（反编译 libMSDKSystem.so 实证，见 coc_login_age.py）。coc_patrol_run.py --check-login 会算登录龄（优先读设备上 MSDK 库里的精确到期时刻，游戏没开也能算），超过 login_warn_days 天就输出 state=login_aging，一天只报一次，提醒到期前在手机上重登一次（重登后重新计时）。",
+  "login_warn_days": 5.5,
+
   "_币种说明": "单次花费上限按币种分别设，宝石永远不参与（代码里没有宝石分支）。upgrade_currency_priority 决定先花哪种资源：圣水满仓会浪费所以排第一，暗黑量少排第二（只够便宜档），金币还在自然增长排最后。",
   "max_cost_gold": 3000000,
   "max_cost_elixir": 6000000,

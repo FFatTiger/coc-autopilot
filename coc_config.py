@@ -61,6 +61,11 @@ DEFAULTS = {
     # 必须和 crontab 里那几次巡检对齐（crontab 写的是 EST 19/23/5/9 点 = 北京 8/12/18/22）。
     "login_check_windows": ["08:00", "12:00", "18:00", "22:00"],
     "login_check_window_min": 30,
+    # 登录龄预警：腾讯 MSDK 保存的 QQ 登录记录 pay_token 固定 6.5 天过期，到期后游戏冷启动会
+    # 自己 logout() 退回「微信登录 / QQ 登录」首启页（反编译 libMSDKSystem.so 实证，见 coc_login_age.py）。
+    # 登录龄（本次登录建立到现在）超过 login_warn_days 天，--check-login 就报 state=login_aging，
+    # 一天只报一次，提醒到期前在手机上重登一次（重登后重新计时）。
+    "login_warn_days": 5.5,
 
     # 实验室 / 法术工厂里的「研究」（兵种 / 法术）——和「升级建筑本体」是两条路
     "research": True,                       # 是否自动研究
@@ -136,6 +141,11 @@ def _sanitize(d):
         v = d.get(k)
         if isinstance(v, (int, float)) and lo <= v <= hi:
             out[k] = int(v)
+
+    # 登录龄阈值是小数天（默认 5.5），上面那条循环会 int() 成 5，所以单独处理
+    v = d.get("login_warn_days")
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v <= 30:
+        out["login_warn_days"] = float(v)
 
     wins = d.get("login_check_windows")
     if isinstance(wins, list):

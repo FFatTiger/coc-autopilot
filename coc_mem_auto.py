@@ -34,6 +34,7 @@ sys.path.insert(0, HERE)
 import coc_backend_mem as mem
 import coc_mem_buildings as bldlib
 import coc_mem_panel as panel
+import coc_login_age as login_age
 
 STATE = os.path.join(HERE, "coc_auto_state.json")   # 施工跟踪 / 冷却 / 失败计数
 LOGD = os.path.join(HERE, "logs")                   # 证据图（面板 / 确认页 / 扣费后）
@@ -1181,6 +1182,7 @@ class MemAuto:
 
         # 0) 上次掉过登录页且还没重登：直接跳过，不拉游戏（登录只能用户本人做）
         st = _login_stale()
+        was_stale = st is not None      # 这一轮若进村了，就是「用户重登后的第一轮」：登录龄从这里重新起算
         if st and not dry:
             # 但别一竿子跳过 24 小时：用户可能已经重登了、游戏正开着。
             # 游戏在跑就矄一眼画面：不是登录页就清掉标记照常跑；
@@ -1237,6 +1239,18 @@ class MemAuto:
             rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
             return rec
         _set_login_stale(False)         # 进村了 = 登录态正常，把标记清掉
+        # 登录龄：这一轮是从登录页恢复的（用户重登了），或者设备上 MSDK 的登录记录换了新的一次
+        # → 记下本次登录的建立时间。到期预警（coc_patrol_run.py --check-login）从这里算 6.5 天。
+        # 任何失败都不影响本轮，只记一行日志。
+        try:
+            la, how = login_age.record_after_enter(
+                was_stale, rec.get("id"), run=lambda c, t: mem._adb(["shell", c], timeout=t),
+                round_ts=t0)
+            if la:
+                self.log(f"  ✓ 登录龄：本次登录 {la['login_since_at'][:16].replace('T', ' ')} 建立（{how}），"
+                         f"{la['expires_at_at'][:16].replace('T', ' ')} 到期")
+        except Exception as e:
+            self.log(f"  登录龄记录失败（不影响本轮）：{type(e).__name__}: {e}")
 
         # 2) 清挡屏：阶梯（关闭键 → 主按钮 → 全屏页 BACK → 点空地 → 兜底 BACK）
         #    干净就一个点击都不发；关不掉就留图 + alert，绝不静默放过。
