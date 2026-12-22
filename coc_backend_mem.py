@@ -128,6 +128,13 @@ ROUND_MAX = 600          # 一轮的硬上限（给 coc_patrol_run 的看门狗�
 LOCATE_INFO = {}
 _STEPS = []
 
+# 地址这轮有没有过画面核对：True=刚定位时和画面读数对上了 / check_against_ocr 一致；
+# False=这一轮里被判定失效（读数和画面对不上）。False 时不拿它的读数去刷种子。
+_ADDR_OK = None
+# 地址换过几次（重定位成功、标记失效都 +1）：一轮里前后读数要是跨了两次换址，增量不作数。
+ADDR_EPOCH = 0
+COLLECT_EPOCH = 0
+
 
 def set_budgets(cfg=None):
     """把 config 里的时间预算应用到模块常量。返回生效的四元组（方便写日志）。"""
@@ -1609,20 +1616,23 @@ def _seed_spec(hud, sample, wide_fallback=False):
         if i == 2 and ref and sample and sample[i]:
             if abs(ref - sample[i]) > max(5000, int(sample[i] * 0.25)):
                 ref, tol = None, None
-        # 画面读到的 gold/elixir 只有上一轮的两成以下：不是花了钱就是丢了前导位。
-        # 仓库存不下这么多钱、一轮也不可能花掉八成（真花了钱，下一轮会正常记上），
-        # 当 OCR 丢位处理：改用上一轮的数、给 35% 宽窗（几小时挂机产出和消费都盖得住），
-        # 不让这个错数去一票否决所有正确候选。
+        # 画面读到的 gold/elixir 只有上一轮的两成以下：可能是 OCR 丢了前导位，更可能是真的
+        # 花了钱（用户手动升级就会这样）。以画面为准，不改用上一轮的数。
+        # 2026-12-21 01:18 的教训：用户刚手动花掉一千万金币，画面 505,872 被当成丢位、换成
+        # 上一轮的 1050 万 ±35% 去搜，搜到一个假结构（8,388,736 / 344,064 / 4），连错 5 轮。
+        # 真丢了前导位（100 万读成 8816）也不怕：真地址还能靠「上一轮的数 ±50%」那条搜索
+        # 窗口找到（见 relocate），收不收由 _screen_veto 拿画面的另外两项来判。
         if i in (0, 1) and ref and sample and sample[i] and ref < sample[i] * 0.2:
-            log(f"  画面 {('gold', 'elixir')[i]} {ref} 不到上一轮 {sample[i]} 的两成，"
-                f"当丢位处理，改用上一轮的数（±35%）")
-            ref, tol = sample[i], 0.35
+            log(f"  画面 {('gold', 'elixir')[i]} {ref} 远低于上一轮 {sample[i]}：以画面为准"
+                f"（手动花了钱，或 OCR 丢了前导位）")
         # 金币/圣水是七位数、平时认得准，但也会整位多读一个 1：实测 11-26 15:58 那轮，
         # 真值 elixir 6,396,886 被读成 16,396,886，而 _hud_agree 对 gold/elixir 是
         # 「有参考就必须全中」的死条件——一个错锚把所有正确候选全否决，重定位白烧 300s。
-        # 仓库容量就那么点，一轮不可能涨过 50%（再加 2M 绝对兜底），超了就是 OCR 读错。
+        # 仓库容量就那么点，一轮不可能涨过 50%（再加 2M 绝对兜底），画面比上一轮高出这么多
+        # 就是 OCR 读错。只管「高出去」这一边：画面比上一轮低很多是花了钱（2026-12-21 01:18
+        # 用户手动花了 1000 万金币），这时候画面的数才是真的，不能丢。
         if i in (0, 1) and ref and sample and sample[i]:
-            if abs(ref - sample[i]) > max(2000000, int(sample[i] * 0.5)):
+            if ref - sample[i] > max(2000000, int(sample[i] * 0.5)):
                 ref, tol = None, None
         spec.append((ref, tol))
     return spec
@@ -1669,7 +1679,44 @@ def _checks_of(spec_check):
     return [list(spec_check)]
 
 
-def _scan(pid, specs, spec_check, min_mb=4, deadline=None):
+def _item_ok(k, x, r):
+    """内存里这一项和画面读数算不算对得上。
+
+    资源在定位这几十秒里只涨不跌，所以下界卡得很紧（金币/圣水比画面低 1000 以上就不认，
+    暗黑低 300）；上界留出定位这段时间的挂机产出（暗黑涨得慢，只留 800 或 1%）。
+    """
+    if k == "dark":
+        return (r - 300) <= x <= (r + max(800, int(r * 0.01)))
+    return (r - 1000) <= x <= (r + max(8000, int(r * 0.0015)))
+
+
+def _screen_veto(v, hud):
+    """候选和画面刚读到的数对不上就否掉——不管它多像上一轮的读数。
+
+    为什么要有这一刀：验收原来「画面那组、上一轮那组任一命中就收」，而上一轮的读数
+    一旦是垃圾，假结构每轮都能靠它原样通过，还会把和它不一样的画面读数当成 OCR 读错
+    （2026-12-21 连错 5 轮：g=8,388,736 e=344,064 d=4）。画面刚读的数是当下唯一的硬证据：
+    读到的项里最多允许一项对不上（暗黑会整位读错），再多就是假地址。
+    """
+    if not hud:
+        return None
+    miss = [k for k, r in zip(("gold", "elixir", "dark"), hud) if r and not _item_ok(k, v[k], r)]
+    n = sum(1 for r in hud if r)
+    if n < 2 or not miss:
+        return None
+    if len(miss) >= n or (n >= 3 and len(miss) >= 2):
+        return "对不上（%s）" % "、".join(miss)
+    return None
+
+
+def _tight_hits(v, hud):
+    """画面读到的项里，候选对得上的项数。"""
+    if not hud:
+        return 0
+    return sum(1 for k, r in zip(("gold", "elixir", "dark"), hud) if r and _item_ok(k, v[k], r))
+
+
+def _scan(pid, specs, spec_check, min_mb=4, deadline=None, hud=None):
     """扫一遍内存，用所有搜索窗口同时匹配（省得每种模式各扫一遍，一次要一两分钟）。
 
     specs = [(mode, spec)]，列表顺序就是优先级。
@@ -1678,6 +1725,8 @@ def _scan(pid, specs, spec_check, min_mb=4, deadline=None):
     拿单组窗口验收时所有正确候选都会被那个错值一票否决，整轮定位必然失败；
     再拿上一轮存下的读数做一组备用窗口，就能绕开一次误读。
     deadline（绝对时间戳）到了就停——这是防「一轮无限跑」的第一道闸。
+    hud：画面刚读到的三项原始读数（没读过窗口的），给了就先过 _screen_veto 这一刀，
+    过不了的不进后面的验收。
     """
     checks = _checks_of(spec_check)
     segs = _segments(pid, min_mb)
@@ -1720,16 +1769,24 @@ def _scan(pid, specs, spec_check, min_mb=4, deadline=None):
                     continue
                 if not sane(v):
                     continue        # gems/dark 不像真资源：假地址，直接丢
+                veto = _screen_veto(v, hud)
+                th = _tight_hits(v, hud)
                 sc, ok, hit = 0, False, None
-                for chk in checks:
-                    s1 = _score(v, chk)
-                    if s1 > sc:
-                        sc, hit = s1, chk
-                    if s1 >= 9 and _hud_agree(v, chk):
+                if veto is None:
+                    # 画面读到的项里两项以上对得上就收：这是当下的硬证据，比结构分和
+                    # 窗口都硬。窗口会被上一轮的错数带偏（丢项、改宽），结构分在圣水见底时
+                    # 会不够 9，真地址不该被这两样卡掉（2026-12-22 12:00 实录）。
+                    if th >= 2:
                         ok = True
+                    for chk in checks:
+                        s1 = _score(v, chk)
+                        if s1 > sc:
+                            sc, hit = s1, chk
+                        if _hud_agree(v, chk) and s1 >= 9:
+                            ok = True
                 log(f"    候选 {addr:#x} via={mode} score={sc:.0f} "
                     f"g={v['gold']:,} e={v['elixir']:,} d={v['dark']:,}"
-                    + ("" if ok else "（否）"))
+                    + ("" if ok else ("（否：画面读数%s）" % veto if veto else "（否）")))
                 if ok:
                     v2 = _confirm(pid, addr)
                     if v2 is None:
@@ -1759,6 +1816,7 @@ def relocate(budget=None, stage=None):
     也不能把游戏挂着白烧屏幕。
     """
     t0 = time.time()
+    global _ADDR_OK, ADDR_EPOCH
     stage = float(stage or LOCATE_STAGE)
     total_budget = float(budget or LOCATE_TOTAL)
     hard_end = t0 + total_budget
@@ -1811,13 +1869,15 @@ def relocate(budget=None, stage=None):
     spec = _seed_spec(hud, sample, wide_fallback=True)
     # 验收窗口给两组：画面那组 + 上一轮读数那组。任一组对得上就收。
     # 只给一组的话，画面某一项认错一位就让所有正确候选都被一票否决（实测整轮定位必然失败）。
+    # 但两组都排在 _screen_veto 后面：候选得先和画面刚读的数对得上（最多差一项），
+    # 上一轮那组再像也不能盖过画面（2026-12-21 假结构连错 5 轮就是被它盖过去的）。
     checks = [spec]
     sample_spec = _seed_spec(None, sample) if sample else None
     if sample_spec and [(v, t) for v, t in sample_spec] != [(v, t) for v, t in spec]:
         checks.append(sample_spec)
     log(f"  窗口：画面 {hud} / 上一轮 {sample} → "
         f"{[(v, t) for v, t in spec]}"
-        + ("（验收时与上一轮那组任一命中即收）" if len(checks) > 1 else ""))
+        + ("（候选先过画面读数这一刀，再和任一组窗口对上就收）" if len(checks) > 1 else ""))
 
     specs = []
     if hud and all(hud):
@@ -1826,8 +1886,13 @@ def relocate(budget=None, stage=None):
         specs.append(("near", spec))
     if sample and tuple(x or 0 for x in (hud or (None, None, None))) != sample:
         specs.append(("exact3", [(v, 0.02) for v in sample]))
+        # 画面某一项丢了前导位时，上面几条搜索窗口都套不住真地址；再拿上一轮的数 ±50%
+        # 搜一遍。搜到的只是候选，收不收由 _screen_veto 拿画面的另外两项来判。
+        wide = _seed_spec(None, sample, wide_fallback=True)
+        if any(v for v, _t in wide):
+            specs.append(("near", wide))
 
-    res = _scan(pid, specs, checks, min_mb=4, deadline=dl()) if specs else None
+    res = _scan(pid, specs, checks, min_mb=4, deadline=dl(), hud=hud) if specs else None
     _STEPS.append("exact/near>=4MB")
     if res is None and specs:
         if time.time() >= hard_end:
@@ -1836,7 +1901,7 @@ def relocate(budget=None, stage=None):
         # 刚启动的游戏堆是新建的，资源结构常常落在小于 4MB 的小段里，
         # 第一遍（只扫 >=4MB）会漏；用同样的种子再扫一遍小段，比直接退到结构搜索稳。
         log("  第一遍没命中，扫小段再来一遍")
-        res = _scan(pid, specs, checks, min_mb=1, deadline=dl())
+        res = _scan(pid, specs, checks, min_mb=1, deadline=dl(), hud=hud)
         _STEPS.append("exact/near>=1MB")
     if res is None:
         shape_seed = [(v, 0.02) if v else (None, None) for v in (sample or hud or ())]
@@ -1845,7 +1910,8 @@ def relocate(budget=None, stage=None):
                 out_of_time("结构兜底未开始")
                 return mark(False, timed_out=True, why="stage2_exhausted")
             log("  逐类搜索兜底（带样本值打分）")
-            res = _scan(pid, [("shape", shape_seed)], checks, min_mb=1, deadline=dl())
+            res = _scan(pid, [("shape", shape_seed)], checks, min_mb=1, deadline=dl(),
+                        hud=hud)
             _STEPS.append("shape>=1MB")
         else:
             log("  没有种子也没有画面读数，拒绝用结构搜索写地址（容易命中数据表）")
@@ -1856,6 +1922,9 @@ def relocate(budget=None, stage=None):
         return mark(False, timed_out=to, why="no_candidate")
 
     addr, why, v, dt = res
+    # 能走到这儿说明这个地址和画面刚读的数对得上（至少差的那一项在读错的容许范围内）
+    _ADDR_OK = True
+    ADDR_EPOCH += 1
     save_state({"gold": addr, "elixir": addr + 4, "dark": addr + 8, "gems_addr": addr - 4,
                 "sample": [v["gold"], v["elixir"], v["dark"]],
                 "pid": pid, "located_at": int(time.time()), "located_via": why})
@@ -1864,17 +1933,26 @@ def relocate(budget=None, stage=None):
     return mark(True, why=why, addr=addr)
 
 
-def invalidate(reason=""):
-    """把地址标记为失效（保留 sample 当下一次的种子），下次读会自动重定位。"""
+def invalidate(reason="", drop_sample=False):
+    """把地址标记为失效（默认保留 sample 当下一次的种子），下次读会自动重定位。
+
+    drop_sample=True 连种子一起丢：用在「读数和画面对不上」——这时候存着的读数本身就是
+    垃圾，留着它下一轮还会拿它当验收目标、把假结构原样收回来（2026-12-21 连错 5 轮）。
+    """
+    global _ADDR_OK, ADDR_EPOCH
+    _ADDR_OK = False
+    ADDR_EPOCH += 1
     st = load_state()
     if not st:
         return
     for k in ("gold", "elixir", "dark", "gems_addr"):
         st.pop(k, None)
+    if drop_sample:
+        st.pop("sample", None)
     st["invalidated_at"] = int(time.time())
     st["invalidated_reason"] = reason
     save_state(st)
-    log(f"地址标记失效（{reason}），下一轮重新定位")
+    log(f"地址标记失效（{reason}），下一轮重新定位" + ("，种子也丢掉" if drop_sample else ""))
 
 
 def check_against_ocr(vals=None):
@@ -1894,6 +1972,9 @@ def check_against_ocr(vals=None):
         v = vals.get(k)
         if v is None or abs(v - r) > max(3000, int(r * 0.02)):
             bad.append((k, v, r))
+    global _ADDR_OK
+    if checked:
+        _ADDR_OK = not bad         # 和画面一致才算过核对，之后才允许拿读数刷种子
     return bad if checked else None
 
 
@@ -1910,6 +1991,8 @@ def remember_sample(vals):
     pid = shell().pid or st.get("pid")
     if st.get("sample") == sample and st.get("pid") == pid:
         return
+    if _ADDR_OK is False:
+        return                      # 地址这轮没过画面核对：读数可能是垃圾，不拿它刷种子
     st["sample"] = sample
     st["pid"] = pid
     save_state(st)
@@ -3047,6 +3130,8 @@ def collect(img=None, dry=False, cal=None, T=None):
     if img is None:
         img = grab()
     before = read_res_vote(3)
+    global COLLECT_EPOCH
+    COLLECT_EPOCH = ADDR_EPOCH      # 收集中途地址又换过的话，前后读数不是同一个地址的
     log(f"内存读数 收取前 {before}")
     w = read_workers(img)
     star = read_star(img)
@@ -3117,14 +3202,18 @@ def collect(img=None, dry=False, cal=None, T=None):
             for k in ("gold", "elixir", "dark")}
     log(f"内存读数 收取后 {after} | 收到 {ok}/{len([p for p in pts if len(p) == 3])} | 增量 {gain}")
     visible = len([p for p in pts if len(p) == 3])
-    if not dry and ok == 0 and visible >= 5 and not any((v or 0) > 0 for v in gain.values()):
-        # 点了十几个点一个没涨：要么矿真空，要么地址不准。用画面读数核一下。
+    if ok == 0 and not any((v or 0) > 0 for v in gain.values()) and (dry or visible >= 5):
+        # 一个点都没涨：要么矿真空，要么地址不准。用画面读数核一下。
+        # dry 一轮一个点都不点、永远零增量，更要拿画面核一遍地址：2026-12-21 01:18
+        # 那次 dry 验证轮就是这么把一个假地址（8,388,736 / 344,064 / 4）存成了种子，
+        # 之后连错 5 轮。核对不上就把种子也丢掉，免得下一轮拿垃圾当验收目标。
         bad = check_against_ocr(after)
         if bad:
             log(f"⚠ 内存读数和画面读数不一致 {bad}，判定地址失效")
-            invalidate("round_zero_gain_ocr_mismatch")
+            invalidate("round_zero_gain_ocr_mismatch", drop_sample=True)
         elif bad == []:
-            log("⚠ 一个点都没收到（矿可能是空的）；读数与画面一致，地址没问题")
+            log("⚠ 一个点都没收到%s；读数与画面一致，地址没问题"
+                % ("（dry 本来就不点）" if dry else "（矿可能是空的）"))
         else:
             log("⚠ 一个点都没收到；画面读数也用不上，没法核对地址")
     remember_sample(after)

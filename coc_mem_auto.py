@@ -1318,7 +1318,7 @@ class MemAuto:
                     # 下一轮从画面种子重新定位（否则会一直照着假结构往下算）
                     rec["hud_mismatch"] = bad
                     alerts.append("relocate_hud_mismatch")
-                    mem.invalidate("round_hud_mismatch")
+                    mem.invalidate("round_hud_mismatch", drop_sample=True)
                     res = None
         if res is None:
             # 失败也要留一帧：以前定位失败只写 meta.json，事后想知道当时画面上是多少钱、
@@ -1494,6 +1494,15 @@ class MemAuto:
                                                    and res0.get(k) is not None) else None
                        for k in ("gold", "elixir", "dark")}
         rec["delta"] = rec["gain"]
+
+        # 收集中途地址失效又重定位过：开头和结尾的读数来自两个地址，相减出来的「增量」
+        # 没有意义，更不能拿去报「资源变少」（2026-12-22 12:00 那轮两个假地址相减，
+        # 报了 gold -1,048,702）。这种情况增量一律记成「不作数」。
+        if getattr(mem, "ADDR_EPOCH", 0) != getattr(mem, "COLLECT_EPOCH", 0):
+            rec["gain"] = {k: None for k in ("gold", "elixir", "dark")}
+            rec["delta"] = rec["gain"]
+            rec["addr_changed_mid_round"] = True
+            self.log("  收集中途换过地址：本轮增量不作数")
 
         # 硬报警：资源总量不该变少（除了升级 / 研究扣费）
         paid = dict((up or {}).get("paid", {}) if up else {})
