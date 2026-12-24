@@ -140,52 +140,99 @@ def ocr_all(img, region=None):
 
 # ---------------- 资源读数 ----------------
 RES_BANDS = {"gold": (30, 95), "elixir": (100, 175), "dark": (180, 260)}
-# 数字区 x 范围。左边界不能太靠左：资源图标的亮边会被 OCR 认成数字 1，
-# 实测 1830 时 4,804,925 读成 14,804,925（多一个前导 1），1920 时更离谱读成
-# 74804925；太靠右又会把数字开头切掉（1900 时圣水直接读不出来，2000 时变成
-# 304925）。逐个边界实测下来 1960 三个值全对：
-#   1830 -> g=782225 e=14804925 d=55804   (elixir 多前导 1)
-#   1880 -> g=782225 e=4804925  d=None    (dark 丢了)
-#   1960 -> g=782225 e=4804925  d=55804   ← 全对
-#   2000 -> g=782225 e=304925   d=55804   (elixir 丢前导位)
-RES_CROP = (1960, 2200)
-RES_RANGE = {"gold": (1000, 20_000_000), "elixir": (1000, 20_000_000), "dark": (0, 500_000)}
+# 数字区 x 范围。数字右对齐，最右一列固定在 2122。
+# 左边界 1940：八位数「10 604 862」从 1943 开始；原来是 1960，「10」被切掉，10,604,862 读成
+# 604,862，两轮定位把真地址挡掉（2026-12-23）。
+# 右边界 2124：再往右暗黑行有一小块固定白斑（2124–2139）、资源图标高光在 2170+，OCR 会把白斑
+# 认成尾巴「1」（29,316 → 293,161，2026-12-21～12-23 连着四轮）。
+RES_CROP = (1940, 2124)
+# 各行 y 范围（不含上下留白）。gems：宝石数那一行，用来核对内存地址（宝石数平时不变）。
+RES_BANDS = {"gold": (30, 95), "elixir": (100, 175), "dark": (180, 260), "gems": (262, 300)}
+RES_RANGE = {"gold": (1000, 20_000_000), "elixir": (1000, 20_000_000), "dark": (0, 500_000),
+             "gems": (0, 1_000_000)}
+
+
+def _digit_extent(colh, min_h=15, max_gap=24):
+    """从右往左找这一行数字的列范围，只看「高列」。
+
+    colh 是每一列里白像素的上下跨度（不是像素个数：3、9 这类数字两侧的列只有上下两道弧，
+    按个数算不到 15，会把数字拆散）。数字每一列上下跨 19–25px；数字之间空 2–4px，
+    千分位空 10–14px（算上两侧不够高的边列，最多隔 22px）。进度条的填充光边只有 11–14px 高、
+    雪花 3–13px，OCR 会把它们认成数字（暗黑 29,316 读成 329,316 / 129,316，圣水 6,396,886
+    读成 16,396,886），但过不了「高列」这道门。光边位置随仓库填充度变，固定裁剪框躲不开，
+    所以每帧现找。
+    """
+    tall = [i for i, h in enumerate(colh) if h >= min_h]
+    if not tall:
+        return None
+    left = prev = tall[-1]
+    for i in reversed(tall[:-1]):
+        if prev - i > max_gap:
+            break
+        left = prev = i
+    return left, tall[-1]
+
+
+def _line_number(mask):
+    """一行右对齐的白字数字 → (数字串, 置信度)；没有数字返回 None。
+
+    分三步：先在最右 24 列（永远是最后一个数字）找出数字占的行；再在这些行里按「高列」
+    从右往左圈出数字占的列（见 _digit_extent）；最后只把这一小块送进识别模型，整行一次识别。
+    不走检测模型：检测模型在整条上找字块，会被数字旁边的杂点带偏（把「29」和杂点拼成
+    「3..29 316」、或者只认出「316」），拆成几块后按间距拼接也会丢掉靠左的那组。
+    """
+    m = mask > 0
+    on = (m[:, -24:].sum(axis=1) >= 3).tolist() + [False]
+    best = s = None
+    for i, v in enumerate(on):
+        if v and s is None:
+            s = i
+        elif not v and s is not None:
+            if best is None or i - s > best[1] - best[0]:
+                best = (s, i - 1)
+            s = None
+    if not best or best[1] - best[0] + 1 < 15:
+        return None
+    rt, rb = best
+    sub = m[max(0, rt - 2):rb + 3]
+    colh = (sub.shape[0] - sub[::-1].argmax(axis=0) - sub.argmax(axis=0)) * sub.any(axis=0)
+    ext = _digit_extent(colh)
+    if not ext:
+        return None
+    l, r = ext
+    line = mask[max(0, rt - 3):rb + 4, max(0, l - 3):r + 4]
+    line = cv2.copyMakeBorder(line, 8, 8, 10, 10, cv2.BORDER_CONSTANT, value=0)
+    big = cv2.resize(line, None, fx=4.0, fy=4.0, interpolation=cv2.INTER_CUBIC)
+    res, _ = _ocr(big, use_det=False, use_cls=False, use_rec=True)
+    if not res:
+        return None
+    txt = "".join(c for c in str(res[0][0]) if c.isdigit())
+    return txt, float(res[0][1])
 
 
 def read_res(img):
-    """读右上角金币/圣水/暗黑。
-
-    OCR 会把 "6,065,002" 拆成 '6'/'065'/'002'，需要按 x 拼接；
-    数字右对齐，所以从最右一段往左接，间距过大就断开（防止拼进邻行数字）。
-    """
+    """读右上角金币/圣水/暗黑/宝石。哪项没读出来就是 None。"""
     x1, x2 = RES_CROP
-    out = {"gold": None, "elixir": None, "dark": None}
+    out = {"gold": None, "elixir": None, "dark": None, "gems": None}
     for k, (y1, y2) in RES_BANDS.items():
         roi = img[max(0, y1 - 6):y2 + 6, x1:x2]
         # 数字是白字压彩色底：白字低饱和高亮，底色高饱和，用 HSV 把底色滤掉
         hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
         mask = (((hsv[:, :, 2] > 150) & (hsv[:, :, 1] < 75)).astype(np.uint8)) * 255
-        big = cv2.resize(mask, None, fx=4.0, fy=4.0, interpolation=cv2.INTER_CUBIC)
-        toks = []
-        for t in ocr_all(big):
-            if t["c"] < 0.45:          # 低置信度多半是描边糊了，宁可丢掉也不拼错
-                continue
-            s = "".join(c for c in t["t"] if c.isdigit())
-            if s:
-                toks.append((t["x"], s))
-        if not toks:
+        try:
+            got = _line_number(mask)
+        except Exception:
+            got = None
+        if not got or got[1] < 0.6 or len(got[0]) < (2 if k == "dark" else 1):
             continue
-        toks.sort()
-        keep = [toks[-1]]
-        for x, s in reversed(toks[:-1]):
-            if keep[0][0] - x > 520:
-                break
-            keep.insert(0, (x, s))
-        j = "".join(s for _, s in keep)
-        v = int(j) if len(j) >= 3 else None
-        lo, hi = RES_RANGE[k]
-        out[k] = v if (v is not None and lo <= v <= hi) else None
+        try:
+            n = int(got[0])
+        except ValueError:
+            continue
+        if RES_RANGE[k][0] <= n <= RES_RANGE[k][1]:
+            out[k] = n
     return out
+
 
 
 def read_res_until(n=3, tries=4, gap=1.2):

@@ -1690,23 +1690,58 @@ def _item_ok(k, x, r):
     return (r - 1000) <= x <= (r + max(8000, int(r * 0.0015)))
 
 
+def _ocr_like(k, x, r):
+    """画面读数 r 和内存值 x 是不是同一个数的不同读法（OCR 读错了一两位）。
+
+    暗黑常多/少一位（29,316 → 293,161），金币/圣水会丢掉或多出最前面一两位
+    （10,604,862 → 604,862；6,396,886 → 16,396,886）。只认这两种：改一个字符，或者
+    短的那串是长的那串的尾巴、只差一两位。别的差法都算真对不上。
+    """
+    a, b = str(int(x)), str(int(r))
+    if a == b:
+        return True
+    if len(a) > len(b):
+        a, b = b, a
+    if len(b) - len(a) > 2:
+        return False
+    if b.endswith(a):
+        return True
+    if len(a) == len(b):
+        return sum(1 for p, q in zip(a, b) if p != q) == 1
+    for i in range(len(b)):                 # 长的那串去掉任意一位 = 短的那串
+        if b[:i] + b[i + 1:] == a:
+            return True
+    return False
+
+
 def _screen_veto(v, hud):
-    """候选和画面刚读到的数对不上就否掉——不管它多像上一轮的读数。
+    """候选和画面刚读到的数「一项都对不上」才否掉——不管它多像上一轮的读数。
 
     为什么要有这一刀：验收原来「画面那组、上一轮那组任一命中就收」，而上一轮的读数
     一旦是垃圾，假结构每轮都能靠它原样通过，还会把和它不一样的画面读数当成 OCR 读错
-    （2026-12-21 连错 5 轮：g=8,388,736 e=344,064 d=4）。画面刚读的数是当下唯一的硬证据：
-    读到的项里最多允许一项对不上（暗黑会整位读错），再多就是假地址。
+    （2026-12-21 连错 5 轮：g=8,388,736 e=344,064 d=4）。画面刚读的数是当下唯一的硬证据。
+
+    为什么只否「一项都对不上」：画面读数自己也会错。2026-12-23 两轮定位，画面把
+    10,604,862 读成 604,862、29,316 读成 293,161，真地址被「差两项就否」挡掉，烧满
+    300s 失败。所以每一项先按 _ocr_like 容一位错，只要还有一项对得上就不否；收不收
+    再由后面的窗口 + 结构分决定（上一轮那组窗口要过这刀才用得上，垃圾种子靠「一项都
+    对不上」被挡在外面）。
     """
     if not hud:
         return None
-    miss = [k for k, r in zip(("gold", "elixir", "dark"), hud) if r and not _item_ok(k, v[k], r)]
-    n = sum(1 for r in hud if r)
-    if n < 2 or not miss:
-        return None
-    if len(miss) >= n or (n >= 3 and len(miss) >= 2):
-        return "对不上（%s）" % "、".join(miss)
+    miss = [k for k, r in zip(("gold", "elixir", "dark"), hud)
+            if r and not (_item_ok(k, v[k], r) or _ocr_like(k, v[k], r))]
+    read = [1 for r in hud if r]
+    if read and len(miss) == len(read):
+        return "一项都对不上（%s）" % "、".join(miss)
     return None
+
+
+def _struct(v):
+    """结构分那一半（见 _score）：宝石数在正常范围、金币圣水在正常范围、两个尾巴相等。满分 6。"""
+    return ((2 if 0 <= v["gems"] < 100_000 else 0)
+            + (2 if 10_000 <= v["gold"] <= 200_000_000 and 10_000 <= v["elixir"] <= 200_000_000 else 0)
+            + (2 if v["tail1"] == v["tail2"] and 100 <= v["tail1"] <= 2_000_000 else 0))
 
 
 def _tight_hits(v, hud):
@@ -1714,6 +1749,31 @@ def _tight_hits(v, hud):
     if not hud:
         return 0
     return sum(1 for k, r in zip(("gold", "elixir", "dark"), hud) if r and _item_ok(k, v[k], r))
+
+
+def _accept(v, hud, checks):
+    """收不收这个候选。返回 (收不收, 没收的原因, 最高的分, 画面紧对几项)。
+
+    两条路，都得先过 _screen_veto（和画面至少对上一项）：
+      1. 有一组窗口对得上（_hud_agree）且总分 ≥ 9——原来的验收，没动。
+      2. 画面读到的项里两项紧对（_tight_hits），且结构分满分——给「画面有一项读错了」
+         留的路（12-04 金币读成 8,816、12-21 暗黑多一位、12-23 金币被切掉两位），另外两项
+         分毫不差时证据足够。必须结构分满分：光要「两项对得上」的话，按画面搜出来的假候选
+         天生就满足（2026-12-22 那版只看两项，等于不设防）。
+    """
+    veto = _screen_veto(v, hud)
+    th = _tight_hits(v, hud)
+    best = 0
+    if veto:
+        return False, "画面读数%s" % veto, best, th
+    for chk in checks:
+        s1 = _score(v, chk)
+        best = max(best, s1)
+        if _hud_agree(v, chk) and s1 >= 9:
+            return True, None, best, th
+    if th >= 2 and _struct(v) == 6:
+        return True, None, best, th
+    return False, None, best, th
 
 
 def _scan(pid, specs, spec_check, min_mb=4, deadline=None, hud=None):
@@ -1769,24 +1829,11 @@ def _scan(pid, specs, spec_check, min_mb=4, deadline=None, hud=None):
                     continue
                 if not sane(v):
                     continue        # gems/dark 不像真资源：假地址，直接丢
-                veto = _screen_veto(v, hud)
-                th = _tight_hits(v, hud)
-                sc, ok, hit = 0, False, None
-                if veto is None:
-                    # 画面读到的项里两项以上对得上就收：这是当下的硬证据，比结构分和
-                    # 窗口都硬。窗口会被上一轮的错数带偏（丢项、改宽），结构分在圣水见底时
-                    # 会不够 9，真地址不该被这两样卡掉（2026-12-22 12:00 实录）。
-                    if th >= 2:
-                        ok = True
-                    for chk in checks:
-                        s1 = _score(v, chk)
-                        if s1 > sc:
-                            sc, hit = s1, chk
-                        if _hud_agree(v, chk) and s1 >= 9:
-                            ok = True
-                log(f"    候选 {addr:#x} via={mode} score={sc:.0f} "
+                ok, why, sc, th = _accept(v, hud, checks)
+                log(f"    候选 {addr:#x} via={mode} score={sc:.0f} 画面紧对={th} "
                     f"g={v['gold']:,} e={v['elixir']:,} d={v['dark']:,}"
-                    + ("" if ok else ("（否：画面读数%s）" % veto if veto else "（否）")))
+                    + ("" if ok else ("（否：%s）" % why if why else "（否）")))
+
                 if ok:
                     v2 = _confirm(pid, addr)
                     if v2 is None:
@@ -1797,6 +1844,62 @@ def _scan(pid, specs, spec_check, min_mb=4, deadline=None, hud=None):
                 log(f"  到时限（{budget:.0f}s），停止这一级搜索")
                 return None
     return None
+
+
+def _relocate_plan(hud, sample):
+    """这一轮怎么搜、怎么收：返回 (画面窗口, 验收用的几组窗口, 搜索用的几条)。
+
+    搜索和验收分开写在这里，离线回放（tools/relocate_log_replay.py、
+    tools/relocate_veto_selftest.py）直接调它，和生产用同一份逻辑。
+
+    搜索用几条窗口同时扫（见 _scan），每条是 [(gold, 容差), (elixir, 容差), (dark, 容差)]：
+      raw   画面读到什么就按什么搜，不看上一轮。上一轮的数只在「中间花过钱 / 收过资源」时
+            才和画面不一样，但画面才是当下的事实——拿上一轮去改画面的读数，真地址就搜不到
+            （12-22 23:47：圣水从 34 万涨到 450 万，被当成「多读一位」扔掉）。
+      corr  对照上一轮修过的版本（_seed_spec）：画面某一项和上一轮差得离谱时，那一项不约束，
+            另外两项照样把真地址搜出来（12-04 金币 1,088,16x 读成 8,816，那一轮拿 8,816
+            当钥匙去搜，搜不到）。
+      上一轮读数那组（三项各 2%）：游戏关着的时候资源不会变，所以开轮时真地址的读数就是
+            上一轮收尾的读数。中间花过钱这条就搜不到，但它也不出假候选（三个数都要对上）。
+    near 只带金币和圣水：暗黑最容易读错（多一位、少一位），带上它反而漏掉真地址。
+    """
+    raw = [(hud[i], 0.005) if hud and hud[i] else (None, None) for i in range(3)]
+    corr = _seed_spec(hud, sample, wide_fallback=True)
+    flat = lambda c: [(v, t) for v, t in c]                 # noqa: E731
+    checks = [corr]
+    if flat(raw) != flat(corr):
+        checks.append(raw)
+    sample_spec = _seed_spec(None, sample) if sample else None
+    if sample_spec and flat(sample_spec) not in [flat(c) for c in checks]:
+        checks.append(sample_spec)
+    log(f"  窗口：画面 {hud} / 上一轮 {sample} → {flat(corr)}"
+        + ("" if len(checks) == 1 else
+           "（候选先过画面读数这一刀（容一位读错），再和任一组窗口对上就收）"))
+
+    specs = []
+
+    def add(mode, sp):
+        if (mode, sp) not in specs:
+            specs.append((mode, sp))
+
+    for sp in (raw, corr):
+        vals = [v for v, _t in sp]
+        if all(vals):
+            add("exact3", sp)
+        if vals[0] or vals[1]:
+            add("near", [sp[0], sp[1], (None, None)])
+        elif any(vals):
+            add("near", sp)              # 金币圣水都没读到：拿读到的暗红单独搜
+    if sample and tuple(x or 0 for x in (hud or (None, None, None))) != sample:
+        add("exact3", [(v, 0.02) for v in sample])
+    # 画面某一项远低于上一轮：可能真花了钱，也可能 OCR 把开头读丢了（12-04）。两种都可能，
+    # 所以再搜一条「不带这一项」的窗口；收不收仍然由 _accept 判（另外两项紧对 + 结构分满分才收）。
+    for i in (0, 1):
+        if hud and sample and hud[i] and sample[i] and hud[i] < sample[i] * 0.2:
+            s2 = [(None, None) if j == i else (v, t) for j, (v, t) in enumerate(raw)]
+            if sum(1 for v, _t in s2 if v) >= 2:      # 只剩一项约束的窗口太宽，不出这条
+                add("near", s2)
+    return corr, checks, specs
 
 
 def relocate(budget=None, stage=None):
@@ -1866,32 +1969,7 @@ def relocate(budget=None, stage=None):
         # 这轮不定位，资源环节跳过，下一轮画面干净了再定位。
         log("  画面一项都没读到，不做宽窗定位（宽窗会把假结构验成真的），这轮跳过")
         return False
-    spec = _seed_spec(hud, sample, wide_fallback=True)
-    # 验收窗口给两组：画面那组 + 上一轮读数那组。任一组对得上就收。
-    # 只给一组的话，画面某一项认错一位就让所有正确候选都被一票否决（实测整轮定位必然失败）。
-    # 但两组都排在 _screen_veto 后面：候选得先和画面刚读的数对得上（最多差一项），
-    # 上一轮那组再像也不能盖过画面（2026-12-21 假结构连错 5 轮就是被它盖过去的）。
-    checks = [spec]
-    sample_spec = _seed_spec(None, sample) if sample else None
-    if sample_spec and [(v, t) for v, t in sample_spec] != [(v, t) for v, t in spec]:
-        checks.append(sample_spec)
-    log(f"  窗口：画面 {hud} / 上一轮 {sample} → "
-        f"{[(v, t) for v, t in spec]}"
-        + ("（候选先过画面读数这一刀，再和任一组窗口对上就收）" if len(checks) > 1 else ""))
-
-    specs = []
-    if hud and all(hud):
-        specs.append(("exact3", spec))
-    if any(v for v, _t in spec):
-        specs.append(("near", spec))
-    if sample and tuple(x or 0 for x in (hud or (None, None, None))) != sample:
-        specs.append(("exact3", [(v, 0.02) for v in sample]))
-        # 画面某一项丢了前导位时，上面几条搜索窗口都套不住真地址；再拿上一轮的数 ±50%
-        # 搜一遍。搜到的只是候选，收不收由 _screen_veto 拿画面的另外两项来判。
-        wide = _seed_spec(None, sample, wide_fallback=True)
-        if any(v for v, _t in wide):
-            specs.append(("near", wide))
-
+    spec, checks, specs = _relocate_plan(hud, sample)
     res = _scan(pid, specs, checks, min_mb=4, deadline=dl(), hud=hud) if specs else None
     _STEPS.append("exact/near>=4MB")
     if res is None and specs:
@@ -1970,7 +2048,8 @@ def check_against_ocr(vals=None):
             continue                       # 画面那项没读出来，没法比
         checked += 1
         v = vals.get(k)
-        if v is None or abs(v - r) > max(3000, int(r * 0.02)):
+        # 画面读错一位不算不一致（29,316 读成 293,161 这种），别因此把好地址判失效
+        if v is None or (abs(v - r) > max(3000, int(r * 0.02)) and not _ocr_like(k, v, r)):
             bad.append((k, v, r))
     global _ADDR_OK
     if checked:
