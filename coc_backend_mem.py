@@ -626,11 +626,11 @@ def zoom_out(max_tries=3, tol=6.0):
     return n, False
 
 
-def cold_start(wait=None, launch=True, fail_path=None):
+def cold_start(wait=None, launch=True, fail_path=None, auto_relogin_qq=False):
     """一轮的开始：唤醒解锁 → 没跑就拉起 → 轮询等进村 → 关掉挡屏的弹窗/面板 → 镜头拉到最远。
 
     返回 dict(ok, mode, woke, unlocked, launched, pid, waited, via, steps, error,
-              taps, last_kind, fail_screen)
+              taps, last_kind, fail_screen, auto_relogin)
 
     为什么不等固定秒数：刚拉起的游戏 18~40s 才进村（看机器忙不忙），死等 25s 要么白等
     要么早读；这里按画面判（村庄锚点 / 资源条读得出来），进村就往下走，最多等
@@ -650,7 +650,7 @@ def cold_start(wait=None, launch=True, fail_path=None):
     wait = float(wait or VILLAGE_WAIT)
     out = dict(ok=False, mode=None, woke=False, unlocked=None, launched=False,
                pid=None, waited=0.0, via=None, steps=[], error=None,
-               taps=[], last_kind=None, fail_screen=None)
+               taps=[], last_kind=None, fail_screen=None, auto_relogin=None)
 
     w = wake_unlock()
     out["woke"], out["unlocked"] = w.get("woke"), w.get("unlock")
@@ -669,6 +669,30 @@ def cold_start(wait=None, launch=True, fail_path=None):
             _shx(f"am start -n {PKG}/{ACT}", timeout=20)
             out["steps"].append("bring_to_front")
             time.sleep(3.0)
+        # warm 模式如果恰好停在登录页，按 auto_relogin_qq 决定是否自动续期
+        try:
+            _wim = grab()
+            _wk, _wj = village_probe(_wim)
+        except Exception:
+            _wk, _wj = None, ""
+        if _wk == "login":
+            if auto_relogin_qq:
+                log(f"  ⚠ warm 模式画面在登录页，启动自动 QQ 续期：{_wj[:60]}")
+                import coc_relogin_qq as _rq
+                rr = _rq.run_relogin(ops=_rq.DeviceOps(mem=sys.modules[__name__], ocr_mod=_ocr),
+                                     log_fn=log)
+                out["auto_relogin"] = rr
+                if not rr.get("ok"):
+                    out["error"] = (f"login_page（自动 QQ 续期失败：{rr.get('reason')}，"
+                                    "停手等人工处理）")
+                    out["steps"].append("auto_relogin_failed")
+                    return out
+                out["steps"].append("auto_relogin_ok")
+                time.sleep(2.0)
+            else:
+                out["error"] = "login_page（掉到登录/授权页，停手等人工处理）"
+                out["steps"].append("login")
+                return out
         # warm 也要捏镜头。上一轮收尾虽然关了游戏，但这一轮进程还在有三种情况：
         # 别的任务或用户手动拉起来过、上一轮异常没关成、上一轮中途点面板把镜头推近了。
         # 不捏的后果是锚点匹配最高只有 0.35（阈值 0.72），位姿判不可信，整轮只读不升。
@@ -740,6 +764,7 @@ def cold_start(wait=None, launch=True, fail_path=None):
     corner_tapped = False        # 点过右下角后，那一页允许阶梯用 primary_btn 点确认框的「是」
     promo_tries = 0              # 全屏弹层兜底跑了几次（开宝箱那种要点好几轮）
     portrait_tries = 0           # 竖屏帧 = 前台不是游戏，回桌面重拉的次数
+    relogin_tried = False        # 自动 QQ 续期每轮最多试一次，防死循环
     last_kind = None
     img = None
     while time.time() < deadline:
@@ -769,6 +794,24 @@ def cold_start(wait=None, launch=True, fail_path=None):
         kind, joined = village_probe(img)
         last_kind = kind
         if kind == "login":
+            if auto_relogin_qq and not relogin_tried:
+                relogin_tried = True
+                out["steps"].append("login")
+                log(f"  ⚠ 画面出现登录页，启动自动 QQ 续期：{joined[:80]}")
+                import coc_relogin_qq as _rq
+                rr = _rq.run_relogin(ops=_rq.DeviceOps(mem=sys.modules[__name__], ocr_mod=_ocr),
+                                     log_fn=log)
+                out["auto_relogin"] = rr
+                if rr.get("ok"):
+                    out["steps"].append("auto_relogin_ok")
+                    deadline = time.time() + wait
+                    time.sleep(2.0)
+                    continue
+                out["steps"].append("auto_relogin_failed")
+                out["error"] = (f"login_page（自动 QQ 续期失败：{rr.get('reason')}，"
+                                "停手等人工处理）")
+                log(f"  ⛔ {out['error']}")
+                break
             out["error"] = "login_page（掉到登录/授权页，停手等人工处理）"
             out["steps"].append("login")
             log(f"  ⚠ 画面出现登录页：{joined[:80]}")
@@ -1020,12 +1063,14 @@ def cold_start(wait=None, launch=True, fail_path=None):
     return out
 
 
-def start_round(cold=True, wait=None, fail_path=None):
+def start_round(cold=True, wait=None, fail_path=None, auto_relogin_qq=False):
     """一轮开头的统一入口（取代老的 ensure_ready + enter_village 两步）。
 
     fail_path：进村失败时把最后一帧存到这里（调用方给 history/<id>/fail.jpg）。
+    auto_relogin_qq：为 True 时，遇到登录页自动走本机 QQ 一键登录与授权续期（每轮最多 1 次）。
     """
-    out = cold_start(wait=wait, launch=True, fail_path=fail_path)
+    out = cold_start(wait=wait, launch=True, fail_path=fail_path,
+                     auto_relogin_qq=auto_relogin_qq)
     if not out["ok"] and out.get("mode") == "cold" and not cold:
         out["error"] = out["error"] or "game_not_running"
     if out["ok"] and out.get("mode") == "cold":

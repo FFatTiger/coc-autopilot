@@ -1206,6 +1206,7 @@ class MemAuto:
             return rec
 
         # 1) 一轮开始：冷启动（唤醒 + 解锁 → 没跑就拉起 → 轮询等进村 → 关掉挡屏弹窗/面板）
+        auto_relogin_qq = bool(self.opt("auto_relogin_qq", True)) and not dry
         cs = None
         try:
             cs = mem.start_round(
@@ -1213,7 +1214,8 @@ class MemAuto:
                 wait=self.opt("village_wait_s"),
                 # 进村失败时把最后一帧落到 history/<id>/fail.jpg：以前失败轮只有 meta.json，
                 # 一张图都没有，事后只能靠猜（那是哪一屏、弹窗长什么样全不知道）
-                fail_path=os.path.join(run_dir, "fail.jpg") if run_dir else None)
+                fail_path=os.path.join(run_dir, "fail.jpg") if run_dir else None,
+                auto_relogin_qq=auto_relogin_qq)
         except Exception as e:
             rec["status"] = "failed"
             rec["error"] = f"冷启动异常: {type(e).__name__}: {e}"
@@ -1221,6 +1223,8 @@ class MemAuto:
             rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
             return rec
         rec["cold_start"] = cs
+        if cs.get("auto_relogin"):
+            rec["auto_relogin"] = cs["auto_relogin"]
         if not cs.get("ok"):
             err = cs.get("error") or "unknown"
             rec["status"] = "failed"
@@ -1229,22 +1233,27 @@ class MemAuto:
             # 会把 cold_start 整块写进 meta；这里再提一份 fail_screen 方便直接看）
             if cs.get("fail_screen"):
                 rec["fail_screen"] = cs["fail_screen"]
-            # 掉登录页是红线：不尝试自己登，只写 alert 退出
             alerts.append("login_page" if "login" in err
                           else "consent_page" if "consent" in err
                           else "cold_start_failed")
+            rr = cs.get("auto_relogin")
+            if rr and not rr.get("ok"):
+                alerts.append("auto_relogin_failed")
             if "login" in err:
-                _set_login_stale(True, note=err)
+                note = (f"auto_relogin_failed:{rr.get('reason')}"
+                        if (rr and not rr.get("ok")) else err)
+                _set_login_stale(True, note=note)
             self.log(f"  ⚠ {rec['error']}")
             rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
             return rec
         _set_login_stale(False)         # 进村了 = 登录态正常，把标记清掉
-        # 登录龄：这一轮是从登录页恢复的（用户重登了），或者设备上 MSDK 的登录记录换了新的一次
-        # → 记下本次登录的建立时间。到期预警（coc_patrol_run.py --check-login）从这里算 6.5 天。
-        # 任何失败都不影响本轮，只记一行日志。
+        relogin_ok = bool((cs.get("auto_relogin") or {}).get("ok"))
+        # 登录龄：这一轮是从登录页恢复的（用户重登或自动 QQ 续期成功），或者设备上 MSDK 的登录记录换了新的一次
+        # → 记下本次登录的建立时间。任何失败都不影响本轮，只记一行日志。
         try:
             la, how = login_age.record_after_enter(
-                was_stale, rec.get("id"), run=lambda c, t: mem._adb(["shell", c], timeout=t),
+                was_stale or relogin_ok, rec.get("id"),
+                run=lambda c, t: mem._adb(["shell", c], timeout=t),
                 round_ts=t0)
             if la:
                 self.log(f"  ✓ 登录龄：本次登录 {la['login_since_at'][:16].replace('T', ' ')} 建立（{how}），"
@@ -1272,12 +1281,40 @@ class MemAuto:
             if not blk.get("ok"):
                 alerts.append(blk.get("alert") or "blocker_unresolved")
                 if blk.get("alert") == "login_page":
-                    # 红线：登录只能用户本人做，停手退出（不代点、不代登）
-                    rec["status"] = "skipped_login"
-                    rec["error"] = "掉到 QQ/微信 登录页，等用户本人重登"
-                    _set_login_stale(True, note="blocker_login_page")
-                    rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
-                    return rec
+                    if auto_relogin_qq and not rec.get("auto_relogin"):
+                        import coc_relogin_qq as _rq
+                        self.log("  ⚠ 清挡屏遇到登录页，启动自动 QQ 续期")
+                        rr = _rq.run_relogin(ops=_rq.DeviceOps(mem=mem), log_fn=self.log)
+                        rec["auto_relogin"] = rr
+                        if rr.get("ok"):
+                            _set_login_stale(False)
+                            try:
+                                login_age.record_after_enter(
+                                    True, rec.get("id"),
+                                    run=lambda c, t: mem._adb(["shell", c], timeout=t),
+                                    round_ts=t0)
+                            except Exception:
+                                pass
+                            alerts.pop()        # 移除刚才压入的 login_page
+                            img = mem.grab()
+                            blk2 = mem.clear_blocker(img, tries=6, note="after_auto_relogin")
+                            if blk2.get("img") is not None:
+                                img = blk2["img"]
+                            if not blk2.get("ok"):
+                                alerts.append(blk2.get("alert") or "blocker_unresolved")
+                        else:
+                            alerts.append("auto_relogin_failed")
+                            rec["status"] = "failed"
+                            rec["error"] = f"自动 QQ 续期失败（{rr.get('reason')}），等人工处理"
+                            _set_login_stale(True, note=f"auto_relogin_failed:{rr.get('reason')}")
+                            rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
+                            return rec
+                    else:
+                        rec["status"] = "skipped_login"
+                        rec["error"] = "掉到 QQ/微信 登录页，等用户本人重登"
+                        _set_login_stale(True, note="blocker_login_page")
+                        rec["duration"] = rec["dur_s"] = round(time.time() - t0, 1)
+                        return rec
                 if blk.get("alert") == "game_gone":
                     # 游戏进程没了（崩了/被系统杀了）：不是挡屏，再往 BACK/点击全打在桌面上
                     # （轮 20261211_004647 就是这样白按 6 次 BACK 才报 no_pid）

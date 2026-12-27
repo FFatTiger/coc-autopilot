@@ -328,17 +328,21 @@ def _aging_summary(info):
                                      "expires_source", "days_left", "warn_days", "warn")}
 
 
-def _quiet_exit(out, aging, t0, silent):
+def _quiet_exit(out, aging, t0, silent, cfg=None):
     """「本来不用管」的出口：游戏没开（silent，连 JSON 都不打）或只是不报警的 JSON。
-    到这儿先看登录龄到没到预警线——到了就改报 login_aging（一天一次），否则照原样。"""
+    到这儿先看登录龄到没到预警线——开启 auto_relogin_qq 时到期会自动续期，不再提前报警；
+    否则到线就改报 login_aging（一天一次）。"""
     if aging and login_age.should_warn(aging) and not _logout_known():
-        login_age.mark_warned(aging)
-        prev = out.get("state")
-        out.update(state="login_aging", alert=True, login_age=_aging_summary(aging),
-                   detail=login_age.describe(aging)
-                          + (f"（当时画面状态 {prev}）" if prev and prev not in ("ok", None) else ""))
-        _emit(out, t0)
-        return 1
+        if cfg and cfg.get("auto_relogin_qq"):
+            out["login_age"] = _aging_summary(aging)
+        else:
+            login_age.mark_warned(aging)
+            prev = out.get("state")
+            out.update(state="login_aging", alert=True, login_age=_aging_summary(aging),
+                       detail=login_age.describe(aging)
+                              + (f"（当时画面状态 {prev}）" if prev and prev not in ("ok", None) else ""))
+            _emit(out, t0)
+            return 1
     if silent:
         return 0
     _emit(out, t0)
@@ -379,7 +383,7 @@ def check_login(cfg):
     except Exception:
         pid = None
     if not pid:
-        return _quiet_exit(out, aging, t0, silent=True)
+        return _quiet_exit(out, aging, t0, silent=True, cfg=cfg)
     out["pid"] = pid
 
     focus = _sh_out("dumpsys window | grep mCurrentFocus= | tail -2")
@@ -387,7 +391,7 @@ def check_login(cfg):
     if PKG not in focus:
         out.update(state="not_foreground",
                    detail="进程在但不在前台（熄屏或用户切走了），不看画面")
-        return _quiet_exit(out, aging, t0, silent=False)
+        return _quiet_exit(out, aging, t0, silent=False, cfg=cfg)
 
     # 3) 画面：登录页 / 断线遮罩 / 村庄（用后端同名原语，两边判据一致）
     shot = {}
@@ -415,7 +419,7 @@ def check_login(cfg):
         if in_win:
             _emit(out, t0)
             return 1
-        return _quiet_exit(out, aging, t0, silent=False)
+        return _quiet_exit(out, aging, t0, silent=False, cfg=cfg)
     if bright is not None and bright < DIM_OVERLAY:
         out.update(state="dim_overlay", alert=in_win,
                    detail=f"画面很暗（{bright}），可能是遮罩"
@@ -423,7 +427,7 @@ def check_login(cfg):
         if in_win:
             _emit(out, t0)
             return 1
-        return _quiet_exit(out, aging, t0, silent=False)
+        return _quiet_exit(out, aging, t0, silent=False, cfg=cfg)
 
     # 4) 内存地址：只有内存后端有这回事，失效只在窗口内算问题
     if BACKEND in ("memory", "proto") and _mem is not None:
@@ -435,7 +439,7 @@ def check_login(cfg):
             if in_win:
                 _emit(out, t0)
                 return 1
-            return _quiet_exit(out, aging, t0, silent=False)
+            return _quiet_exit(out, aging, t0, silent=False, cfg=cfg)
         vals = None
         try:
             vals = _mem.read_all(retries=0, allow_locate=False)
@@ -448,12 +452,12 @@ def check_login(cfg):
             if in_win:
                 _emit(out, t0)
                 return 1
-            return _quiet_exit(out, aging, t0, silent=False)
+            return _quiet_exit(out, aging, t0, silent=False, cfg=cfg)
         out["vals"] = vals
 
     out.update(state="ok",
                detail="游戏在村庄，读数正常" if out.get("vals") else "画面正常（游戏在村庄）")
-    return _quiet_exit(out, aging, t0, silent=False)
+    return _quiet_exit(out, aging, t0, silent=False, cfg=cfg)
 
 
 def shutdown_round(cfg):

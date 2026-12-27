@@ -255,8 +255,9 @@ def part3():
     T = ts(2026, 12, 21, 0, 51, 56)   # 和设备库 pay_token_expire − 6.5 天对齐（基线 00:52:11 是文件 mtime，差 15 秒）
     pr.login_age.mark_login(T, "manual", None, 1798347116, path=st)
     pr.pid_of = lambda: None                       # 游戏没开
+    pr.take_lock = lambda probe=False: (True, "")  # 离线回放不受真机正在跑轮的锁影响
     pr.login_age.read_device = lambda run=None, timeout=15: None   # 离线
-    cfg = dict(pr.CFG0, login_warn_days=5.5)
+    cfg = dict(pr.CFG0, login_warn_days=5.5, auto_relogin_qq=False)
     fake_now = [T + int(5.4 * DAY)]
 
     # 时间拨到 fake_now：登录龄模块和入口里的「现在」都从这里取
@@ -292,6 +293,13 @@ def part3():
     finally:
         os.remove(pr.STALE_PATH)
     check(rc == 0 and out == "", "已确认掉登录（stale 标记在）：不再报 login_aging")
+    # 开启 auto_relogin_qq：到期前自动续期，--check-login 不再因 login_aging 报警
+    cfg_auto = dict(pr.CFG0, login_warn_days=5.5, auto_relogin_qq=True)
+    fake_now[0] = ts(2026, 12, 29, 0, 20)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc_auto = pr.check_login(cfg_auto)
+    check(rc_auto == 0 and buf.getvalue().strip() == "", "auto_relogin_qq=True 时到期前静默（不报 login_aging）")
     del os.environ["COC_LOGIN_AGE"]
 
 

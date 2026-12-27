@@ -34,6 +34,8 @@
 
   "_登录龄预警说明": "腾讯 MSDK 保存的 QQ 登录记录 pay_token 固定 6.5 天过期（access_token 是 89 天，不卡它），到期后游戏冷启动会自己 logout() 退回「微信登录 / QQ 登录」首启页——2026-12-18 挂了三天就是这个（反编译 libMSDKSystem.so 实证，见 coc_login_age.py）。coc_patrol_run.py --check-login 会算登录龄（优先读设备上 MSDK 库里的精确到期时刻，游戏没开也能算），超过 login_warn_days 天就输出 state=login_aging，一天只报一次，提醒到期前在手机上重登一次（重登后重新计时）。",
   "login_warn_days": 5.5,
+  "_自动续期说明": "开启 auto_relogin_qq 后，QQ 登录态 6.5 天到期退回登录页时由脚本自动勾选协议、走本机 QQ 一键登录与授权续期（含绕开测试版弹窗）；同时关闭到期前的 login_aging 人工提醒。仅在遇到密码/短信验证码/扫码/滑块等人工验证或超时失败时停手并写 coc_login_stale.json 报警。",
+  "auto_relogin_qq": true,
 
   "_币种说明": "单次花费上限按币种分别设，宝石永远不参与（代码里没有宝石分支）。upgrade_currency_priority 决定先花哪种资源：圣水满仓会浪费所以排第一，暗黑量少排第二（只够便宜档），金币还在自然增长排最后。",
   "max_cost_gold": 3000000,

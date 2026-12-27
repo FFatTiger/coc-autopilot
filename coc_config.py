@@ -66,6 +66,10 @@ DEFAULTS = {
     # 登录龄（本次登录建立到现在）超过 login_warn_days 天，--check-login 就报 state=login_aging，
     # 一天只报一次，提醒到期前在手机上重登一次（重登后重新计时）。
     "login_warn_days": 5.5,
+    # 到期退回登录页时自动走本机 QQ 一键登录与授权续期（用户 2026-12-27 已授权）。
+    # 开启后到期前不再发 login_aging 人工提醒；仅在自动续期遇到密码/短信验证码/扫码/滑块
+    # 或失败超时时停手并报警。
+    "auto_relogin_qq": True,
 
     # 实验室 / 法术工厂里的「研究」（兵种 / 法术）——和「升级建筑本体」是两条路
     "research": True,                       # 是否自动研究
@@ -111,7 +115,7 @@ def _sanitize(d):
 
     for k in ("collect", "upgrade", "include_walls", "include_bb", "research",
               "research_alternate", "cold_start", "close_game_after_run",
-              "lock_screen_after_run"):
+              "lock_screen_after_run", "auto_relogin_qq"):
         if isinstance(d.get(k), bool):
             out[k] = d[k]
 

@@ -209,7 +209,7 @@ cd /path/to/coc-autopilot
 | 断线弹窗（还在吗／重新载入） | `reconnect` | 只在「应该跑」的窗口内报 |
 | 画面很暗（遮罩） | `dim_overlay` | 只在窗口内报 |
 | 没有地址 / 地址失效 / 读不到内存 | `no_state` / `addr_stale` / `memory_unreadable` | 只在窗口内报（冷启动后本来就会失效，下一轮自己会定位） |
-| 本次登录太老（超过 `login_warn_days`，默认 5.5 天） | `login_aging` | 游戏没开也算：**一天只报一次**；已经确认掉登录（`coc_login_stale.json` 在）就不报，交给「已掉登录 N 天」那条 |
+| 本次登录太老（超过 `login_warn_days`，默认 5.5 天） | `login_aging` | 仅当 `auto_relogin_qq=false` 时报（一天一次）；开启自动 QQ 续期后静默，到期由脚本自己续期 |
 | 正常 | `ok` | 不报，但在 JSON 里带上读到的三项资源对账用 |
 
 「应该跑」的窗口 = `login_check_windows`（默认北京 08:00 / 12:00 / 18:00 / 22:00）每个点往后
@@ -252,17 +252,13 @@ exit 0
 - 然后 `SetLoginStateToOpensdk("", "")` → `QQSdk.setLoginState`（openid、token 都空）→ `Tencent.logout()`
   → `removeSession`（就是那 65 字节的空 `token_info_file.xml`）。游戏自己的 `MSDKManager` 收到登出回调就回首启页。
 
-所以**每次重登重新计时，6.5 天后第一次冷启动必掉**（历史：12-11 ~15:07 登 → 12-18 08:00 掉；这次 12-21 00:52 登 → 预计 12-27 12:52 过期，
-当天 18:00 那轮会掉）。微信登录按表结构是 `wx_login_info.refresh_token_expire`，没实测过。
+所以**每次重登重新计时，6.5 天后第一次冷启动必掉**。微信登录按表结构是 `wx_login_info.refresh_token_expire`，没实测过。
 
-两条提醒，都在不改登录页红线的前提下：
+自动续期与兜底（`coc_relogin_qq.py`，由 `auto_relogin_qq` 控制，默认开启）：
 
-1. **到期前预警**：`coc_login_age.json` 记本次登录什么时候建立（优先读设备库里的 `pay_token_expire − 6.5 天`——`create_at` 每次自动登录都会被改写，
-   不能当建立时间；只取时间戳列，token 不 select、不落盘；读不到就按「从登录页恢复进村的那一轮」时间算）。`--check-login` 每次都算登录龄，
-   登录龄 ≥ `login_warn_days`（等价于距到期 ≤ 1 天）就报 `login_aging`，同一个北京日只报一次。
-2. **掉登录期间每天出声**：跑轮失败监听的检查脚本 `tools/routine_check_new.sh` 不再对 `skipped_login` 静默，
-   按「距首次掉登录的时间」每天出一行「部落冲突已掉登录 N 天（自 X 北京时间），等你重登」，
-   `login_remind.txt` 按北京日期去重。离线回放：`python3 tools/routine_check_replay.py`（不碰手机）。
+1. **自动 QQ 续期**：冷启动遇到登录页时自动勾选协议 → 点「QQ登录」→ 本机 QQ「一键登录」→ 绕开 QQ 测试版弹窗（`am stack move-task` 切回 CoC Task，绝不点「退出」）→ 依次确认授权页 → 回到游戏继续本轮并刷新 `coc_login_age.json`。每轮最多尝试 1 次，有超时（90s）与步数上限（12 步）。
+2. **人工验证兜底**：若出现密码、短信验证码、扫码、滑块/安全验证或超时失败，立即停手写 `coc_login_stale.json`（标明 `auto_relogin_failed:...`）并报警，后续 cron 轮跳过等待人工介入，不反复重试；掉登录期间失败监听每天提醒一次。
+3. **手动模式（`auto_relogin_qq=false`）**：退回原逻辑——登录页不碰，`--check-login` 在到期前 24 小时按 `login_warn_days` 报 `login_aging` 提醒手动重登。离线自测：`python tools/relogin_qq_selftest.py`、`python3 tools/routine_check_replay.py`。
 
 ### 配置
 
