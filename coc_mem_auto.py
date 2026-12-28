@@ -1473,35 +1473,51 @@ class MemAuto:
             elif tg:
                 up, _ = self.upgrade_targets(tg, dis, after_collect, dry=True, T=T)
         rec["upgrade"] = up
-        # 5.5) 英雄升级：不占工人，工人全忙/金币不够的时候靠它把钱花出去。
-        # 为什么单独一段：英雄不在内存建筑池里（挂在 Hero Hall 下），
-        # mem_targets 永远选不到；而暗黑重油平时根本没地方花。
-        # 注意 n_ok 不加：英雄不占工人，算进工人验收里会把闲置判定搞得不准。
+        # 5.5) 英雄升级：英雄不在内存建筑池里（挂在 Hero Hall 下），mem_targets 选不到；
+        # 走列表路径消费暗黑重油。注意 n_ok 不加：builders_state 只统计内存建筑池，
+        # 算进建筑池的工人验收会把闲置判定搞岔。
+        hu = None
         if upgrade and self.opt("hero_upgrade", True):
             try:
                 hp = mem.hero_upgrade(res=after_collect, dry=dry,
                                       max_price=self.caps().get("dark") or None)
-                if isinstance(hp, dict):
-                    rec["hero"] = hp                       # dry：只选中不点
+                if dry:
+                    if isinstance(hp, dict):
+                        rec["hero"] = hp
+                    elif hp:
+                        pick = hp[0] if isinstance(hp, tuple) else hp
+                        if isinstance(pick, dict) and pick.get("name"):
+                            rec["hero"] = dict(ok=False, dry=True,
+                                               name=pick.get("name"),
+                                               price=pick.get("price"),
+                                               currency=pick.get("kind"))
                 elif hp:
                     pick = hp[0] if isinstance(hp, tuple) else hp
                     if isinstance(pick, dict) and pick.get("name"):
+                        h_cur = pick.get("kind") or pick.get("currency")
+                        h_price = pick.get("price")
+                        h_paid = dict(pick.get("paid") or {})
+                        if not h_paid and h_cur and h_price:
+                            h_paid = {h_cur: int(h_price)}
                         hu = dict(ok=True, name=pick.get("name"),
-                                  price=pick.get("price"), currency=pick.get("kind"))
+                                  price=h_price, currency=h_cur, paid=h_paid)
                         rec["hero"] = hu
-                        rec["upgrades"] = (rec.get("upgrades") or []) + [hu]
-                        after_collect = mem.read_res_vote(2) or after_collect
+                        after_collect = pick.get("after") or mem.read_res_vote(2) or after_collect
             except Exception as e:
                 rec["hero"] = dict(ok=False, error=f"{type(e).__name__}: {e}")
                 self.log(f"  [hero] 失败: {type(e).__name__}: {e}")
+        upgrades_list = []
         if up and up.get("ok"):
-            rec["upgrades"] = up.get("upgrades") or [up]
+            upgrades_list.extend(up.get("upgrades") or [up])
             # 带上 ok：coc_patrol_run 靠这一位判断「真升了」，丢了它 meta 里
             # upgrade 永远是 null（花了钱、看板还显示没升级，实测踩过）
             rec["upgrade"] = dict(ok=True, name=up.get("target"),
                                   price=up.get("price_panel"),
                                   paid=up.get("paid"), match=up.get("match"),
                                   n_ok=up.get("n_ok"))
+        if hu and hu.get("ok"):
+            upgrades_list.append(hu)
+        rec["upgrades"] = upgrades_list
         n_ok = int((up or {}).get("n_ok") or (1 if (up or {}).get("ok") else 0))
         rec["n_ok"] = n_ok
         if rec.get("builders"):
@@ -1541,8 +1557,15 @@ class MemAuto:
             rec["addr_changed_mid_round"] = True
             self.log("  收集中途换过地址：本轮增量不作数")
 
-        # 硬报警：资源总量不该变少（除了升级 / 研究扣费）
+        # 硬报警：资源总量不该变少（除了升级 / 英雄升级 / 研究扣费）
         paid = dict((up or {}).get("paid", {}) if up else {})
+        hero = rec.get("hero") or {}
+        if hero.get("ok") and not dry:
+            h_paid = hero.get("paid") or (
+                {hero["currency"]: int(hero["price"])}
+                if hero.get("currency") and hero.get("price") else {})
+            for c, v in h_paid.items():
+                paid[c] = paid.get(c, 0) + v
         rs_paid = ((rs or {}).get("result") or {}).get("paid") or {}
         for c, v in rs_paid.items():
             paid[c] = paid.get(c, 0) + v

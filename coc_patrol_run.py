@@ -527,9 +527,9 @@ def run_memory(cfg, run_dir, meta):
         meta["partial"] = True            # 标记：这份 meta 是中途被切断的
     meta.update({k: rec.get(k) for k in
                  ("before", "after", "final", "gain", "delta", "collected", "bubbles",
-                  "builders", "n_candidates", "n_plan", "research", "spent",
+                  "builders", "n_candidates", "n_plan", "research", "spent", "hero",
                   "candidates", "calib", "brightness", "ensure", "notes", "n_ok",
-                  "cold_start", "fail_screen", "blocker", "dur_s")
+                  "cold_start", "auto_relogin", "fail_screen", "blocker", "dur_s")
                  if rec.get(k) is not None})
     # 看板的「可升级项」读的是 items（OCR 后端填的是建筑列表行），内存后端这里换成
     # 内存枚举出来的候选：名字里带「当前级→下一级」，价格没有就留 None（看板显示 —）。
@@ -540,9 +540,13 @@ def run_memory(cfg, run_dir, meta):
     # 升级结果分三种：真升了 / dry 只挑不点 / 试了没成。看板只认「真升了」，
     # 所以 dry 的候选单独放 dry_upgrade，别让看板把候选显示成已升级。
     up = rec.get("upgrade") or {}
+    hero = rec.get("hero") or {}
     if up.get("ok"):
         meta["upgrade"] = up
         meta["upgrades"] = rec.get("upgrades") or [up]
+    elif hero.get("ok"):
+        meta["upgrade"] = hero
+        meta["upgrades"] = rec.get("upgrades") or [hero]
     elif up.get("why") == "dry":
         meta["dry_upgrade"] = dict(name=up.get("target"), price=up.get("price"))
         meta["dry_candidates"] = [a.get("target") for a in (up.get("attempts") or [])]

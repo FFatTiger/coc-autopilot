@@ -3414,7 +3414,8 @@ def hero_upgrade(res=None, dry=False, max_price=None):
     if dry:
         log(f"  [hero] dry：选中 {pick['name']} {pick['price']:,}（{pick['kind']}）")
         _close()
-        return pick, None, None
+        return dict(ok=False, dry=True, name=pick.get("name"),
+                    price=pick.get("price"), currency=pick.get("kind"))
     log(f"  [hero] 升 {pick['name']} {pick['price']:,}（{pick['kind']}）")
     # kinds 必须带上 dark：upgrade_from_list 默认只认 gold/elixir，
     # 不传它会把英雄（暗黑）当不合法候选过滤掉，日志里表现出来就是「候选 []」。
@@ -3477,7 +3478,8 @@ def upgrade_from_list(max_price=None, kinds=("gold", "elixir"), dry=False,
         log(f"  内存确认扣费 {picked['kind']} {spent:,}（报价 {picked['price']:,}）")
         w1 = read_workers(grab())
         remember_sample(after)
-        return picked, w_start, w1
+        out = dict(picked, paid={picked["kind"]: spent}, spent=spent, after=after)
+        return out, w_start, w1
     log(f"  内存没看到扣费（spent={spent}，OCR 结果={bool(got)}），按失败处理")
     clear_panels()
     return None
