@@ -47,6 +47,7 @@ def run_case(name, before, after_collect, up_ret, hero_ret, final_res, dry=False
         hero_upgrade=lambda **kw: hero_ret,
         read_res_vote=lambda n=2: dict(final_res),
         clear_panels=lambda: None,
+        remember_sample=lambda *a, **kw: None,
         _adb=lambda *a, **kw: None,
     )
 
