@@ -47,6 +47,7 @@ T_GIFT = "专属礼包活动弹层"
 T_HEROLIST = "建筑和英雄列表面板"
 T_CHEST = "恭喜获得·宝箱×3 对话框"
 T_PUBCH = "欢迎来到公共频道 活动页"
+T_COLORX = "全屏活动/年度总结页（彩色 ✕）"
 T_WELCOME = "首领，欢迎回来！回归弹窗"
 T_BATTLE = "战斗/联机模式页"
 T_LEAGUE = "部落对战联赛公告页"
@@ -62,6 +63,7 @@ EXPECT_STEP = {
     T_HEROLIST: "close_x",
     T_CHEST: "close_x",
     T_PUBCH: "close_x",
+    T_COLORX: "close_x",
     T_WELCOME: "primary_btn",
     T_BATTLE: "back_page",
     T_LEAGUE: "back_page",
@@ -151,6 +153,8 @@ OVERRIDES = {
     "logs/res_20261127-111720_after.jpg": T_PANELX,
     "logs/res_20261130-090537_after.jpg": T_PANELX,
     "logs/res_20261201-190442_after.jpg": T_PANELX,
+    # ---- history：彩色 ✕ 全屏活动页（年度总结）----
+    "history/20261230_050002/fail.jpg": T_COLORX,
 }
 
 

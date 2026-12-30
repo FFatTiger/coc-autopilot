@@ -673,6 +673,94 @@ def popup_x_light(im):
     return best[1] if best else None
 
 
+def _white_diag_cross(box):
+    """彩色方块里有没有白色斜叉 ✕（区别于资源栏的绿色 ＋ 号）→ dict 或 None
+
+    把内部 20%~80%（避开按钮顶部高光边）分成 3×3 九宫格：
+      ① 中心格白色占比 ≥ 0.35
+      ② 四个角格（对角线端）全部有白色笔画（min ≥ 0.08）
+      ③ 四角白色总和 > 四正交边中点白色总和（斜叉 ✕ 对角白、正交暗；加号 ＋ 恰好相反）
+    """
+    wm = (box[:, :, 0] > 195) & (box[:, :, 1] > 195) & (box[:, :, 2] > 195)
+    ih, iw = box.shape[:2]
+    white = int(wm.sum())
+    if white < max(100, int(ih * iw * 0.05)):
+        return None
+    inner = wm[int(ih * 0.20):int(ih * 0.80), int(iw * 0.20):int(iw * 0.80)]
+    if inner.shape[0] < 12 or inner.shape[1] < 12:
+        return None
+    r1, r2 = inner.shape[0] // 3, (2 * inner.shape[0]) // 3
+    c1, c2 = inner.shape[1] // 3, (2 * inner.shape[1]) // 3
+    corners = [float(inner[:r1, :c1].mean()), float(inner[:r1, c2:].mean()),
+               float(inner[r2:, :c1].mean()), float(inner[r2:, c2:].mean())]
+    cardinals = [float(inner[:r1, c1:c2].mean()), float(inner[r2:, c1:c2].mean()),
+                 float(inner[r1:r2, :c1].mean()), float(inner[r1:r2, c2:].mean())]
+    center = float(inner[r1:r2, c1:c2].mean())
+    if center < 0.35 or min(corners) < 0.08 or sum(corners) <= sum(cardinals):
+        return None
+    return dict(white=white, center=round(center, 2),
+                min_corner=round(min(corners), 2),
+                mean_corner=round(sum(corners) / 4, 2),
+                mean_card=round(sum(cardinals) / 4, 2))
+
+
+def popup_x_color(im, region=None):
+    """右上角的「彩色圆角方块 + 白色斜叉 ✕」（绿/蓝/紫/橙/红）→ dict 或 None
+
+    部分全屏活动/年度总结页的关闭键不是红底，而是绿色等高饱和圆角方块 + 白 ✕
+    （2026-12-30 18:00「开启你的村庄年度总结」实测绿 ✕ 在 (2111,132)、84×86px），
+    旧判据只认红 ✕ 和白 ✕，冷启动连点右下角与屏幕正中 120s 直到 village_timeout。
+
+    纯形状特征，不绑具体坐标/文案：右上 30%×35% 内按色相段找连通域
+      ① 接近正方形、边长 40~115px（宽高差 ≤ 25%）
+      ② 彩色填充率 ≥ 0.50，且「彩色 + 白色」总填充率 ≥ 0.70（实心圆角按钮）
+      ③ 内部满足 _white_diag_cross（真斜叉 ✕，直接把 HUD 宝石栏绿色 ＋ 号挡在外面）
+    在 history + logs 共 1,129 张历史帧上验证：干净村庄误报 0，仅命中真正的关闭键。
+    """
+    if im is None or im.shape[0] < 300 or im.shape[1] < 1900:
+        return None
+    H, W = im.shape[:2]
+    rx0, ry0, rx1, ry1 = region or (int(W * 0.70), 0, W, int(H * 0.35))
+    rx0, ry0 = max(0, rx0), max(0, ry0)
+    rx1, ry1 = min(W, rx1), min(H, ry1)
+    sub = im[ry0:ry1, rx0:rx1]
+    hsv = cv2.cvtColor(sub, cv2.COLOR_BGR2HSV)
+    h, s, v = hsv[:, :, 0].astype(int), hsv[:, :, 1].astype(int), hsv[:, :, 2].astype(int)
+    wmask = (sub[:, :, 0] > 195) & (sub[:, :, 1] > 195) & (sub[:, :, 2] > 195)
+    bands = (
+        ("green", (h >= 28) & (h <= 92) & (s >= 100) & (v >= 100)),
+        ("blue", (h >= 93) & (h <= 135) & (s >= 100) & (v >= 100)),
+        ("purple", (h >= 136) & (h <= 169) & (s >= 100) & (v >= 100)),
+        ("orange", (h >= 9) & (h <= 27) & (s >= 120) & (v >= 120)),
+        ("red", ((h <= 8) | (h >= 170)) & (s >= 120) & (v >= 120)),
+    )
+    best = None
+    for cname, cmask in bands:
+        m = cv2.morphologyEx(cmask.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+        n, _lab, stats, _c = cv2.connectedComponentsWithStats(m, 8)
+        for k in range(1, n):
+            x, y, w, hh, area = stats[k]
+            if not (40 <= w <= 115 and 40 <= hh <= 115):
+                continue
+            if abs(w - hh) > 0.25 * max(w, hh):
+                continue
+            if area / float(w * hh) < 0.50:
+                continue
+            total_fill = float((cmask[y:y + hh, x:x + w] | wmask[y:y + hh, x:x + w]).mean())
+            if total_fill < 0.70:
+                continue
+            cr = _white_diag_cross(sub[y:y + hh, x:x + w])
+            if not cr:
+                continue
+            score = area + cr["white"]
+            if best is None or score > best[0]:
+                best = (score, dict(kind="color-x", color=cname,
+                                    x=int(rx0 + x + w // 2), y=int(ry0 + y + hh // 2),
+                                    box=[int(rx0 + x), int(ry0 + y), int(w), int(hh)],
+                                    score=int(score), **cr))
+    return best[1] if best else None
+
+
 def modal_shade(im):
     """整屏被压暗 + 中间还有一块亮的 = 有模态弹窗盖在村庄上 → dict 或 None
 
@@ -768,7 +856,7 @@ def close_candidates(im=None):
     """
     pts = []
     for fn, why in ((centered_dialog, "dialog-x"), (popup_x_red, "red-x"),
-                    (popup_x_light, "white-x")):
+                    (popup_x_light, "white-x"), (popup_x_color, "color-x")):
         c = fn(im) if im is not None else None
         if c:
             pts.append((c["x"], c["y"], why))
@@ -784,7 +872,7 @@ def close_candidates(im=None):
 def blocker(img, ignore=()):
     """画面上挡着村庄的是什么东西 → dict(kind, x, y, action, …) 或 None
 
-    kind ∈ white-x / red-x / dialog / shade / sidebar / bubble
+    kind ∈ white-x / red-x / color-x / dialog / shade / sidebar / bubble
     action: tap（点 x,y）
     ignore：这次不想管的类型（比如提示气泡已经点过一次了，就别一直报它）
 
@@ -799,6 +887,10 @@ def blocker(img, ignore=()):
     x = popup_x_red(img)
     if x:
         return dict(kind="red-x", x=x["x"], y=x["y"], action="tap", box=x.get("box"))
+    x = popup_x_color(img)
+    if x:
+        return dict(kind="color-x", x=x["x"], y=x["y"], action="tap",
+                    box=x.get("box"), color=x.get("color"))
     cd = centered_dialog(img)
     if cd:
         return dict(kind="dialog", x=cd["x"], y=cd["y"], action="tap",

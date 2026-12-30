@@ -855,7 +855,7 @@ def cold_start(wait=None, launch=True, fail_path=None, auto_relogin_qq=False):
         # 交给下面「整屏页」那一段去处理。
         if blk and blk["kind"] == "shade" and play_green(img) < 0.05:
             blk = None
-        if blk and blk["kind"] in ("white-x", "red-x", "dialog", "shade"):
+        if blk and blk["kind"] in ("white-x", "red-x", "color-x", "dialog", "shade"):
             if pops >= MAX_POPUPS or len(clicks) >= MAX_CLICKS:
                 out["error"] = (f"popup_loop（关了 {pops} 个弹窗还没进村，"
                                 f"最后画面 {last_kind}）")
@@ -2792,7 +2792,8 @@ def close_key(im):
     corner = (int(w * 0.93), 0, w, int(h * 0.12))
     for c in (_ocr.popup_x_red(im, region=corner, min_area=900),
               _ocr.popup_x_red(im),
-              _ocr.popup_x_light(im)):
+              _ocr.popup_x_light(im),
+              _ocr.popup_x_color(im)):
         if c:
             return dict(kind=c.get("kind"), x=int(c["x"]), y=int(c["y"]),
                         box=c.get("box"))
