@@ -68,9 +68,10 @@ DY_DEFAULT = 28
 DY_PRIOR = {"Eagle Artillery": 38, "Army Camp": 45, "Gold Storage": 30,
             "Elixir Storage": 30, "Wall": 10}
 
-# ---- 本版 libg（19.100.1）常量，偏移量在同一个 .so 内稳定；换版本要重新量 ----
-VT_OFF_BUILDING = 0x214BBD8      # 建筑池 vtable 在 libg 内的偏移（实测 0x6f1c08bbd8 - base）
-DATA_REL_RO = (0x205A480, 0x134B08)   # .data.rel.ro 在 libg 内的 (偏移, 长度)
+# ---- 本版 libg（19.101.1）常量，偏移量在同一个 .so 内稳定；换版本要重新量 ----
+# 上一版 19.100.1：VT_OFF_BUILDING = 0x214BBD8, DATA_REL_RO = (0x205A480, 0x134B08)
+VT_OFF_BUILDING = 0x2200F40      # 建筑池 vtable 在 libg 内的偏移（19.101.1 实测 0x7c66026f40 - 0x7c63e26000）
+DATA_REL_RO = (0x210AAC0, 0x1335D8)   # .data.rel.ro 在 libg 内的 (偏移, 长度)（19.101.1 readelf -S）
 STRIDE = 0x250
 MIN_RUN = 120                    # 认为「这是一个池」的最少连续对象数
 # 建筑类 LogicData 的 tid 区间（1000000 = Army Camp 起，按逻辑数据表顺序递增）。

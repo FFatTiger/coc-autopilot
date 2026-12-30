@@ -816,19 +816,25 @@ def cold_start(wait=None, launch=True, fail_path=None, auto_relogin_qq=False):
             out["steps"].append("login")
             log(f"  ⚠ 画面出现登录页：{joined[:80]}")
             break
-        # 「同意/不同意」协议框的停手判据。
+        # 「同意/不同意」协议框 与 「检查更新/检查到新版本」更新弹窗的停手判据。
         # 措辞按用户 2026-12-10 20:25 那条规则收窄：**除用户已明批的协议确认
         # （登录页「我已仔细阅读并同意」复选框、同一份协议的「同意」确认）和已登账号的
-        # 授权按钮外，其余同意类按钮不代点**。这里保留停手是因为自动点会扩大到
-        # 没见过的新弹层；要代点请走显式的点击流程（见 docs/RESUME.md 2026-12-10 23:11）。
+        # 授权按钮外，其余同意类按钮不代点**。更新弹窗也一样停手报警，不私自点大版本更新，
+        # 但明确报 update_page（不再误报成 consent_page）。
         # 只在没有关闭键的帧上认（有的弹层角落也有两颗绿按钮，那种先按关闭键走）。
-        if kind in ("unknown", "popup", "panel", "ad") and consent_dialog(img):
-            _ev = frame_clean(img)
-            if not _ev.get("key"):
-                out["error"] = ("consent_page（同意/不同意协议框：只有用户已明批的协议确认可代点，"
-                                "其余一律停手）")
-                out["steps"].append("consent")
-                log("  ⛔ 画面上是「同意/不同意」协议框：这个只能本人点，停手")
+        if kind in ("unknown", "popup", "panel", "ad"):
+            _cd = consent_dialog(img)
+            if _cd and not frame_clean(img).get("key"):
+                if _cd.get("kind") == "update":
+                    out["error"] = ("update_page（检测到游戏版本更新弹窗：不自动点大版本更新，"
+                                    "停手等用户决定）")
+                    out["steps"].append("update")
+                    log(f"  ⛔ 画面上是版本更新弹窗（{_cd.get('text', '')[:60]}）：停手等用户决定")
+                else:
+                    out["error"] = ("consent_page（同意/不同意协议框：只有用户已明批的协议确认可代点，"
+                                    "其余一律停手）")
+                    out["steps"].append("consent")
+                    log("  ⛔ 画面上是「同意/不同意」协议框：这个只能本人点，停手")
                 break
         if kind == "reconnect":
             if reloads >= 3:
@@ -2986,12 +2992,17 @@ def reconnect_dialog(im):
     return dict(kind="reconnect", x=RELOAD_BTN[0], y=RELOAD_BTN[1], text=hit[0]["t"])
 
 
-def consent_dialog(im):
-    """「同意 / 不同意」这类二选一协议框 → dict 或 None
+UPDATE_WORDS = ("检查更新", "检查到新版本", "立即更新", "更新下载", "下载新版本", "版本过低")
 
-    这类框要用户本人点（用户协议、隐私指引），脚本一下都不能点——点了就是替他签协议。
-    判据只看形状：两块宽度接近、纵向对齐的实心绿胶囊并排在同一行，
-    各自够宽（>=180px）。村里没有这种东西，误报过不了「并排+等宽」这两条。
+
+def consent_dialog(im):
+    """「同意 / 不同意」二选一协议框，或「检查更新 / 新版本」更新弹窗 → dict 或 None
+
+    两者视觉形状相同（两块宽度接近、纵向对齐的实心绿胶囊并排在同一行，各自 >=180px）。
+    只在命中该通用形状后才按需跑一次 OCR 区分文案：
+      · 命中 UPDATE_WORDS → kind="update", what="update_dialog"（报 update_page）
+      · 其余             → kind="consent", what="two_green_btn"（报 consent_page）
+    两类都停手不代点，避免误签协议或私自点大版本更新。
     """
     if im is None or im.shape[0] < 300:
         return None
@@ -3022,8 +3033,17 @@ def consent_dialog(im):
             gap = bx - (ax + aw)
             if gap < 0 or gap > int(w * 0.25):
                 continue
-            return dict(x=ax + aw // 2, y=ay + ah // 2,
-                        x2=bx + bw // 2, y2=by + bh // 2, what="two_green_btn")
+            res = dict(x=ax + aw // 2, y=ay + ah // 2,
+                       x2=bx + bw // 2, y2=by + bh // 2,
+                       what="two_green_btn", kind="consent")
+            try:
+                tx = _ocr.ocr_all(im)
+                joined = " ".join(t["t"] for t in tx if t.get("c", 0) >= 0.5)
+                if any(kw in joined for kw in UPDATE_WORDS):
+                    res.update(what="update_dialog", kind="update", text=joined[:120])
+            except Exception:
+                pass
+            return res
     return None
 
 
@@ -3056,8 +3076,11 @@ def blocker_plan(im, ev=None):
         return plan
     cd = consent_dialog(im)
     if cd:
-        # 点「同意」= 替用户签协议，绝不代点；把它当登录页一样的停手级
-        plan.update(step="consent_veto", action="none", kind="consent", ev_=cd)
+        if cd.get("kind") == "update":
+            plan.update(step="update_veto", action="none", kind="update", ev_=cd)
+        else:
+            # 点「同意」= 替用户签协议，绝不代点；把它当登录页一样的停手级
+            plan.update(step="consent_veto", action="none", kind="consent", ev_=cd)
         return plan
     pb = primary_button(im)
     if pb:
@@ -3156,6 +3179,11 @@ def clear_blocker(im=None, tries=6, note="", shot_dir=None, login_veto=True,
             log("  ⛔ 画面是 QQ/微信 登录页，停手不代登（等用户本人处理）")
             steps.append("login_veto")
             return dict(ok=False, steps=steps, tries=i, alert="login_page",
+                        img=im, sec=round(time.time() - t0, 1), clean=ev, taps=taps)
+        if plan["step"] == "update_veto":
+            log("  ⛔ 画面上是版本更新弹窗，停手（不自动点大版本更新，等用户决定）")
+            steps.append("update_veto")
+            return dict(ok=False, steps=steps, tries=i, alert="update_page",
                         img=im, sec=round(time.time() - t0, 1), clean=ev, taps=taps)
         if plan["step"] == "consent_veto":
             log("  ⛔ 画面上是「同意/不同意」协议框，停手（点同意要用户本人来）")

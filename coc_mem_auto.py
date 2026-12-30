@@ -1234,6 +1234,7 @@ class MemAuto:
             if cs.get("fail_screen"):
                 rec["fail_screen"] = cs["fail_screen"]
             alerts.append("login_page" if "login" in err
+                          else "update_page" if "update" in err
                           else "consent_page" if "consent" in err
                           else "cold_start_failed")
             rr = cs.get("auto_relogin")
